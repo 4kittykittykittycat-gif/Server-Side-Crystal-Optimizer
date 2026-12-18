@@ -1,0 +1,62 @@
+name: Compile check
+
+# Compiles the game Java and pushes the full compiler output to the "ci-logs" branch
+# (compile/<commit>.log and compile/latest.log), whether it passes or fails.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["tools/merge_port.py", "PORTING.md", "README.md", ".github/workflows/prepare-vanilla.yml", ".github/workflows/beta.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+
+      - name: Compile
+        id: compile
+        continue-on-error: true
+        run: |
+          chmod +x gradlew
+          cat > /tmp/maxerrs.gradle <<'EOF'
+          allprojects {
+            tasks.withType(JavaCompile).configureEach {
+              options.compilerArgs += ["-Xmaxerrs", "100000", "-Xmaxwarns", "0"]
+            }
+          }
+          EOF
+          set -o pipefail
+          ./gradlew --no-daemon --console=plain --continue -I /tmp/maxerrs.gradle :game:compileJava 2>&1 | tee /tmp/compile.log
+
+      - name: Push the log
+        if: always()
+        run: |
+          status="${{ steps.compile.outcome }}"
+          sha="${GITHUB_SHA::10}"
+          git init -q /tmp/logs && cd /tmp/logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          if git fetch -q --depth 1 origin ci-logs; then git checkout -q -b ci-logs FETCH_HEAD; else git checkout -q -b ci-logs; fi
+          mkdir -p compile
+          { echo "commit ${GITHUB_SHA}"; echo "status ${status}"; echo; grep -E 'error:|warning: \[|FAILED|BUILD|\.java:[0-9]+' /tmp/compile.log | head -5000; } > compile/summary-${sha}.txt
+          cp /tmp/compile.log compile/${sha}.log
+          cp /tmp/compile.log compile/latest.log
+          cp compile/summary-${sha}.txt compile/latest-summary.txt
+          git add -A && git commit -qm "compile ${sha}: ${status}" && git push -q origin ci-logs
