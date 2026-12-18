@@ -1,0 +1,5 @@
+commit 6dbbaa4027c79f443dc338ddd265d89564f40c06
+status failure
+
+> Task :game:compileJava FAILED
+BUILD FAILED in 1m 8s
