@@ -1,0 +1,133 @@
+commit c3b4dedb138b446e102ee1a838ac665c83cbe108
+status failure
+
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: ')' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/chunk/storage/SectionStorage.java:232: error: ')' or ',' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:105: error: 'try' without 'catch', 'finally' or resource declarations
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:148: error: illegal start of expression
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:149: error: ')' or ',' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:151: error: illegal start of expression
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1132: error: illegal start of type
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1136: error: <identifier> expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1136: error: illegal start of type
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: illegal start of type
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: ';' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: invalid method declaration; return type required
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: <identifier> expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1138: error: <identifier> expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1558: error: class, interface, enum, or record expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1: error: compact source file should not have package declaration
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/extract/LevelExtractor.java:310: error: illegal start of expression
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:307: error: orphaned case
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:731: error: class, interface, enum, or record expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:1: error: compact source file should not have package declaration
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: illegal start of type
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: <identifier> expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: ';' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:369: error: class, interface, enum, or record expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:1: error: compact source file should not have package declaration
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: ')' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+> Task :game:compileJava FAILED
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1: error: compact source file should not have package declaration
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:1: error: compact source file should not have package declaration
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:1: error: compact source file should not have package declaration
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/chunk/storage/SectionStorage.java:232: error: ')' or ',' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:149: error: ')' or ',' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1558: error: class, interface, enum, or record expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:731: error: class, interface, enum, or record expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:369: error: class, interface, enum, or record expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:148: error: illegal start of expression
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:151: error: illegal start of expression
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/extract/LevelExtractor.java:310: error: illegal start of expression
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:307: error: orphaned case
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1132: error: illegal start of type
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1136: error: illegal start of type
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: illegal start of type
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: illegal start of type
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:105: error: 'try' without 'catch', 'finally' or resource declarations
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: invalid method declaration; return type required
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: ')' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1136: error: <identifier> expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: ';' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: <identifier> expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1138: error: <identifier> expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: <identifier> expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: ';' expected
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: ')' expected
+BUILD FAILED in 1m 17s

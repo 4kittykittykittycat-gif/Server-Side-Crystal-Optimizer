@@ -21,6 +21,202 @@ Daemon will be stopped at the end of the build
 > Task :platform:processResources NO-SOURCE
 > Task :platform:classes
 > Task :platform:jar
+
+> Task :game:compileJava
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: ')' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                     ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                      ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                             ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                              ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                 ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                  ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                         ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                          ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                             ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                              ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                     ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                      ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                             ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                              ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                     ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                      ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                     ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                      ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                       ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                           ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                             ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                                 ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                                  ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                     switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                                    ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/chunk/storage/SectionStorage.java:232: error: ')' or ',' expected
+            }
+             ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:105: error: 'try' without 'catch', 'finally' or resource declarations
+            try {
+            ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:148: error: illegal start of expression
+      );
+      ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:149: error: ')' or ',' expected
+   }
+    ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:151: error: illegal start of expression
+   private void finishPass(final Map<Identifier, ResourceHandle<RenderTarget>> targets, final Throwable originalException) {
+   ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1132: error: illegal start of type
+      } finally {
+        ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1136: error: <identifier> expected
+      profiler.popPush("scheduleTranslucentResort");
+                      ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1136: error: illegal start of type
+      profiler.popPush("scheduleTranslucentResort");
+                       ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: illegal start of type
+      this.scheduleTranslucentSectionResort(camera.pos);
+      ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: ';' expected
+      this.scheduleTranslucentSectionResort(camera.pos);
+          ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: invalid method declaration; return type required
+      this.scheduleTranslucentSectionResort(camera.pos);
+           ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: <identifier> expected
+      this.scheduleTranslucentSectionResort(camera.pos);
+                                                      ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1138: error: <identifier> expected
+      profiler.pop();
+                  ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1558: error: class, interface, enum, or record expected
+}
+^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1: error: compact source file should not have package declaration
+package net.minecraft.client.renderer;
+^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/extract/LevelExtractor.java:310: error: illegal start of expression
+      });
+       ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:307: error: orphaned case
+         case 2003: {
+         ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:731: error: class, interface, enum, or record expected
+}
+^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:1: error: compact source file should not have package declaration
+package net.minecraft.client.renderer;
+^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: illegal start of type
+      } catch (RuntimeException | Error failure) {
+        ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: <identifier> expected
+      } catch (RuntimeException | Error failure) {
+                               ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: ';' expected
+      } catch (RuntimeException | Error failure) {
+                                               ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:369: error: class, interface, enum, or record expected
+}
+^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:1: error: compact source file should not have package declaration
+package net.minecraft.client.resources.model;
+^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: ')' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                         ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                          ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                      ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                       ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                             ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                              ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                          ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                           ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                  ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                   ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                    ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                        ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                          ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                              ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                               ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                                 ^
+64 errors
+
 > Task :game:compileJava FAILED
 
 [Incubating] Problems report is available at: file:///home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/build/reports/problems/problems-report.html
@@ -29,23 +225,204 @@ FAILURE: Build failed with an exception.
 
 * What went wrong:
 Execution failed for task ':game:compileJava' (registered by plugin class 'org.gradle.api.plugins.JavaBasePlugin').
-> Could not resolve all files for configuration ':game:compileClasspath'.
-   > Could not resolve com.mojang:authlib:13.0.85.
-     Required by:
-         project ':game'
-      > Dependency resolution is looking for a library compatible with JVM runtime version 24, but 'com.mojang:authlib:13.0.85' is only compatible with JVM runtime version 25 or newer.
-   > Could not resolve com.mojang:datafixerupper:11.0.22.
-     Required by:
-         project ':game'
-      > Dependency resolution is looking for a library compatible with JVM runtime version 24, but 'com.mojang:datafixerupper:11.0.22' is only compatible with JVM runtime version 25 or newer.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1: error: compact source file should not have package declaration
+  package net.minecraft.client.renderer;
+  ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:1: error: compact source file should not have package declaration
+  package net.minecraft.client.renderer;
+  ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:1: error: compact source file should not have package declaration
+  package net.minecraft.client.resources.model;
+  ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/chunk/storage/SectionStorage.java:232: error: ')' or ',' expected
+              }
+               ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:149: error: ')' or ',' expected
+     }
+      ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1558: error: class, interface, enum, or record expected
+  }
+  ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:731: error: class, interface, enum, or record expected
+  }
+  ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:369: error: class, interface, enum, or record expected
+  }
+  ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:148: error: illegal start of expression
+        );
+        ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:151: error: illegal start of expression
+     private void finishPass(final Map<Identifier, ResourceHandle<RenderTarget>> targets, final Throwable originalException) {
+     ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/extract/LevelExtractor.java:310: error: illegal start of expression
+        });
+         ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelEventHandler.java:307: error: orphaned case
+           case 2003: {
+           ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                        ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                               ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                   ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                    ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                           ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                            ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                               ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                       ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                        ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                               ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                       ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                        ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                       ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                        ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                         ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                             ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                               ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                                   ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                                    ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: case, default, or '}' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                                                                                                      ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                            ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                        ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                         ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                               ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                            ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                             ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                    ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                     ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                      ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                          ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                            ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                                ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                                 ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: case, default, or '}' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                                                                                   ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1132: error: illegal start of type
+        } finally {
+          ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1136: error: illegal start of type
+        profiler.popPush("scheduleTranslucentResort");
+                         ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: illegal start of type
+        this.scheduleTranslucentSectionResort(camera.pos);
+        ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: illegal start of type
+        } catch (RuntimeException | Error failure) {
+          ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/PostPass.java:105: error: 'try' without 'catch', 'finally' or resource declarations
+              try {
+              ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: invalid method declaration; return type required
+        this.scheduleTranslucentSectionResort(camera.pos);
+             ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/com/mojang/renderpearl/backend/opengl/GlCommandEncoder.java:601: error: ')' expected
+                       switch (SwitchBootstraps.typeSwitch<"typeSwitch",Uniform.Ubo,Uniform.Utb,Uniform.Sampler,Uniform.InputAttachment>(var5, var6)) {
+                                                                       ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1136: error: <identifier> expected
+        profiler.popPush("scheduleTranslucentResort");
+                        ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: ';' expected
+        this.scheduleTranslucentSectionResort(camera.pos);
+            ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1137: error: <identifier> expected
+        this.scheduleTranslucentSectionResort(camera.pos);
+                                                        ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/renderer/LevelRenderer.java:1138: error: <identifier> expected
+        profiler.pop();
+                    ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: <identifier> expected
+        } catch (RuntimeException | Error failure) {
+                                 ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/client/resources/model/ModelManager.java:273: error: ';' expected
+        } catch (RuntimeException | Error failure) {
+                                                 ^
+  /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/network/protocol/game/VecDeltaCodec.java:50: error: ')' expected
+           switch (SwitchBootstraps.typeSwitch<"typeSwitch",PositionPath.Linear,PositionPath.Stepped>(var2, var3)) {
+                                                           ^
+  64 errors
 
 * Try:
-> Change the dependency on 'com.mojang:authlib:13.0.85' to an earlier version that supports JVM runtime version 24.
-> Change the dependency on 'com.mojang:datafixerupper:11.0.22' to an earlier version that supports JVM runtime version 24.
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
+> Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
 
-BUILD FAILED in 1m 8s
+BUILD FAILED in 1m 17s
 3 actionable tasks: 3 executed
