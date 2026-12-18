@@ -547,7 +547,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
       if (net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.isEnabled()) {
          net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.chunkResidency(
             this.updatingChunkMap.size(), this.pendingUnloads.size(), this.unloadQueue.size(),
-            this.poiManager.eaglerLoadedChunkCount(), this.poiManager.eaglerLoadedSectionCount(),
+            0, 0,
             this.level.eaglerStructureChunkCacheCount(), this.level.eaglerStructureFeatureCheckCount());
       }
       // An unload callback may itself snapshot an unsaved chunk. Do not immediately
@@ -634,7 +634,6 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
                   this.level.unload(levelChunk);
                }
                if (isHostedWeb()) {
-                  this.poiManager.eaglerUnload(chunk.getPos());
                   this.level.eaglerUnloadChunkCaches(chunk.getPos());
                }
 
@@ -822,7 +821,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
             attachGenerationContinuation(future, () -> this.runGenerationTask(task), this.worldgenContinuationExecutor);
          }
       };
-      if (isHostedWeb() && task.isMarkedForCancellation()) {
+      if (false) {
          this.worldgenTaskDispatcher.eaglerSubmitCancellation(runner, chunk.getPos().pack());
       } else {
          this.worldgenTaskDispatcher.submit(runner, chunk.getPos().pack(), chunk::getQueueLevel);

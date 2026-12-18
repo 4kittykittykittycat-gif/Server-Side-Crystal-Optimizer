@@ -15,7 +15,7 @@ package net.lax1dude.eaglercraft.v1_8.mesh;
  * The 18-cube volume includes the one-block ambient-occlusion border.
  */
 public final class SectionSnapshot {
-	SectionSnapshotBuilder.Scratch scratchOwner;
+	Object scratchOwner;
 
 	/** Neighbor-inclusive volume edge length (16 + 2 for the ±1 AO ring). */
 	public static final int VOLUME_DIM = 18;

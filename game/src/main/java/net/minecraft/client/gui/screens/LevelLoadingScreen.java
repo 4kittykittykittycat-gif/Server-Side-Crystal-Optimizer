@@ -81,9 +81,6 @@ public class LevelLoadingScreen extends Screen {
       super.tick();
       this.smoothedProgress = this.smoothedProgress + (this.loadTracker.serverProgress() - this.smoothedProgress) * 0.2F;
       if (this.loadTracker.isLevelReady()) {
-		 net.lax1dude.eaglercraft.v1_8.sp.SingleplayerServerController26.terrainReady();
-		 net.lax1dude.eaglercraft.v1_8.mesh.MeshWorkerRuntime.releaseRemainingWorkers();
-		 net.lax1dude.eaglercraft.v1_8.internal.PlatformBootSignal.terrainReady();
          this.onClose();
       }
    }
@@ -144,11 +141,7 @@ public class LevelLoadingScreen extends Screen {
             ChunkStatus status = statusView.get(x, z);
             int xCellStart = xStart + x * width;
             int yCellStart = yStart + z * width;
-            // Eagler: bypass the O(n^2) GuiRenderState intersection layering — these grid
-            // cells are opaque and non-overlapping. The default fill() path made this screen
-            // dominate the frame on the web runtime and starve the integrated server so world
-            // gen stalled at "Selecting global world spawn".
-            graphics.fillToCurrentLayer(xCellStart, yCellStart, xCellStart + size, yCellStart + size, ARGB.opaque(COLORS.getInt(status)));
+            graphics.fill(xCellStart, yCellStart, xCellStart + size, yCellStart + size, ARGB.opaque(COLORS.getInt(status)));
          }
       }
    }

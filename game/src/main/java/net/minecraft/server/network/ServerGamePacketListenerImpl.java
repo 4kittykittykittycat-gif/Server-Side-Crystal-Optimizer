@@ -1458,8 +1458,8 @@ public class ServerGamePacketListenerImpl
             case CHANGE_DESTROY_DIRECTION:
             case ABORT_DESTROY_BLOCK:
             case STOP_DESTROY_BLOCK:
-               this.player.gameMode.handleBlockBreakAction(pos, action, packet.getDirection(), this.player.level().getMaxY(), packet.sequence());
-               this.ackBlockChangesUpTo(packet.sequence());
+               this.player.gameMode.handleBlockBreakAction(pos, action, packet.getDirection(), this.player.level().getMaxY(), packet.getSequence());
+               this.ackBlockChangesUpTo(packet.getSequence());
                break;
             default:
                throw new IllegalArgumentException("Invalid player action");

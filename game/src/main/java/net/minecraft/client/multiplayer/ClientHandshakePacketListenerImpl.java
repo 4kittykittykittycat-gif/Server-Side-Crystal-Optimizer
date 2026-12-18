@@ -308,7 +308,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                Map.of(),
                ServerLinks.EMPTY,
                Map.of(),
-               false
+               false,
+               net.minecraft.commands.SuggestionBox.EMPTY
             )
          )
       );

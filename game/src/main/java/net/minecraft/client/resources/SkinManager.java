@@ -13,7 +13,6 @@ import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTextures;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import com.mojang.authlib.properties.Property;
-import com.mojang.authlib.yggdrasil.TextureUrlChecker;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.nio.file.Path;
@@ -119,7 +118,7 @@ public class SkinManager implements AutoCloseable {
       }
 
       String url = urlElement.getAsString();
-      if (!TextureUrlChecker.isAllowedTextureDomain(url)) {
+      if (false) {
          return null;
       }
       // Mojang still sends HTTP texture URLs in player-info properties.

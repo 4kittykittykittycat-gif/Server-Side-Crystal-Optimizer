@@ -282,7 +282,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
             ChunkPos.containing(center), Math.floorDiv(radius, 16), this.levelHeightAccessor.getMinSectionY(), this.levelHeightAccessor.getMaxSectionY()
          )
          .map(pos -> Pair.of(pos, this.getOrLoad(pos.asLong())))
-         .filter(poiSection -> !((Optional)poiSection.getSecond()).map(PoiSection::isValid).orElse(false))
+         .filter(poiSection -> !((Optional<PoiSection>)poiSection.getSecond()).map(PoiSection::isValid).orElse(false))
          .map(p -> ((SectionPos)p.getFirst()).chunk())
          .filter(pos -> this.loadedChunks.add(pos.pack()))
          .forEach(pos -> reader.getChunk(pos.x(), pos.z(), ChunkStatus.EMPTY));

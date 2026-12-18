@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.Connection;
@@ -253,7 +252,7 @@ public final class EaglerSkinCache26 {
       Identifier location = Identifier.parse("eagler:multiplayer/skin_" + textureSequence++);
       NativeImage image = new NativeImage(model.width, model.height, false);
       copyRGBA(image, rgba, model.width, model.height);
-      Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(location::toString, image));
+      net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextures.register(location, image);
       return location;
    }
 
@@ -263,7 +262,7 @@ public final class EaglerSkinCache26 {
       Identifier location = Identifier.parse("eagler:multiplayer/cape_" + textureSequence++);
       NativeImage image = new NativeImage(64, 32, true);
       copyRGBA(image, rgba, 32, 32);
-      Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(location::toString, image));
+      net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextures.register(location, image);
       return location;
    }
 
@@ -318,10 +317,10 @@ public final class EaglerSkinCache26 {
 
       private void release() {
          if (this.dynamicSkin != null) {
-            Minecraft.getInstance().getTextureManager().release(this.dynamicSkin);
+            net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextures.release(this.dynamicSkin);
          }
          if (this.dynamicCape != null) {
-            Minecraft.getInstance().getTextureManager().release(this.dynamicCape);
+            net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextures.release(this.dynamicCape);
          }
          this.dynamicSkin = null;
          this.dynamicCape = null;

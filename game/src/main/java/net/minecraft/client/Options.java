@@ -2222,7 +2222,7 @@ public class Options {
    }
 
    private static List<String> readListOfStrings(final String value) {
-      List<String> result = Lists.newArrayList();
+      List<String> result = new java.util.ArrayList<>();
 
       try {
          JsonElement root = LenientJsonParser.parse(value);

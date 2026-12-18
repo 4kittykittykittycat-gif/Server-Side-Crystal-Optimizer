@@ -30,7 +30,6 @@ public class CommonButtons {
       SpriteIconButton button = SpriteIconButton.builder(text, onPress, iconOnly)
          .width(width)
          .sprite(Identifier.withDefaultNamespace("spectator/teleport_to_player"), 16, 16)
-         .narration(var0 -> Component.translatableWithFallback("eagler.menu.profile.narration", "Edit Profile"))
          .build();
       button.setTooltip(Tooltip.create(Component.translatableWithFallback("eagler.menu.profile.tooltip", "Edit Profile")));
       return button;

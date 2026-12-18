@@ -839,29 +839,6 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             this.enableChunkLight(chunk, x, z);
          }
       });
-	  if (eaglerApplyStarted != 0L) {
-		 long now = EagRuntime.steadyTimeMillis();
-		 long elapsed = now - eaglerApplyStarted;
-		 eaglerChunkApplyCount++;
-		 eaglerChunkApplyMillis += elapsed;
-		 if (elapsed > eaglerChunkApplyMaxMillis) {
-			eaglerChunkApplyMaxMillis = elapsed;
-		 }
-		 if (eaglerChunkWindowStarted == 0L) {
-			eaglerChunkWindowStarted = now;
-		 } else if (now - eaglerChunkWindowStarted >= 5000L) {
-			LOGGER.info("[EagPerfClient] chunk packets applied={} duplicateFull={} avg/max={}/{}ms",
-				eaglerChunkApplyCount,
-				eaglerDuplicateFullChunkPackets,
-				eaglerChunkApplyCount == 0L ? 0L : eaglerChunkApplyMillis / eaglerChunkApplyCount,
-				eaglerChunkApplyMaxMillis);
-			eaglerChunkWindowStarted = now;
-			eaglerChunkApplyCount = 0L;
-			eaglerChunkApplyMillis = 0L;
-			eaglerChunkApplyMaxMillis = 0L;
-			eaglerDuplicateFullChunkPackets = 0L;
-		 }
-	  }
    }
 
    @Override

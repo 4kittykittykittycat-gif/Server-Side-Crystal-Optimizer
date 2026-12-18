@@ -64,7 +64,7 @@ public class EntityEquipmentToArmorAndHandFix extends DataFix {
                      Either<List<ItemStackNew>, Unit> handItems = Either.right(DSL.unit());
                      Either<List<ItemStackNew>, Unit> armorItems = Either.right(DSL.unit());
                      if (!items.isEmpty()) {
-                        handItems = Either.left(List.of(items.getFirst(), emptyStack));
+                        handItems = Either.left(List.<ItemStackNew>of((ItemStackNew)items.getFirst(), emptyStack));
                      }
 
                      if (items.size() > 1) {

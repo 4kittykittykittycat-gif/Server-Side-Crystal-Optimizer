@@ -21,7 +21,7 @@ public final class EnvironmentAttributeDebugFormat {
    }
 
    public static <Value> String describeModifier(final AttributeType<Value> type, final AttributeModifier<?, ?> modifier, final Object argument) {
-      Object operation = type.modifierCodec().encodeStart(JavaOps.INSTANCE, modifier).getOrThrow();
+      Object operation = type.modifierCodec().encodeStart(JavaOps.INSTANCE, (AttributeModifier)modifier).getOrThrow();
       return operation + "(" + describeValue(argument) + ")";
    }
 

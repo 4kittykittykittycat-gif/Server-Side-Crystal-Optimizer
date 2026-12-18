@@ -193,8 +193,8 @@ public class PlayerChunkSender {
       this.desiredChunksPerTick = this.webMemoryConnection
          ? Float.isNaN(desiredChunksPerTick)
             ? WEB_MIN_CHUNKS_PER_TICK
-            : Mth.clamp(desiredChunksPerTick, WEB_MIN_CHUNKS_PER_TICK, WEB_MAX_CHUNKS_PER_TICK)
-         : Float.isNaN(desiredChunksPerTick) ? 0.01F : Mth.clamp(desiredChunksPerTick, 0.01F, 64.0F);
+            : Math.clamp(desiredChunksPerTick, WEB_MIN_CHUNKS_PER_TICK, WEB_MAX_CHUNKS_PER_TICK)
+         : Float.isNaN(desiredChunksPerTick) ? 0.01F : Math.clamp(desiredChunksPerTick, 0.01F, 64.0F);
       if (this.unacknowledgedBatches == 0) {
          this.batchQuota = 1.0F;
       }

@@ -138,6 +138,7 @@ public final class VulkanRenderPipeline implements BackendRenderPipeline, Destro
          stack.close();
       }
 
+      long pipelineLayout;
       MemoryStack stackx = MemoryStack.stackPush();
 
       try {

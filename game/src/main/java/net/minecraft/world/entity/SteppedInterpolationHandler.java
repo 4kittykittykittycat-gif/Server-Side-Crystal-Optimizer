@@ -160,29 +160,15 @@ public class SteppedInterpolationHandler extends AbstractInterpolationHandler {
             case PositionPath.Stepped var9:
                PositionPath.Stepped var10000 = var9;
 
-               try {
-                  var10000.endPosition();
-               } catch (Throwable var18) {
-                  throw new MatchException(var18.toString(), var18);
-               }
+               var10000.endPosition();
 
                var10000 = var9;
 
-               try {
-                  var25 = var10000.steps();
-               } catch (Throwable var17) {
-                  throw new MatchException(var17.toString(), var17);
-               }
-
-               List totalInterpolationTicks = var25;
+               List totalInterpolationTicks = var10000.steps();
                List<PositionStep> steps = totalInterpolationTicks;
                var10000 = var9;
 
-               try {
-                  var10000.startImmediately();
-               } catch (Throwable var16) {
-                  throw new MatchException(var16.toString(), var16);
-               }
+               var10000.startImmediately();
 
                if (yRot == this.yRot() && xRot == this.xRot()) {
                   for (PositionStep step : steps) {

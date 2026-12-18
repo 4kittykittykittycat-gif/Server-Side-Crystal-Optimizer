@@ -870,10 +870,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
       profiler.incrementCounter("tickNonPassenger");
       entity.commonTick();
       entity.tick();
-      if (eaglerPerfEnabled) {
-         net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.entityType(
-            entity.typeHolder().getRegisteredName(), Util.getNanos() - eaglerStarted);
-      }
       profiler.pop();
 
       for (Entity passenger : entity.getPassengers()) {

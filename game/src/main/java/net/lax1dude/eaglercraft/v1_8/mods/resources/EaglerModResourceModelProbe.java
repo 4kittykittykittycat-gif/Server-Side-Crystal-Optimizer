@@ -510,8 +510,10 @@ public final class EaglerModResourceModelProbe {
         }
 
         @Override
-        public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
-                int mouseX, int mouseY, float partialTick) {
+        public void extractRenderState(final net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
+      int mouseX = graphics.mouseX();
+      int mouseY = graphics.mouseY();
+      float partialTick = graphics.partialTicks();
             boolean authorized;
             synchronized (LOCK) {
                 AcceptedPublication publication = accepted.get(this.moduleId);

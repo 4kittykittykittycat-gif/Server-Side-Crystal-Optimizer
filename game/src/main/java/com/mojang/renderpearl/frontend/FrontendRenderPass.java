@@ -633,22 +633,22 @@ public class FrontendRenderPass implements RenderPass, RenderPass.UniformUploade
                      }
                      break;
                   case INPUT_ATTACHMENT:
-                     if (!(value instanceof GpuTextureView textureView)) {
+                     if (!(value instanceof GpuTextureView textureViewx)) {
                         throw new IllegalStateException("InputAttachment must be GpuTextureView");
                      }
 
-                     if (textureView.isClosed()) {
-                        throw new IllegalStateException("Texture view " + uniform.name() + " (" + textureView.texture().getLabel() + ") has been closed!");
+                     if (textureViewx.isClosed()) {
+                        throw new IllegalStateException("Texture view " + uniform.name() + " (" + textureViewx.texture().getLabel() + ") has been closed!");
                      }
 
-                     if ((textureView.texture().usage() & 4) == 0) {
+                     if ((textureViewx.texture().usage() & 4) == 0) {
                         throw new IllegalStateException(
-                           "Texture view " + uniform.name() + " (" + textureView.texture().getLabel() + ") must have USAGE_TEXTURE_BINDING!"
+                           "Texture view " + uniform.name() + " (" + textureViewx.texture().getLabel() + ") must have USAGE_TEXTURE_BINDING!"
                         );
                      }
 
                      int attachmentIndex = this.activeSubpass().inputAttachments().getByte(uniform.inputAttachmentIndex());
-                     if (this.attachmentTextures.get(attachmentIndex) != textureView.texture()) {
+                     if (this.attachmentTextures.get(attachmentIndex) != textureViewx.texture()) {
                         throw new IllegalStateException("Input attachment uniform must match input attachment binding from RenderPass and shader");
                      }
                      break;

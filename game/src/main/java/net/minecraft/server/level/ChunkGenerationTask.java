@@ -21,13 +21,7 @@ public class ChunkGenerationTask {
    private volatile boolean markedForCancellation;
    private final List<CompletableFuture<ChunkResult<ChunkAccess>>> scheduledLayer = new ArrayList<>();
    private final StaticCache2D<GenerationChunkHolder> cache;
-   private final boolean sparseStoredChunkLoading;
    private boolean needsGeneration;
-   private @Nullable ChunkStatus schedulingStatus;
-   private boolean schedulingNeedsGeneration;
-   private int schedulingRadius;
-   private int schedulingX;
-   private int schedulingZ;
 
    private ChunkGenerationTask(
       final GeneratingChunkMap chunkMap, final ChunkStatus targetStatus, final ChunkPos pos, final StaticCache2D<GenerationChunkHolder> cache
@@ -36,7 +30,6 @@ public class ChunkGenerationTask {
       this.targetStatus = targetStatus;
       this.pos = pos;
       this.cache = cache;
-      this.sparseStoredChunkLoading = chunkMap.useEaglerSparseStoredChunkLoading(pos, targetStatus);
    }
 
    public static ChunkGenerationTask create(final GeneratingChunkMap chunkMap, final ChunkStatus targetStatus, final ChunkPos pos) {
@@ -48,7 +41,6 @@ public class ChunkGenerationTask {
    }
 
    public @Nullable CompletableFuture<?> runUntilWait() {
-      boolean scheduledBatch = false;
       while (true) {
          CompletableFuture<?> waitingFor = this.waitForScheduledLayer();
          if (waitingFor != null) {
@@ -60,54 +52,33 @@ public class ChunkGenerationTask {
             return null;
          }
 
-         if (scheduledBatch && this.chunkMap.eaglerGenerationLayerBatchSize() != Integer.MAX_VALUE) {
-            // Completed futures do not make waitForScheduledLayer yield. Return to
-            // ChunkMap's dispatcher after a batch even when every step completed
-            // inline, so its executor can service the server timer between batches.
-            return CompletableFuture.completedFuture(null);
-         }
-
          this.scheduleNextLayer();
-         scheduledBatch = true;
       }
    }
 
    private void scheduleNextLayer() {
-      if (this.schedulingStatus == null) {
-         if (this.scheduledStatus == null) {
-            this.schedulingStatus = ChunkStatus.EMPTY;
-         } else if (!this.needsGeneration && this.scheduledStatus == ChunkStatus.EMPTY && !this.canLoadWithoutGeneration()) {
-            this.needsGeneration = true;
-            this.schedulingStatus = ChunkStatus.EMPTY;
-         } else {
-            this.schedulingStatus = ChunkStatus.getStatusList().get(this.scheduledStatus.getIndex() + 1);
-         }
-
-         this.schedulingNeedsGeneration = this.needsGeneration;
-         this.schedulingRadius = this.getRadiusForLayer(this.schedulingStatus, this.schedulingNeedsGeneration);
-         this.schedulingX = this.pos.x() - this.schedulingRadius;
-         this.schedulingZ = this.pos.z() - this.schedulingRadius;
+      ChunkStatus statusToSchedule;
+      if (this.scheduledStatus == null) {
+         statusToSchedule = ChunkStatus.EMPTY;
+      } else if (!this.needsGeneration && this.scheduledStatus == ChunkStatus.EMPTY && !this.canLoadWithoutGeneration()) {
+         this.needsGeneration = true;
+         statusToSchedule = ChunkStatus.EMPTY;
+      } else {
+         statusToSchedule = ChunkStatus.getStatusList().get(this.scheduledStatus.getIndex() + 1);
       }
 
-      if (this.scheduleLayerBatch()) {
-         this.scheduledStatus = this.schedulingStatus;
-         this.schedulingStatus = null;
-      }
+      this.scheduleLayer(statusToSchedule, this.needsGeneration);
+      this.scheduledStatus = statusToSchedule;
    }
 
    public void markForCancellation() {
       this.markedForCancellation = true;
    }
 
-   public boolean isMarkedForCancellation() {
-      return this.markedForCancellation;
-   }
-
    private void releaseClaim() {
       GenerationChunkHolder chunkHolder = this.cache.get(this.pos);
       chunkHolder.removeTask(this);
       this.cache.forEach(this.chunkMap::releaseGeneration);
-      net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.generationTaskCompleted();
    }
 
    private boolean canLoadWithoutGeneration() {
@@ -117,10 +88,7 @@ public class ChunkGenerationTask {
 
       ChunkStatus highestGeneratedStatus = this.cache.get(this.pos).getPersistedStatus();
       if (highestGeneratedStatus != null && !highestGeneratedStatus.isBefore(this.targetStatus)) {
-         ChunkPyramid loadingPyramid = this.sparseStoredChunkLoading
-            ? ChunkPyramid.EAGLER_SPARSE_LOADING_PYRAMID
-            : ChunkPyramid.LOADING_PYRAMID;
-         ChunkDependencies dependencies = loadingPyramid.getStepTo(this.targetStatus).accumulatedDependencies();
+         ChunkDependencies dependencies = ChunkPyramid.LOADING_PYRAMID.getStepTo(this.targetStatus).accumulatedDependencies();
          int range = dependencies.getRadius();
 
          for (int x = this.pos.x() - range; x <= this.pos.x() + range; x++) {
@@ -144,49 +112,31 @@ public class ChunkGenerationTask {
       return this.cache.get(this.pos);
    }
 
-   private boolean scheduleLayerBatch() {
+   private void scheduleLayer(final ChunkStatus status, final boolean needsGeneration) {
       try (Zone zone = Profiler.get().zone("scheduleLayer")) {
-         ChunkStatus status = this.schedulingStatus;
-         boolean needsGeneration = this.schedulingNeedsGeneration;
          zone.addText(status::getName);
-         int maximum = this.pos.x() + this.schedulingRadius;
-         int scheduled = 0;
-         int layerBatchSize = Math.max(1, this.chunkMap.eaglerGenerationLayerBatchSize());
+         int radius = this.getRadiusForLayer(status, needsGeneration);
 
-         while (this.schedulingX <= maximum && scheduled < layerBatchSize) {
-            GenerationChunkHolder chunkHolder = this.cache.get(this.schedulingX, this.schedulingZ);
-            if (this.markedForCancellation || !this.scheduleChunkInLayer(status, needsGeneration, chunkHolder)) {
-               return false;
-            }
-
-            scheduled++;
-            if (++this.schedulingZ > this.pos.z() + this.schedulingRadius) {
-               this.schedulingZ = this.pos.z() - this.schedulingRadius;
-               this.schedulingX++;
+         for (int x = this.pos.x() - radius; x <= this.pos.x() + radius; x++) {
+            for (int z = this.pos.z() - radius; z <= this.pos.z() + radius; z++) {
+               GenerationChunkHolder chunkHolder = this.cache.get(x, z);
+               if (this.markedForCancellation || !this.scheduleChunkInLayer(status, needsGeneration, chunkHolder)) {
+                  return;
+               }
             }
          }
-
-         return this.schedulingX > maximum;
       }
    }
 
    private int getRadiusForLayer(final ChunkStatus status, final boolean needsGeneration) {
-      ChunkPyramid pyramid = needsGeneration
-         ? ChunkPyramid.GENERATION_PYRAMID
-         : this.sparseStoredChunkLoading
-            ? ChunkPyramid.EAGLER_SPARSE_LOADING_PYRAMID
-            : ChunkPyramid.LOADING_PYRAMID;
+      ChunkPyramid pyramid = needsGeneration ? ChunkPyramid.GENERATION_PYRAMID : ChunkPyramid.LOADING_PYRAMID;
       return pyramid.getStepTo(this.targetStatus).getAccumulatedRadiusOf(status);
    }
 
    private boolean scheduleChunkInLayer(final ChunkStatus status, final boolean needsGeneration, final GenerationChunkHolder chunkHolder) {
       ChunkStatus persistedStatus = chunkHolder.getPersistedStatus();
       boolean generate = persistedStatus != null && status.isAfter(persistedStatus);
-      ChunkPyramid pyramid = generate
-         ? ChunkPyramid.GENERATION_PYRAMID
-         : this.sparseStoredChunkLoading
-            ? ChunkPyramid.EAGLER_SPARSE_LOADING_PYRAMID
-            : ChunkPyramid.LOADING_PYRAMID;
+      ChunkPyramid pyramid = generate ? ChunkPyramid.GENERATION_PYRAMID : ChunkPyramid.LOADING_PYRAMID;
       if (generate && !needsGeneration) {
          throw new IllegalStateException("Can't load chunk, but didn't expect to need to generate");
       }

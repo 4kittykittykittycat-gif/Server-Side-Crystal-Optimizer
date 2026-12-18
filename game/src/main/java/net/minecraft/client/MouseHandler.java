@@ -237,7 +237,9 @@ public class MouseHandler {
          final int button = net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.mouseGetEventButton();
          if (button >= 0) {
             final MouseButtonInfo buttonInfo = new MouseButtonInfo(
-               button, net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.mouseGetEventHostMods());
+               net.lax1dude.eaglercraft.v1_8.minecraft.SdlInputMap.mouseButton(button),
+               net.lax1dude.eaglercraft.v1_8.minecraft.SdlInputMap.modifiers(
+                  net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.mouseGetEventHostMods()));
             final int action = net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.mouseGetEventButtonState() ? 1 : 0;
             final double eventX = net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.mouseGetEventX();
             final double eventY = net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.getWindowHeight()
@@ -464,7 +466,7 @@ public class MouseHandler {
       long handle = this.minecraft.getWindow().handle();
       this.onMove(handle, x, y, x - this.xpos, y - this.ypos);
       if (pressed != null) {
-         this.onButton(handle, new MouseButtonInfo(0, 0), pressed.booleanValue() ? 1 : 0);
+         this.onButton(handle, new MouseButtonInfo(1, 0), pressed.booleanValue() ? 1 : 0);
       }
    }
 

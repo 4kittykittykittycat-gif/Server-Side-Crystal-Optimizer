@@ -427,7 +427,10 @@ public class DirectJoinServerScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+   public void extractRenderState(final GuiGraphicsExtractor graphics) {
+      int mouseX = graphics.mouseX();
+      int mouseY = graphics.mouseY();
+      float a = graphics.partialTicks();
       super.extractRenderState(graphics);
       Profile relay = this.lanOnly ? RelaySettings.primaryLAN() : RelaySettings.primary();
       Profile lanRelay = RelaySettings.primaryLAN();

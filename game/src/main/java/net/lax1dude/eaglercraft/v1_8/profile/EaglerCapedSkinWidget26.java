@@ -79,7 +79,7 @@ public class EaglerCapedSkinWidget26 extends AbstractWidget {
 
 	@Override
 	protected void onDrag(MouseButtonEvent event, double dx, double dy) {
-		this.rotationX = Mth.clamp(this.rotationX - (float) dy * ROTATION_SENSITIVITY, -ROTATION_X_LIMIT,
+		this.rotationX = Math.clamp(this.rotationX - (float) dy * ROTATION_SENSITIVITY, -ROTATION_X_LIMIT,
 				ROTATION_X_LIMIT);
 		this.rotationY += (float) dx * ROTATION_SENSITIVITY;
 	}

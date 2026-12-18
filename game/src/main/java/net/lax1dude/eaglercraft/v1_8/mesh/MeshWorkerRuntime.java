@@ -255,7 +255,7 @@ public final class MeshWorkerRuntime {
 		tableIds.clear();
 		dynamicTableIds.clear();
 		deltasSinceCompaction = 0;
-		SectionSnapshotBuilder.clearScratchPool();
+
 		if (bridge != null) {
 			bridge.releaseWorld();
 		}

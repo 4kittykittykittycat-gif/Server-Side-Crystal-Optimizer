@@ -640,8 +640,19 @@ public class KeyboardHandler {
     * rides on the queue events; synthetic char-only events (hostKey == 0, an IME/mobile
     * affordance of the eagler queue) dispatch charTyped only.
     */
+   private boolean eaglerInputHooked;
+
    public void eaglerPumpEvents() {
       final long handle = this.minecraft.getWindow().handle();
+      if (!this.eaglerInputHooked) {
+         this.eaglerInputHooked = true;
+         // Repeats always flow; screens gate them internally.
+         net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardEnableRepeatEvents(true);
+         // Escape must request Pointer Lock changes synchronously from the trusted DOM keydown.
+         net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.setTrustedEscapeHandler(hostMods ->
+            this.keyPress(handle, 1, new KeyEvent(InputConstants.KEY_ESCAPE, 27,
+               net.lax1dude.eaglercraft.v1_8.minecraft.SdlInputMap.modifiers(hostMods), false)));
+      }
       while (net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardNext()) {
          final boolean pressed = net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardGetEventKeyState();
          final int hostKey = net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardGetEventHostKey();
@@ -650,9 +661,11 @@ public class KeyboardHandler {
                ? (net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardIsRepeatEvent() ? 2 : 1)
                : 0;
             final KeyEvent event = new KeyEvent(
-               hostKey,
-               net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardGetEventHostScancode(),
-               net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardGetEventHostMods());
+               net.lax1dude.eaglercraft.v1_8.minecraft.SdlInputMap.scancode(hostKey),
+               net.lax1dude.eaglercraft.v1_8.minecraft.SdlInputMap.keycode(hostKey),
+               net.lax1dude.eaglercraft.v1_8.minecraft.SdlInputMap.modifiers(
+                  net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardGetEventHostMods()),
+               action == 2);
             this.minecraft.execute(() -> this.keyPress(handle, action, event));
          }
          final char typed = net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardGetEventCharacter();

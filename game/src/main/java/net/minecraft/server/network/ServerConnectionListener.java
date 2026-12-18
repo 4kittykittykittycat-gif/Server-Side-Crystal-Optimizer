@@ -263,4 +263,33 @@ public class ServerConnectionListener {
       private record DelayedMessage(ChannelHandlerContext ctx, Object msg) {
       }
    }
+   // Eagler: netty's ChannelFuture.syncUninterruptibly() rethrows a failed bind/register via
+   // DefaultPromise.rethrowIfFailed() -> Throwable.getSuppressed(), which crashes on TeaVM for
+   // runtime/JS-wrapped exceptions whose `suppressed` field bypassed the Throwable ctor init
+   // (masking the REAL cause). Await + report the cause safely instead (no getSuppressed touch).
+   private static ChannelFuture awaitOrThrow(final ChannelFuture future, final String what) {
+      future.awaitUninterruptibly();
+      if (!future.isSuccess()) {
+         Throwable cause = future.cause();
+         StringBuilder sb = new StringBuilder(what).append(" failed: ");
+         if (cause == null) {
+            sb.append("(no cause reported)");
+         } else {
+            sb.append(cause.getClass().getName());
+            String msg = cause.getMessage();
+            if (msg != null) {
+               sb.append(": ").append(msg);
+            }
+            try {
+               for (StackTraceElement el : cause.getStackTrace()) {
+                  sb.append("\n    at ").append(el);
+               }
+            } catch (Throwable ignored) {
+            }
+         }
+         throw new RuntimeException(sb.toString());
+      }
+      return future;
+   }
+
 }

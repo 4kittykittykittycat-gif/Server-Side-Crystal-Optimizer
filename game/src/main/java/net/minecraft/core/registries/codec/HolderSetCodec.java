@@ -42,7 +42,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
          .decode(ops, input)
          .flatMap(
             tagKeyOrValues -> {
-               DataResult<HolderSet<E>> result = (DataResult<HolderSet<E>>)((Either)tagKeyOrValues.getFirst())
+               DataResult<HolderSet<E>> result = tagKeyOrValues.getFirst()
                   .map(
                      tagKey -> {
                         if (ops instanceof RegistryOps<T> registryOps) {
@@ -73,7 +73,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
          if (!maybeOwner.isPresent()) {
             return DataResult.error(() -> "Registry " + this.registryKey.identifier() + " is not available in this context");
          } else {
-            return !named.canSerializeIn((HolderOwner<T>)maybeOwner.get())
+            return !named.canSerializeIn(maybeOwner.get())
                ? DataResult.error(() -> "HolderSet " + named + " is not valid in current registry set")
                : this.tagKeyOrValuesCodec.encode(Either.left(named.key()), ops, prefix);
          }
