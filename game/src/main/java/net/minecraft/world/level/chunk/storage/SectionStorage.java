@@ -137,11 +137,6 @@ public class SectionStorage<R, P> implements AutoCloseable {
             } else {
                return r;
             }
-            this.unpackChunk(chunkPos);
-            r = this.get(sectionPos);
-            // unpackChunk stores only populated sections; the loadedChunks bit
-            // is the compact negative cache for every absent section.
-            return r != null ? r : Optional.empty();
          }
       }
    }
@@ -216,7 +211,11 @@ public class SectionStorage<R, P> implements AutoCloseable {
    }
 
    private void unpackChunk(final ChunkPos pos, final SectionStorage.@Nullable PackedChunk<P> packedChunk) {
-      if (packedChunk != null) {
+      if (packedChunk == null) {
+         for (int sectionY = this.levelHeightAccessor.getMinSectionY(); sectionY <= this.levelHeightAccessor.getMaxSectionY(); sectionY++) {
+            this.storage.put(getKey(pos, sectionY), Optional.empty());
+         }
+      } else {
          boolean versionChanged = packedChunk.versionChanged();
 
          for (int sectionY = this.levelHeightAccessor.getMinSectionY(); sectionY <= this.levelHeightAccessor.getMaxSectionY(); sectionY++) {
@@ -229,7 +228,7 @@ public class SectionStorage<R, P> implements AutoCloseable {
                if (versionChanged) {
                   this.setDirty(key);
                }
-            }
+            });
          }
       }
    }
@@ -279,39 +278,6 @@ public class SectionStorage<R, P> implements AutoCloseable {
    }
 
    protected void onSectionLoad(final R r, final long sectionPos) {
-   }
-
-   protected void onSectionUnload(final long sectionPos) {
-   }
-
-   /**
-    * The desktop server can afford to retain POI sections for the lifetime of a
-    * world. A browser cannot: every visited chunk otherwise leaves all of its
-    * section entries strongly reachable even after the chunk itself unloads.
-    */
-   public void eaglerUnload(final ChunkPos chunkPos) {
-      this.flush(chunkPos);
-      long chunkKey = chunkPos.pack();
-      synchronized (this.loadLock) {
-         this.pendingLoads.remove(chunkKey);
-         this.loadedChunks.remove(chunkKey);
-      }
-
-      for (int sectionY = this.levelHeightAccessor.getMinSectionY(); sectionY <= this.levelHeightAccessor.getMaxSectionY(); sectionY++) {
-         long key = getKey(chunkPos, sectionY);
-         Optional<R> removed = (Optional<R>)this.storage.remove(key);
-         if (removed != null && removed.isPresent()) {
-            this.onSectionUnload(key);
-         }
-      }
-   }
-
-   public int eaglerLoadedChunkCount() {
-      return this.loadedChunks.size();
-   }
-
-   public int eaglerLoadedSectionCount() {
-      return this.storage.size();
    }
 
    protected void setDirty(final long sectionPos) {

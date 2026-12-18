@@ -76,7 +76,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -87,7 +86,6 @@ import org.jspecify.annotations.Nullable;
 
 public class LevelExtractor implements ResourceManagerReloadListener {
    private static final float CHUNK_VISIBILITY_THRESHOLD = 0.3F;
-   private static final int EAGLER_MAX_PENDING_SECTION_SNAPSHOTS = 64;
    private final Minecraft minecraft;
    private final LevelRenderer levelRenderer;
    private @Nullable ClientLevel level;
@@ -171,22 +169,7 @@ public class LevelExtractor implements ResourceManagerReloadListener {
          RenderRegionCache cache = new RenderRegionCache();
          ObjectListIterator var10 = this.levelRenderer.visibleSections().iterator();
 
-         // Eagler anti-stutter: cap how many sections are promoted (region-copied + queued for
-         // meshing) per extract on web. With the fast native worldgen a whole batch of chunks can
-         // finish in one server tick, so hundreds of sections become dirty-with-all-neighbors in a
-         // single frame; region-copying + queueing them all at once freezes the main thread. Capping
-         // it spreads the burst over frames (the rest stay dirty and promote next frame), so chunks
-         // still stream in fast but the framerate stays smooth. Desktop is uncapped (unchanged).
-         int promotedThisFrame = 0;
-         boolean hostedWeb = net.lax1dude.eaglercraft.v1_8.EagRuntime.getPlatformType()
-               != net.lax1dude.eaglercraft.v1_8.internal.EnumPlatformType.DESKTOP;
-         int maxPromote = hostedWeb
-               ? Math.min(16, Math.max(0, EAGLER_MAX_PENDING_SECTION_SNAPSHOTS
-                  - this.levelRenderer.sectionRenderDispatcher().getCompileQueueSize()))
-               : Integer.MAX_VALUE;
-         long promoteDeadline = maxPromote == Integer.MAX_VALUE ? Long.MAX_VALUE : Util.getNanos() + 3_000_000L;
-
-         while (maxPromote > 0 && var10.hasNext()) {
+         while (var10.hasNext()) {
             SectionRenderDispatcher.RenderSection section = (SectionRenderDispatcher.RenderSection)var10.next();
             SectionUpdateTracker.SectionDirtyState dirtyState = this.sectionUpdateTracker.getDirtyState(section.getSectionNode());
             if (dirtyState != null
@@ -203,9 +186,6 @@ public class LevelExtractor implements ResourceManagerReloadListener {
                      )
                   );
                dirtyState.setNotDirty();
-               if (++promotedThisFrame >= maxPromote || Util.getNanos() >= promoteDeadline) {
-                  break; // rest stay dirty -> promoted on a later frame
-               }
             }
          }
       }
@@ -307,7 +287,7 @@ public class LevelExtractor implements ResourceManagerReloadListener {
             EntityRenderState state = this.extractEntity(entity, entityPartialTicks);
             output.entityRenderStates.add(state);
          }
-      });
+      }
 
       output.lastEntityRenderStateCount = output.entityRenderStates.size();
    }
@@ -336,9 +316,7 @@ public class LevelExtractor implements ResourceManagerReloadListener {
       return this.levelRenderer.entityRenderDispatcher().extractEntity(entity, partialTickTime);
    }
 
-   private void extractVisibleBlockEntities(
-      final Camera camera, final Frustum frustum, final float deltaPartialTick, final LevelRenderState levelRenderState
-   ) {
+   private void extractVisibleBlockEntities(final Camera camera, final float deltaPartialTick, final LevelRenderState levelRenderState) {
       Vec3 cameraPos = camera.position();
       double camX = cameraPos.x();
       double camY = cameraPos.y();
@@ -353,14 +331,6 @@ public class LevelExtractor implements ResourceManagerReloadListener {
          if (!renderableBlockEntities.isEmpty() && !(section.getVisibility(Util.getMillis(), chunkFadeDuration) < 0.3F)) {
             for (BlockEntity blockEntity : renderableBlockEntities) {
                BlockPos blockPos = blockEntity.getBlockPos();
-               // Visible sections are 16-block cubes, so a busy section can still submit
-               // hundreds of off-camera block entities. Cull each normal block entity
-               // conservatively before allocating its render state and model submits.
-               AABB renderBounds = AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(blockPos)).inflate(0.5);
-               if (!frustum.isVisible(renderBounds)) {
-                  continue;
-               }
-
                SortedSet<BlockDestructionProgress> progresses = (SortedSet<BlockDestructionProgress>)this.level.destructionProgress().get(blockPos.asLong());
                ModelFeatureRenderer.CrumblingOverlay breakProgress;
                if (progresses != null && !progresses.isEmpty()) {
@@ -551,31 +521,12 @@ public class LevelExtractor implements ResourceManagerReloadListener {
    }
 
    public void setLevel(final @Nullable ClientLevel level) {
-      boolean leavingWorld = this.level != null && level == null;
       this.level = level;
       if (level != null) {
-         this.levelRenderer.eaglerCancelTrimAfterWorld();
          this.allChanged();
       } else {
-         this.levelRenderState.releaseWorld();
          this.levelRenderer.entityRenderDispatcher().resetCamera();
-         this.debugRenderer.clear();
          this.sectionUpdateTracker = null;
-         if (leavingWorld) {
-            // Eagler RAM: dispose render data NOW on world-exit. The deferred
-            // shouldResetLevelRenderData path only fires from extract(), which needs a
-            // non-null level, so on the menu it never runs.
-            this.levelRenderer.resetLevelRenderData();
-            // Do not terminate the reusable mesh-worker isolates here. This callback is
-            // also used by the PLAY -> CONFIGURATION -> PLAY reconfiguration path during
-            // proxy/server transfers. resetLevelRenderData() disposes the old dispatcher,
-            // cancels its jobs, and releases its CPU/GPU world state; Minecraft.disconnect
-            // performs the full worker teardown only for a final disconnect to a menu.
-            // Release peak-expanded chunk builders incrementally on subsequent menu
-            // frames. Replacing every pack in this callback used to monopolize the
-            // browser event loop; one pack per frame keeps Save and Quit responsive.
-            this.levelRenderer.eaglerBeginTrimAfterWorld();
-         }
       }
 
       this.shouldResetLevelRenderData = true;

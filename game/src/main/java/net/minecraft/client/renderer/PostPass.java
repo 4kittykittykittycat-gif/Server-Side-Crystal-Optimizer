@@ -102,22 +102,21 @@ public class PostPass implements AutoCloseable {
          () -> {
             RenderTarget outputTarget = outputHandle.get();
             RenderSystem.backupProjectionMatrix();
-            try {
-               RenderSystem.setProjectionMatrix(shaderOrthoMatrix, ProjectionType.ORTHOGRAPHIC);
-               CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-               SamplerCache samplerCache = RenderSystem.getSamplerCache();
-               List<PostPass.InputTexture> inputTextures = this.inputs
-                  .stream()
-                  .map(
-                     i -> new PostPass.InputTexture(
-                        i.samplerName(), i.texture(targets), samplerCache.getClampToEdge(i.bilinear() ? FilterMode.LINEAR : FilterMode.NEAREST)
-                     )
+            RenderSystem.setProjectionMatrix(shaderOrthoMatrix, ProjectionType.ORTHOGRAPHIC);
+            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+            SamplerCache samplerCache = RenderSystem.getSamplerCache();
+            List<PostPass.InputTexture> inputTextures = this.inputs
+               .stream()
+               .map(
+                  i -> new PostPass.InputTexture(
+                     i.samplerName(), i.texture(targets), samplerCache.getClampToEdge(i.bilinear() ? FilterMode.LINEAR : FilterMode.NEAREST)
                   )
-                  .toList();
+               )
+               .toList();
 
-               try (GpuBufferSlice.MappedView view = this.infoUbo.currentBuffer().map(false, true)) {
-                  Std140Builder builder = Std140Builder.intoBuffer(view.data());
-                  builder.putVec2(outputTarget.width, outputTarget.height);
+            try (GpuBufferSlice.MappedView view = this.infoUbo.currentBuffer().map(false, true)) {
+               Std140Builder builder = Std140Builder.intoBuffer(view.data());
+               builder.putVec2(outputTarget.width, outputTarget.height);
 
                for (PostPass.InputTexture inputxxx : inputTextures) {
                   builder.putVec2(inputxxx.view.getWidth(0), inputxxx.view.getHeight(0));
@@ -138,55 +137,18 @@ public class PostPass implements AutoCloseable {
                for (PostPass.InputTexture inputx : inputTextures) {
                   renderPass.setUniform(inputx.samplerName() + "Sampler", inputx.view(), inputx.sampler());
                }
-            } catch (RuntimeException | Error exception) {
-               this.finishPass(targets, exception);
-               throw exception;
+
+               renderPass.draw(3, 1, 0, 0);
             }
 
-            this.finishPass(targets, null);
+            this.infoUbo.rotate();
+            RenderSystem.restoreProjectionMatrix();
+
+            for (PostPass.Input inputxx : this.inputs) {
+               inputxx.cleanup(targets);
+            }
          }
       );
-   }
-
-   private void finishPass(final Map<Identifier, ResourceHandle<RenderTarget>> targets, final Throwable originalException) {
-      Throwable cleanupException = originalException;
-
-      try {
-         this.infoUbo.rotate();
-      } catch (RuntimeException | Error exception) {
-         cleanupException = addCleanupException(cleanupException, exception);
-      }
-
-      try {
-         RenderSystem.restoreProjectionMatrix();
-      } catch (RuntimeException | Error exception) {
-         cleanupException = addCleanupException(cleanupException, exception);
-      }
-
-      for (PostPass.Input input : this.inputs) {
-         try {
-            input.cleanup(targets);
-         } catch (RuntimeException | Error exception) {
-            cleanupException = addCleanupException(cleanupException, exception);
-         }
-      }
-
-      if (originalException == null && cleanupException != null) {
-         if (cleanupException instanceof RuntimeException exception) {
-            throw exception;
-         }
-
-         throw (Error)cleanupException;
-      }
-   }
-
-   private static Throwable addCleanupException(final Throwable originalException, final Throwable cleanupException) {
-      if (originalException == null) {
-         return cleanupException;
-      }
-
-      originalException.addSuppressed(cleanupException);
-      return originalException;
    }
 
    @Override

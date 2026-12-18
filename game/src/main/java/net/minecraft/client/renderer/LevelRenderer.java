@@ -87,12 +87,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.lax1dude.eaglercraft.v1_8.mesh.MeshWorkerRuntime;
-import net.lax1dude.eaglercraft.v1_8.mesh.ModelTableCodec;
-import com.mojang.logging.LogUtils;
-import org.slf4j.Logger;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.material.FogType;
@@ -134,17 +129,9 @@ public class LevelRenderer implements AutoCloseable {
    private final Long2ObjectLinkedOpenHashMap<TransientBlockRenderState> transientBlocks = new Long2ObjectLinkedOpenHashMap();
    private final BlockingQueue<TransientBlockRenderState.Removal> transientBlockRemovalQueue = new LinkedBlockingQueue<>();
    private @Nullable ViewArea viewArea;
-   private static final Logger MESH_LOGGER = LogUtils.getLogger();
    private final RenderTarget entityOutlineTarget;
    private final LevelTargetBundle targets = new LevelTargetBundle();
    private @Nullable SectionRenderDispatcher sectionRenderDispatcher;
-   /** Phase C tuning (Workstream A2): max near/player-affected sections baked INLINE per frame
-    *  when the worker pool is live; the rest offload to the pool to avoid the block-break freeze. */
-   private static final int MAX_INLINE_SYNC_PER_FRAME = 1;
-   /** The {@code BlockStateModelSet} identity last encoded for broadcast — a resource reload /
-    *  atlas re-stitch produces a new instance, which is the exact signal to re-broadcast (H10).
-    *  c87: also the idempotence guard for the bake-completion broadcast. */
-   private net.minecraft.client.renderer.block.@Nullable BlockStateModelSet meshLastBroadcastModelSet;
    private @Nullable BlockPos lastTranslucentSortBlockPos;
    private int translucencyResortIterationIndex;
    private @Nullable GpuSampler chunkLayerSampler;
@@ -199,11 +186,6 @@ public class LevelRenderer implements AutoCloseable {
       modelViewStack.mul(cameraState.viewRotationMatrix);
       profiler.popPush("submitFeatures");
       this.submitFeatures(this.levelRenderState, this.submitNodeStorage, renderOutline);
-      if (eaglerPerfEnabled) {
-         long now = Util.getNanos();
-         eaglerSubmitNanos = now - eaglerPhaseStarted;
-         eaglerPhaseStarted = now;
-      }
       profiler.popPush("prepareFeatures");
       FeatureRenderDispatcher.PreparedFrame featureFrame = this.featureRenderDispatcher.prepareFrame(this.submitNodeStorage);
       this.currentFrameRendersEntityOutline = featureFrame.hasAnyOutline() && this.levelRenderState.shouldShowEntityOutlines;
@@ -304,31 +286,14 @@ public class LevelRenderer implements AutoCloseable {
             profiler.pop();
          }
       });
-      if (eaglerPerfEnabled) {
-         long now = Util.getNanos();
-         eaglerExecuteNanos = now - eaglerPhaseStarted;
-         eaglerPhaseStarted = now;
-      }
       profiler.pop();
       this.targets.clear();
       modelViewStack.popMatrix();
       featureFrame.close();
-	  if (this.sectionRenderDispatcher != null) {
-		 this.sectionRenderDispatcher.onRenderFrameStart();
-	  }
       profiler.push("compileSections");
       this.compileSections(cameraState);
-      if (eaglerPerfEnabled) {
-         long now = Util.getNanos();
-         eaglerCompileNanos = now - eaglerPhaseStarted;
-         eaglerPhaseStarted = now;
-      }
       profiler.pop();
       if (this.sectionRenderDispatcher != null) {
-         // Mesh-worker plan Phase C: install any completed worker-baked sections on the render
-         // thread, before the staging flush below makes them live (design doc §3.3/§3.4). No-op
-         // when the worker pool is off/idle.
-         this.sectionRenderDispatcher.drainWorkerMeshResults();
          this.sectionRenderDispatcher.lock();
          profiler.push("uploadTerrainBuffers");
 
@@ -340,21 +305,10 @@ public class LevelRenderer implements AutoCloseable {
 
          profiler.pop();
       }
-      if (eaglerPerfEnabled) {
-         long now = Util.getNanos();
-         eaglerUploadNanos = now - eaglerPhaseStarted;
-         eaglerPhaseStarted = now;
-      }
 
       profiler.push("updateSectionOcclusion");
       this.sectionOcclusionGraph.update(cameraState, this.optionsRenderState.fov, this.levelRenderState.chunkLoadingRenderState);
       profiler.pop();
-      if (eaglerPerfEnabled) {
-         net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf.levelRender(
-            eaglerSubmitNanos, eaglerPrepareNanos, eaglerChunkPrepareNanos, eaglerExecuteNanos,
-            eaglerCompileNanos, eaglerUploadNanos, Util.getNanos() - eaglerPhaseStarted,
-            this.visibleSections.size(), eaglerEntityCount, eaglerBlockEntityCount);
-      }
       Runnable playerCompiledSectionCallback = this.levelRenderState.playerCompiledSectionCallback;
       if (playerCompiledSectionCallback != null) {
          long chunkFadeDuration = Util.toMillis(this.optionsRenderState.chunkSectionFadeInTime);
@@ -1112,14 +1066,16 @@ public class LevelRenderer implements AutoCloseable {
       profiler.push("populateSectionsToCompile");
       BlockPos cameraPosition = camera.blockPos;
 
-      // Phase C tuning (Workstream A2): when the worker pool is live, compile at most one
-      // player-affected section INLINE in a single frame — a block break dirties
-      // the hit section plus its neighbours, and baking them all inline this frame is exactly the
-      // reported freeze. The overflow is offloaded to the pool instead (its distance-priority poll
-      // still serves these nearest sections first, so they land ~1-2 frames later, no stall). When
-      // the pool is not ready this stays the stock inline path (nothing to offload to).
-      boolean meshPoolReady = MeshWorkerRuntime.isReady();
-      int inlineSyncThisFrame = 0;
+      for (SectionUpdateRenderState state : this.levelRenderState.sectionUpdateRenderStates) {
+         BlockPos center = SectionPos.of(state.sectionNode()).center();
+         double distSqr = center.distSqr(cameraPosition);
+         boolean isNearby = distSqr < 768.0;
+         boolean rebuildSync = false;
+         if (this.optionsRenderState.prioritizeChunkUpdates == PrioritizeChunkUpdates.NEARBY) {
+            rebuildSync = isNearby || state.playerChanged();
+         } else if (this.optionsRenderState.prioritizeChunkUpdates == PrioritizeChunkUpdates.PLAYER_AFFECTED) {
+            rebuildSync = state.playerChanged();
+         }
 
          SectionRenderDispatcher.RenderSection section = this.viewArea.getRenderSection(state.sectionNode());
          if (rebuildSync) {
@@ -1129,8 +1085,6 @@ public class LevelRenderer implements AutoCloseable {
          } else {
             section.compileAsync(state.region());
          }
-      } finally {
-         this.levelRenderState.sectionUpdateRenderStates.clear();
       }
 
       profiler.popPush("scheduleTranslucentResort");
@@ -1337,14 +1291,6 @@ public class LevelRenderer implements AutoCloseable {
 
       this.cloudRenderer().markForRebuild();
       LeavesBlock.setCutoutLeaves(options.cutoutLeaves().get());
-      // c87 fixes 1+2 — this is the BAKE-COMPLETION hook: the fresh BlockStateModelSet is in
-      // hand here (during world-join setup, before the first in-world frame). Broadcast the
-      // (tiny, appearing-states-only) base table NOW so the title-screen-prewarmed workers hit
-      // table-ready within seconds of entering the world — the c86 regression was deferring
-      // this behind 542 gameplay-frame slices + a cold worker spawn (~50 s of inline-only
-      // meshing → empty world at spawn). Also the H10 reload path: a NEW model-set instance
-      // (resource reload / atlas re-stitch) re-broadcasts under a bumped epoch.
-      this.broadcastMeshWorkerTable();
       if (this.viewArea != null) {
          this.viewArea.releaseAllBuffers();
       }
@@ -1412,12 +1358,6 @@ public class LevelRenderer implements AutoCloseable {
       this.nearbyVisibleSections.clear();
    }
 
-   public void releaseMeshModelReference() {
-      // A title-screen pack reload must not keep the previous world's bake alive.
-      // Final disconnect calls this; server transfers retain the broadcast guard.
-      this.meshLastBroadcastModelSet = null;
-   }
-
    public void resetLevelRenderData() {
       if (this.viewArea != null) {
          this.viewArea.releaseAllBuffers();
@@ -1433,24 +1373,19 @@ public class LevelRenderer implements AutoCloseable {
       this.clearVisibleSections();
    }
 
-   public void eaglerTrimAfterWorld() {
-      this.renderBuffers.eaglerTrimAfterWorld();
-   }
-
-   public void eaglerBeginTrimAfterWorld() {
-      this.renderBuffers.eaglerBeginTrimAfterWorld();
-   }
-
-   public void eaglerCancelTrimAfterWorld() {
-      this.renderBuffers.eaglerCancelTrimAfterWorld();
-   }
-
-   public void eaglerTrimAfterWorldStep() {
-      this.renderBuffers.eaglerTrimAfterWorldStep();
-   }
-
    public boolean hasRenderedAllSections() {
       return this.sectionRenderDispatcher == null || this.sectionRenderDispatcher.isQueueEmpty();
+   }
+
+   // Eagler: lets the level-load tracker accept the compiled centre section without
+   // waiting on occlusion visibility (the panorama can stall that state in the browser).
+   public boolean isSectionCompiled(final BlockPos blockPos) {
+      if (this.viewArea == null) {
+         return false;
+      }
+
+      SectionRenderDispatcher.RenderSection renderSection = this.viewArea.getRenderSectionAt(blockPos);
+      return renderSection != null && renderSection.sectionMesh.get() != CompiledSectionMesh.UNCOMPILED;
    }
 
    public boolean isSectionCompiledAndVisible(final BlockPos blockPos, final long chunkFadeDuration) {
@@ -1462,18 +1397,6 @@ public class LevelRenderer implements AutoCloseable {
       return renderSection != null && renderSection.sectionMesh.get() != CompiledSectionMesh.UNCOMPILED
          ? renderSection.getVisibility(Util.getMillis(), chunkFadeDuration) >= 0.3F
          : false;
-   }
-
-   /** The initial browser loading screen is an opaque panorama, so its occlusion visibility
-    *  may not advance. A non-UNCOMPILED center section still proves that terrain geometry is
-    *  installed and ready for the next GPU upload. */
-   public boolean isSectionCompiled(final BlockPos blockPos) {
-      if (this.viewArea == null) {
-         return false;
-      }
-
-      SectionRenderDispatcher.RenderSection renderSection = this.viewArea.getRenderSectionAt(blockPos);
-      return renderSection != null && renderSection.sectionMesh.get() != CompiledSectionMesh.UNCOMPILED;
    }
 
    public @Nullable SectionRenderDispatcher sectionRenderDispatcher() {
