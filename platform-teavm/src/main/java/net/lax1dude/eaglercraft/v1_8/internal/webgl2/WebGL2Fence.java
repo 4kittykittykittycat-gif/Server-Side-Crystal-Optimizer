@@ -15,7 +15,7 @@ import net.lax1dude.eaglercraft.v1_8.internal.PlatformRuntime;
 import org.teavm.jso.webgl.WebGLSync;
 
 /**
- * Ported concept from com.mojang.blaze3d.opengl.GlFence, but WebGL2's
+ * Ported concept from com.mojang.renderpearl.backend.opengl.GlFence, but WebGL2's
  * clientWaitSync is POLL-ONLY (recon §3 "TRICKIEST AREA"): a blocking wait would
  * freeze the browser main thread. So awaitCompletion polls clientWaitSync with
  * timeout 0 and, when a positive timeout is requested, yields to the event loop
@@ -26,7 +26,7 @@ import org.teavm.jso.webgl.WebGLSync;
  * requestAnimationFrame ticks rather than a green-thread yield loop; the RAF
  * present hook + RenderSystem.queueFencedTask drain integrate here.
  */
-public class WebGL2Fence implements com.mojang.blaze3d.buffers.GpuFence {
+public class WebGL2Fence implements com.mojang.renderpearl.api.commands.GpuFence {
 
 	private final WebGL2RenderingContextExt gl;
 	private WebGLSync sync;

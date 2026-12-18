@@ -14,7 +14,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 
 import net.lax1dude.eaglercraft.v1_8.EagRuntime;
 import net.lax1dude.eaglercraft.v1_8.internal.webgpu.WGSLShaderPack;
@@ -25,8 +25,8 @@ import net.lax1dude.eaglercraft.v1_8.internal.webgpu.WebGPUDevice;
 import net.lax1dude.eaglercraft.v1_8.internal.webgpu.WebGPUTexture;
 import net.lax1dude.eaglercraft.v1_8.internal.webgpu.WebGPUTextureView;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSObject;

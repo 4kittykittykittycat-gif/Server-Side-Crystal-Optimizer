@@ -10,12 +10,12 @@
 
 package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
-import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
 
 import org.teavm.jso.webgl.WebGLShader;
 
 /**
- * Ported from com.mojang.blaze3d.opengl.GlShaderModule — a compiled WebGL shader
+ * Ported from com.mojang.renderpearl.backend.opengl.GlShaderModule — a compiled WebGL shader
  * object plus its identity. Holds a JSO {@link WebGLShader} instead of an int
  * handle (WebGL uses opaque object handles, not integer names).
  */

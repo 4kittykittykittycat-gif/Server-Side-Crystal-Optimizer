@@ -21,28 +21,28 @@ import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.GpuOutOfMemoryException;
-import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.device.GpuOutOfMemoryException;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
-import com.mojang.blaze3d.shaders.GpuDebugOptions;
-import com.mojang.blaze3d.shaders.ShaderSource;
-import com.mojang.blaze3d.shaders.ShaderType;
-import com.mojang.blaze3d.systems.CommandEncoderBackend;
-import com.mojang.blaze3d.systems.DeviceFeatures;
-import com.mojang.blaze3d.systems.DeviceInfo;
-import com.mojang.blaze3d.systems.DeviceLimits;
-import com.mojang.blaze3d.systems.DeviceType;
-import com.mojang.blaze3d.systems.GpuDeviceBackend;
-import com.mojang.blaze3d.systems.GpuQueryPool;
-import com.mojang.blaze3d.systems.GpuSurfaceBackend;
-import com.mojang.blaze3d.systems.HintsAndWorkarounds;
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.device.GpuDebugOptions;
+import com.mojang.blaze3d.pipeline.ShaderSource;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
+import com.mojang.renderpearl.backend.api.CommandEncoderBackend;
+import com.mojang.renderpearl.api.device.DeviceFeatures;
+import com.mojang.renderpearl.api.device.DeviceInfo;
+import com.mojang.renderpearl.api.device.DeviceLimits;
+import com.mojang.renderpearl.api.device.DeviceType;
+import com.mojang.renderpearl.backend.api.GpuDeviceBackend;
+import com.mojang.renderpearl.api.commands.GpuQueryPool;
+import com.mojang.renderpearl.backend.api.GpuSurfaceBackend;
+import com.mojang.renderpearl.api.device.HintsAndWorkarounds;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.resources.Identifier;
@@ -50,8 +50,8 @@ import net.minecraft.resources.Identifier;
 import org.teavm.jso.webgl.WebGLTexture;
 
 /**
- * Phase 3.3a WebGL2 implementation of com.mojang.blaze3d.systems.GpuDeviceBackend
- * — ported from com.mojang.blaze3d.opengl.GlDevice. Constructed directly with a
+ * Phase 3.3a WebGL2 implementation of com.mojang.renderpearl.backend.api.GpuDeviceBackend
+ * — ported from com.mojang.renderpearl.backend.opengl.GlDevice. Constructed directly with a
  * live {@link WebGL2RenderingContextExt} (the game-side selection seam +
  * GpuBackend factory is Phase 3.3b). Key GL→WebGL2 changes per the recon:
  *  - DeviceFeatures are ALL false, isZZeroToOne=false (no glClipControl), and
@@ -260,7 +260,7 @@ public class WebGL2Device implements GpuDeviceBackend {
 	}
 
 	@Override
-	public com.mojang.blaze3d.pipeline.CompiledRenderPipeline precompilePipeline(final RenderPipeline pipeline, final ShaderSource shaderSource) {
+	public com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline precompilePipeline(final RenderPipeline pipeline, final ShaderSource shaderSource) {
 		ShaderSource src = shaderSource == null ? this.defaultShaderSource : shaderSource;
 		return this.pipelineCache.computeIfAbsent(pipeline, p -> this.compilePipeline(p, src));
 	}

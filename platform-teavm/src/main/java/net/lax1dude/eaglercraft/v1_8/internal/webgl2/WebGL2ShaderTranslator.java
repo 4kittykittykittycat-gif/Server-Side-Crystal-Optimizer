@@ -10,7 +10,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
-import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
 
 /**
  * Phase 3.3a (recon §4, work item 3): the small "#version 330" → "#version 300

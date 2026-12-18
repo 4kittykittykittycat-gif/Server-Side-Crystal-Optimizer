@@ -14,12 +14,12 @@ import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.systems.TransientMemory;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.TransientMemory;
 
 /**
- * Ported from com.mojang.blaze3d.opengl.GlTransientMemory.Fallback (recon §3/§6):
+ * Ported from com.mojang.renderpearl.backend.opengl.GlTransientMemory.Fallback (recon §3/§6):
  * the host-buffer + bufferSubData path, which is the one already flagged COPYABLE
  * for platforms without persistent mapping — exactly WebGL2's situation
  * (persistentMapping = false). The upstream Fallback rides a

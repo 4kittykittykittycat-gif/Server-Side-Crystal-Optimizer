@@ -19,7 +19,7 @@ import org.teavm.jso.JSObject;
  * browser-safe contract, like WebGL2Fence); a positive timeout suspends the green
  * thread on the promise.
  */
-public class WebGPUFence implements com.mojang.blaze3d.buffers.GpuFence {
+public class WebGPUFence implements com.mojang.renderpearl.api.commands.GpuFence {
 
 	private final JSObject promise;
 	private final boolean[] done = new boolean[] { false };

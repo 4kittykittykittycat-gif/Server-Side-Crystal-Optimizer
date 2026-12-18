@@ -13,8 +13,8 @@ package net.lax1dude.eaglercraft.v1_8.internal.webgpu;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 
 import org.teavm.jso.JSObject;
 import org.teavm.jso.typedarrays.ArrayBuffer;

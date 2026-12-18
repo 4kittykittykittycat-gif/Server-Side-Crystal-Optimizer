@@ -17,22 +17,22 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.GpuQueryPool;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderPassBackend;
-import com.mojang.blaze3d.systems.ScissorState;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.commands.GpuQueryPool;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.backend.api.RenderPassBackend;
+import com.mojang.renderpearl.util.ScissorState;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import org.lwjgl.PointerBuffer;
 
 /**
  * Phase 3.3a WebGL2 RenderPassBackend, ported from
- * com.mojang.blaze3d.opengl.GlRenderPass. State tracking (pipeline / vertex+index
+ * com.mojang.renderpearl.backend.opengl.GlRenderPass. State tracking (pipeline / vertex+index
  * buffers / uniforms / samplers / scissor / dirty set) is identical; the actual
  * draw is handed to WebGL2CommandEncoder which folds baseVertex into the vertex
  * attribute offsets (recon work item 4).

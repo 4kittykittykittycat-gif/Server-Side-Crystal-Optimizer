@@ -10,13 +10,13 @@
 
 package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 
 import org.teavm.jso.webgl.WebGLTexture;
 
 /**
- * Ported from com.mojang.blaze3d.opengl.GlTexture, simplified: WebGL2 uses only
+ * Ported from com.mojang.renderpearl.backend.opengl.GlTexture, simplified: WebGL2 uses only
  * TEXTURE_2D + TEXTURE_CUBE_MAP (recon §3; array/3D textures are rejected
  * upstream). The elaborate FrameBufferCache back-reference bookkeeping is dropped
  * — WebGL2CommandEncoder manages a small transient FBO set directly rather than

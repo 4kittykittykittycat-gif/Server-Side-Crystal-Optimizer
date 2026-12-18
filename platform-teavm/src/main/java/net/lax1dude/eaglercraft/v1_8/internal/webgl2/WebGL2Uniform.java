@@ -13,7 +13,7 @@ package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 import org.teavm.jso.webgl.WebGLUniformLocation;
 
 /**
- * Ported from com.mojang.blaze3d.opengl.Uniform, PRUNED to drop the Utb (texel
+ * Ported from com.mojang.renderpearl.backend.opengl.Uniform, PRUNED to drop the Utb (texel
  * buffer) variant: WebGL2 has no TBO, and the recon confirms the only TBO
  * consumer (clouds isamplerBuffer) is rewritten out of the web shader set. So a
  * WebGL2 uniform is either a std140 uniform-block binding (Ubo) or a texture

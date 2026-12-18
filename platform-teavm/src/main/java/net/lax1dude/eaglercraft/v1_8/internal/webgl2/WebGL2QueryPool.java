@@ -12,7 +12,7 @@ package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
 import java.util.OptionalLong;
 
-import com.mojang.blaze3d.systems.GpuQueryPool;
+import com.mojang.renderpearl.api.commands.GpuQueryPool;
 
 /**
  * Timestamp-query stub (recon §3, §6). WebGL2 has no timestamp queries

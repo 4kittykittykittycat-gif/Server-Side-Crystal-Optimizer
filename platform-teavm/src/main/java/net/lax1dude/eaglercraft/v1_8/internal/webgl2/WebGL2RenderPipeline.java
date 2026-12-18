@@ -10,10 +10,10 @@
 
 package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
-import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 
-/** Ported from com.mojang.blaze3d.opengl.GlRenderPipeline. */
+/** Ported from com.mojang.renderpearl.backend.opengl.GlRenderPipeline. */
 public record WebGL2RenderPipeline(RenderPipeline info, WebGL2Program program) implements CompiledRenderPipeline {
 	@Override
 	public boolean isValid() {

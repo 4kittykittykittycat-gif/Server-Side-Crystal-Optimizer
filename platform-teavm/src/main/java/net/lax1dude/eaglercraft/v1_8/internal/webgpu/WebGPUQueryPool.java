@@ -12,7 +12,7 @@ package net.lax1dude.eaglercraft.v1_8.internal.webgpu;
 
 import java.util.OptionalLong;
 
-import com.mojang.blaze3d.systems.GpuQueryPool;
+import com.mojang.renderpearl.api.commands.GpuQueryPool;
 
 /**
  * WebGPU backend (increment 1) timestamp-query pool STUB. WebGPU timestamp queries

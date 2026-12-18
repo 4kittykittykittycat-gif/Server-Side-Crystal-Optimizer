@@ -10,7 +10,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.internal.webgpu;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import org.teavm.jso.JSObject;
 

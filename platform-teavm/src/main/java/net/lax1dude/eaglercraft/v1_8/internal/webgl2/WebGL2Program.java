@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.mojang.blaze3d.pipeline.BindGroupLayout;
-import com.mojang.blaze3d.shaders.ShaderType;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 
@@ -27,7 +27,7 @@ import org.teavm.jso.webgl.WebGLUniformLocation;
 import org.teavm.jso.JSBody;
 
 /**
- * Ported from com.mojang.blaze3d.opengl.GlProgram — link + std140 UBO/sampler
+ * Ported from com.mojang.renderpearl.backend.opengl.GlProgram — link + std140 UBO/sampler
  * binding setup. WebGL2 supports every entrypoint 1:1 (bindAttribLocation,
  * getUniformBlockIndex, uniformBlockBinding, getUniformLocation, uniform1i,
  * getActiveUniformBlockName), which the recon flags as the single biggest

@@ -12,14 +12,14 @@ package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
 import java.nio.ByteBuffer;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 
 import org.teavm.jso.typedarrays.Int8Array;
 import org.teavm.jso.webgl.WebGLBuffer;
 
 /**
- * Ported from com.mojang.blaze3d.opengl.GlBuffer, but the CENTRAL GAP (recon §3):
+ * Ported from com.mojang.renderpearl.backend.opengl.GlBuffer, but the CENTRAL GAP (recon §3):
  * WebGL2 has NO buffer mapping. GlBuffer.Direct.map hands out a real mapped
  * pointer; WebGL2 cannot. FIX per the recon: a per-buffer CPU-shadow
  * {@link ByteBuffer}. map() returns the shadow; on close, a WRITE mapping flushes

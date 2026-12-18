@@ -17,24 +17,24 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.GpuFence;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.GpuFence;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.CommandEncoderBackend;
-import com.mojang.blaze3d.systems.GpuQueryPool;
-import com.mojang.blaze3d.systems.RenderPassBackend;
-import com.mojang.blaze3d.systems.RenderPassDescriptor;
+import com.mojang.renderpearl.backend.api.CommandEncoderBackend;
+import com.mojang.renderpearl.api.commands.GpuQueryPool;
+import com.mojang.renderpearl.backend.api.RenderPassBackend;
+import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.ScissorState;
-import com.mojang.blaze3d.systems.TransientMemory;
-import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.util.ScissorState;
+import com.mojang.renderpearl.api.buffers.TransientMemory;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import org.joml.Vector4fc;
 import org.teavm.jso.typedarrays.Int8Array;
@@ -47,7 +47,7 @@ import org.teavm.jso.webgl.WebGLVertexArrayObject;
 
 /**
  * Phase 3.3a WebGL2 CommandEncoderBackend — the bulk of the backend, ported from
- * com.mojang.blaze3d.opengl.GlCommandEncoder. Structural changes vs GL (recon):
+ * com.mojang.renderpearl.backend.opengl.GlCommandEncoder. Structural changes vs GL (recon):
  *  - submit() is NON-BLOCKING (recon §5): GlCommandEncoder.submit() blocks on the
  *    2-frames-ago fence via clientWaitSync(MAX), which would freeze the browser.
  *    Browser/compositor submission already provides back-pressure at the rAF
@@ -559,7 +559,7 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 	 * GPU multi-draw). drawMultipleIndexed is not feature-gated, so it must work on
 	 * WebGL2; each element's baseVertex is folded via the VAO path.
 	 */
-	protected <T> void executeDrawMultiple(final WebGL2RenderPass renderPass, final java.util.Collection<com.mojang.blaze3d.systems.RenderPass.Draw<T>> draws,
+	protected <T> void executeDrawMultiple(final WebGL2RenderPass renderPass, final java.util.Collection<com.mojang.renderpearl.api.commands.RenderPass.Draw<T>> draws,
 			final GpuBuffer defaultIndexBuffer, IndexType defaultIndexType, final T uniformArgument) {
 		if (!this.trySetup(renderPass)) {
 			return;
@@ -567,11 +567,11 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		if (defaultIndexType == null) {
 			defaultIndexType = IndexType.SHORT;
 		}
-		for (com.mojang.blaze3d.systems.RenderPass.Draw<T> draw : draws) {
+		for (com.mojang.renderpearl.api.commands.RenderPass.Draw<T> draw : draws) {
 			IndexType indexType = draw.indexType() == null ? defaultIndexType : draw.indexType();
 			renderPass.setIndexBuffer(draw.indexBuffer() == null ? defaultIndexBuffer : draw.indexBuffer(), indexType);
 			renderPass.setVertexBuffer(draw.slot(), draw.vertexBuffer().slice());
-			java.util.function.BiConsumer<T, com.mojang.blaze3d.systems.RenderPass.UniformUploader> uploader = draw.uniformUploaderConsumer();
+			java.util.function.BiConsumer<T, com.mojang.renderpearl.api.commands.RenderPass.UniformUploader> uploader = draw.uniformUploaderConsumer();
 			if (uploader != null) {
 				uploader.accept(uniformArgument, (name, buffer) -> {
 					WebGL2Uniform u = renderPass.pipeline.program().getUniform(name);

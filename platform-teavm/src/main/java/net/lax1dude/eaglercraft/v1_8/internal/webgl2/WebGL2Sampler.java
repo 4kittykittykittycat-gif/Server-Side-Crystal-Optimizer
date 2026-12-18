@@ -12,14 +12,14 @@ package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
 import java.util.OptionalDouble;
 
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 
 import org.teavm.jso.webgl.WebGLSampler;
 
 /**
- * Ported 1:1 from com.mojang.blaze3d.opengl.GlSampler — WebGL2 HAS sampler
+ * Ported 1:1 from com.mojang.renderpearl.backend.opengl.GlSampler — WebGL2 HAS sampler
  * objects (createSampler/samplerParameteri/f/bindSampler), so this is a direct
  * port. Anisotropy is applied via EXT_texture_filter_anisotropic when the
  * extension is present (device enables it and clamps maxAnisotropy).

@@ -11,17 +11,17 @@
 package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
 import com.mojang.blaze3d.GLFWErrorCapture;
-import com.mojang.blaze3d.shaders.GpuDebugOptions;
-import com.mojang.blaze3d.shaders.ShaderSource;
-import com.mojang.blaze3d.systems.BackendCreationException;
-import com.mojang.blaze3d.systems.GpuBackend;
-import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.renderpearl.api.device.GpuDebugOptions;
+import com.mojang.blaze3d.pipeline.ShaderSource;
+import com.mojang.renderpearl.api.device.BackendCreationException;
+import com.mojang.renderpearl.api.device.GpuBackend;
+import com.mojang.renderpearl.api.device.GpuDevice;
 
 import net.lax1dude.eaglercraft.v1_8.internal.PlatformRuntime;
 
 /**
  * Phase 3.3a WebGL2 GpuBackend factory, ported from
- * com.mojang.blaze3d.opengl.GlBackend. This is the entry point the game-side
+ * com.mojang.renderpearl.backend.opengl.GlBackend. This is the entry point the game-side
  * selection seam (PreferredGraphicsApi.getBackendsToTry, under the web flag) will
  * choose in Phase 3.3b. setWindowHints / handleWindowCreationErrors are the GLFW
  * coupling points that the browser build stubs (TODO 3.3b). createDevice acquires

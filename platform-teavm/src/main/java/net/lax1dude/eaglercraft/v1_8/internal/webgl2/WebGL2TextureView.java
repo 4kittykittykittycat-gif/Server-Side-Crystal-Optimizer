@@ -10,10 +10,10 @@
 
 package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 /**
- * Ported from com.mojang.blaze3d.opengl.GlTextureView. WebGL2 has no separate
+ * Ported from com.mojang.renderpearl.backend.opengl.GlTextureView. WebGL2 has no separate
  * texture-view object (no glTextureView); a view is a base-mip / mip-count
  * window over its texture, applied via TEXTURE_BASE_LEVEL/MAX_LEVEL at bind time
  * in the render pass. It just holds a refcount on the underlying texture.

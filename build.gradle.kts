@@ -21,7 +21,10 @@ subprojects {
 		// level the source accepts so web linking does not depend on classfile 69.
 		// Compiler plugins can be rebuilt for a Java 17 host without changing the
 		// game bytecode by passing -PeaglerJavaRelease=17 to their isolated task.
-		options.release.set(providers.gradleProperty("eaglerJavaRelease").map(String::toInt).orElse(24))
+		// 26.4: Mojang's authlib and DataFixerUpper ship Java 25 classfiles, so the
+		// sources must compile at release 25. The web link step downgrades the
+		// classfile version for TeaVM (see tools/).
+		options.release.set(providers.gradleProperty("eaglerJavaRelease").map(String::toInt).orElse(25))
 		options.compilerArgs.add("-nowarn")
 		options.compilerArgs.addAll(listOf("-Xmaxerrs", "10000"))
 		// Decompiled sources: no annotation processing wanted

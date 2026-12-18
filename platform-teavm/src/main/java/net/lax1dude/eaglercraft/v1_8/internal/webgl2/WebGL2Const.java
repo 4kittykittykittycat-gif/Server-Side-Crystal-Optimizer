@@ -10,19 +10,19 @@
 
 package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
-import com.mojang.blaze3d.GpuFormat;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.BlendOp;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.shaders.ShaderType;
-import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.renderpearl.api.pipeline.BlendOp;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.ShaderType;
+import com.mojang.renderpearl.api.textures.AddressMode;
 
 /**
  * Phase 3.3a: enum→GL-enum tables, ported from
- * com.mojang.blaze3d.opengl.GlConst but PRUNED per the recon (§3, §6):
+ * com.mojang.renderpearl.backend.opengl.GlConst but PRUNED per the recon (§3, §6):
  *  - no glPolygonMode (WebGL2 lacks it; wireframe is a no-op)
  *  - no logicOp table (no live caller)
  *  - no texel-buffer (TBO) internal-format usage
