@@ -233,6 +233,32 @@ public final class MemoryUtil {
 
 	// ==== strings ====
 
+	public static ByteBuffer memUTF8(final CharSequence text, final boolean nullTerminated) {
+		byte[] bytes = text.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+		ByteBuffer buf = memAlloc(bytes.length + (nullTerminated ? 1 : 0));
+		buf.put(bytes);
+		if (nullTerminated) {
+			buf.put((byte) 0);
+		}
+		buf.flip();
+		return buf;
+	}
+
+	public static ByteBuffer memUTF8(final CharSequence text) {
+		return memUTF8(text, true);
+	}
+
+	public static String memUTF8(final ByteBuffer buffer) {
+		ByteBuffer dup = buffer.duplicate();
+		int end = dup.position();
+		while (end < dup.limit() && dup.get(end) != 0) {
+			end++;
+		}
+		byte[] bytes = new byte[end - dup.position()];
+		dup.get(bytes);
+		return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+	}
+
 	public static String memUTF8(final long address) {
 		if (address == 0L) {
 			return "";

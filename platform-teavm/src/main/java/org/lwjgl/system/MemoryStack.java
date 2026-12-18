@@ -50,6 +50,37 @@ public class MemoryStack implements AutoCloseable {
 		return this.mallocInt(count);
 	}
 
+	public java.nio.FloatBuffer mallocFloat(final int count) {
+		return this.malloc(count * 4).asFloatBuffer();
+	}
+
+	public java.nio.FloatBuffer callocFloat(final int count) {
+		return this.mallocFloat(count);
+	}
+
+	public java.nio.LongBuffer mallocLong(final int count) {
+		return this.malloc(count * 8).asLongBuffer();
+	}
+
+	public java.nio.LongBuffer callocLong(final int count) {
+		return this.mallocLong(count);
+	}
+
+	public ByteBuffer UTF8(final CharSequence text) {
+		return this.UTF8(text, true);
+	}
+
+	public ByteBuffer UTF8(final CharSequence text, final boolean nullTerminated) {
+		byte[] bytes = text.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+		ByteBuffer buf = this.malloc(bytes.length + (nullTerminated ? 1 : 0));
+		buf.put(bytes);
+		if (nullTerminated) {
+			buf.put((byte) 0);
+		}
+		buf.flip();
+		return buf;
+	}
+
 	public PointerBuffer mallocPointer(final int count) {
 		return new PointerBuffer(count);
 	}
