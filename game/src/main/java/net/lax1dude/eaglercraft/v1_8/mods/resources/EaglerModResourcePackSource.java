@@ -52,13 +52,13 @@ public final class EaglerModResourcePackSource implements RepositorySource {
         PackLocationInfo location = new PackLocationInfo(PACK_ID, Component.literal("Eagler mod resources"), PackSource.DEFAULT, Optional.empty());
         Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
             @Override
-            public PackResources openPrimary(PackLocationInfo ignored) {
+            public net.minecraft.server.packs.PackMetadataResources openMetadata(PackLocationInfo ignored) {
                 return new EaglerModPackResources(location, snapshot);
             }
 
             @Override
-            public PackResources openFull(PackLocationInfo ignored, Pack.Metadata metadata) {
-                return new EaglerModPackResources(location, snapshot);
+            public java.util.stream.Stream<PackResources> openResources(PackLocationInfo ignored, Pack.Metadata metadata) {
+                return java.util.stream.Stream.of(new EaglerModPackResources(location, snapshot));
             }
         };
         Pack pack = Pack.readMetaAndCreate(location, supplier, PackType.CLIENT_RESOURCES, SELECTION);

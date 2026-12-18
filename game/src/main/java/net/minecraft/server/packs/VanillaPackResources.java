@@ -10,16 +10,20 @@ import net.minecraft.server.packs.resources.FallbackResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 public class VanillaPackResources {
-   private final FixedPathPackResources fullResources;
+   // Eagler 26.4: widened from FixedPathPackResources so the browser can serve the built-in
+   // pack from the in-RAM EPK asset map (net.lax1dude...minecraft.EaglerEPKPackResources).
+   private final PackResources fullResources;
    private final List<PackResources> resourceLayers;
 
-   public VanillaPackResources(final FixedPathPackResources fullResources, final List<PackResources> resourceLayers) {
+   public VanillaPackResources(final PackResources fullResources, final List<PackResources> resourceLayers) {
       this.fullResources = fullResources;
       this.resourceLayers = resourceLayers;
    }
 
    public void listRawPaths(final PackType type, final Identifier resource, final Consumer<Path> output) {
-      this.fullResources.listRawPaths(type, resource, output);
+      if (this.fullResources instanceof FixedPathPackResources fixed) {
+         fixed.listRawPaths(type, resource, output);
+      }
    }
 
    public PackResources fullResources() {

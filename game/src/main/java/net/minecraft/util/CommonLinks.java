@@ -41,6 +41,7 @@ public class CommonLinks {
       return URI.create(switch (reference) {
          case EXPIRED_TRIAL -> uri + "&ref=expiredTrial";
          case EXPIRED_REALM -> uri + "&ref=expiredRealm";
+         default -> uri;
       });
    }
 

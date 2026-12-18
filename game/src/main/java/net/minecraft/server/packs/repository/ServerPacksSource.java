@@ -54,7 +54,7 @@ public class ServerPacksSource extends BuiltInPackSource {
       if (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()
             && net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.webAssetMapSupplier != null) {
          java.util.Map<String, byte[]> assets = net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.webAssetMapSupplier.get();
-         return new net.lax1dude.eaglercraft.v1_8.minecraft.EaglerEPKPackResources(
+         return net.lax1dude.eaglercraft.v1_8.minecraft.EaglerEPKPackResources.createVanilla(
             VANILLA_PACK_INFO, BUILT_IN_METADATA,
             net.lax1dude.eaglercraft.v1_8.minecraft.EaglerEPKPackResources.discoverNamespaces(
                PackType.SERVER_DATA, java.util.Set.of("minecraft"), assets), assets);

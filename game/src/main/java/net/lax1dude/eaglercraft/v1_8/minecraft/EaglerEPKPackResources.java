@@ -1,5 +1,7 @@
 package net.lax1dude.eaglercraft.v1_8.minecraft;
 
+import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.server.packs.PackResources;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.HashSet;
@@ -26,9 +28,20 @@ import net.minecraft.server.packs.resources.ResourceMetadata;
  * BuiltInPackSource keep their exact types; getMetadataSection is inherited (no
  * pack.mcmeta in the tree -> built-in metadata fallback, same as desktop).
  */
-public class EaglerEPKPackResources extends VanillaPackResources {
+public class EaglerEPKPackResources implements PackResources {
 
 	private final Map<String, byte[]> assets;
+	private final PackLocationInfo location;
+	private final ResourceMetadata builtInMetadata;
+	private final Set<String> namespaces;
+	private ResourceMetadata resourceMetadata;
+
+	/** Eagler 26.4: VanillaPackResources is now a wrapper around a full pack plus layers. */
+	public static VanillaPackResources createVanilla(final PackLocationInfo location, final ResourceMetadata metadata,
+			final Set<String> namespaces, final Map<String, byte[]> assets) {
+		EaglerEPKPackResources pack = new EaglerEPKPackResources(location, metadata, namespaces, assets);
+		return new VanillaPackResources(pack, List.of(pack));
+	}
 
 	/**
 	 * Retain the pack's built-in namespaces and expose any additional namespaces
@@ -54,7 +67,9 @@ public class EaglerEPKPackResources extends VanillaPackResources {
 
 	public EaglerEPKPackResources(final PackLocationInfo location, final ResourceMetadata metadata, final Set<String> namespaces,
 			final Map<String, byte[]> assets) {
-		super(location, metadata, namespaces, List.of(), Map.of(PackType.CLIENT_RESOURCES, List.of(), PackType.SERVER_DATA, List.of()));
+		this.location = location;
+		this.builtInMetadata = metadata;
+		this.namespaces = namespaces;
 		this.assets = assets;
 	}
 
@@ -77,7 +92,7 @@ public class EaglerEPKPackResources extends VanillaPackResources {
 	}
 
 	@Override
-	public void listResources(final PackType type, final String namespace, final String directory, final ResourceOutput output) {
+	public void listResources(final PackType type, final String namespace, final String directory, final PackResources.ResourceOutput output) {
 		String nsPrefix = type.getDirectory() + "/" + namespace + "/";
 		String prefix = directory.isEmpty() ? nsPrefix : nsPrefix + directory + "/";
 		for (Map.Entry<String, byte[]> entry : this.assets.entrySet()) {
@@ -91,5 +106,34 @@ public class EaglerEPKPackResources extends VanillaPackResources {
 				}
 			}
 		}
+	}
+
+	@Override
+	public Set<String> getNamespaces(final PackType type) {
+		return this.namespaces;
+	}
+
+	@Override
+	public PackLocationInfo location() {
+		return this.location;
+	}
+
+	@Override
+	public <T> T getMetadataSection(final MetadataSectionType<T> type) throws java.io.IOException {
+		if (this.resourceMetadata == null) {
+			IoSupplier<InputStream> meta = this.getRootResource("pack.mcmeta");
+			if (meta == null) {
+				this.resourceMetadata = this.builtInMetadata;
+			} else {
+				try (InputStream in = meta.get()) {
+					this.resourceMetadata = ResourceMetadata.fromJsonStream(in);
+				}
+			}
+		}
+		return this.resourceMetadata.getSection(type).orElseGet(() -> this.builtInMetadata.getSection(type).orElse(null));
+	}
+
+	@Override
+	public void close() {
 	}
 }

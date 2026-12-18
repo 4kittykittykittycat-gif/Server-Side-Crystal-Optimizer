@@ -701,6 +701,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       MacosUtil.setFullscreenMenuVisibility(this.options.macFullscreenMenuVisibility().get());
       this.resizeGui();
       this.loadCriticalShaders();
+      this.telemetryManager = new ClientTelemetryManager(this, this.userApiService, this.user);
       this.profileKeyPairManager = this.offlineDeveloperMode
          ? ProfileKeyPairManager.EMPTY_KEY_MANAGER
          : ProfileKeyPairManager.create(this.userApiService, this.user, gameDirPath);
