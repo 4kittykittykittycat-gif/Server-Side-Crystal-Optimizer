@@ -1,8 +1,8 @@
 package net.minecraft.network;
 
-import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
 import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.ReportedException;
@@ -16,8 +16,7 @@ import org.slf4j.Logger;
 
 public class PacketProcessor implements AutoCloseable {
    private static final Logger LOGGER = LogUtils.getLogger();
-   private final Queue<PacketProcessor.ListenerAndPacket<?>> packetsToBeHandled = Queues.newConcurrentLinkedQueue();
-   private final AtomicInteger queuedPacketCount = new AtomicInteger();
+   private final Queue<PacketProcessor.ListenerAndPacket<?>> packetsToBeHandled = new ConcurrentLinkedQueue<>();
    private final Thread runningThread;
    private boolean closed;
 
@@ -29,7 +28,7 @@ public class PacketProcessor implements AutoCloseable {
       return Thread.currentThread() == this.runningThread;
    }
 
-   public <T extends PacketListener> void scheduleIfPossible(final T listener, final Packet<T> packet) {
+   public <T extends PacketListener & PacketProcessor.Handler> void scheduleIfPossible(final T listener, final Packet<? super T> packet) {
       if (this.closed) {
          throw new RejectedExecutionException("Server already shutting down");
       }
@@ -106,7 +105,11 @@ public class PacketProcessor implements AutoCloseable {
       this.queuedPacketCount.set(0);
    }
 
-   private record ListenerAndPacket<T extends PacketListener>(T listener, Packet<T> packet, long queuedAtNanos) {
+   public interface Handler {
+      void onPacketError(Packet<?> packet, Exception cause) throws ReportedException;
+   }
+
+   private record ListenerAndPacket<T extends PacketListener & PacketProcessor.Handler>(T listener, Packet<? super T> packet) {
       public void handle() {
          if (this.listener.shouldHandleMessage(this.packet)) {
             try {
@@ -114,7 +117,7 @@ public class PacketProcessor implements AutoCloseable {
                this.packet.handle(this.listener);
             } catch (Exception e) {
                if (e instanceof ReportedException re && re.getCause() instanceof OutOfMemoryError) {
-                  throw PacketUtils.makeReportedException(e, this.packet, this.listener);
+                  throw PacketUtils.makeReportedException(e, (Packet<? extends T>)this.packet, this.listener);
                }
 
                this.listener.onPacketError(this.packet, e);

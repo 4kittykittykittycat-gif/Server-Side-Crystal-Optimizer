@@ -1,7 +1,5 @@
 package net.minecraft.client.server;
 
-import com.google.common.base.MoreObjects;
-import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -16,6 +14,8 @@ import net.minecraft.CrashReport;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.screens.WorldOptionsScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gizmos.Gizmos;
@@ -30,6 +30,7 @@ import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.server.notifications.NotificationManager;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.ModCheck;
@@ -59,14 +60,14 @@ public class IntegratedServer extends MinecraftServer {
    private final net.lax1dude.eaglercraft.v1_8.sp.server.EaglerIntegratedServerHost host;
    private boolean paused = true;
    private int publishedPort = -1;
-   private @Nullable GameType gameTypeForOtherPlayers;
-   private @Nullable Boolean commandsAllowedForOtherPlayers;
    private @Nullable LanServerPinger lanPinger;
    private @Nullable UUID uuid;
    private int previousSimulationDistance = 0;
    private volatile List<SimpleGizmoCollector.GizmoInstance> latestTicksGizmos = new ArrayList<>();
    private final SimpleGizmoCollector gizmoCollector = new SimpleGizmoCollector();
    private MinecraftServer.MultiplayerScope multiplayerScope = MinecraftServer.MultiplayerScope.OFF;
+   private boolean guestCommandAccess = false;
+   private boolean forceGameMode = true;
 
    /**
     * Desktop hosted mode + single-thread web mode: the launch closure captures the client
@@ -121,7 +122,8 @@ public class IntegratedServer extends MinecraftServer {
          services,
          levelLoadListener,
          false,
-         new NotificationManager()
+         new NotificationManager(),
+         DEFAULT_MIN_REKEY_TIME_MS
       );
       this.setSingleplayerProfile(host.getGameProfile());
       this.setDemo(host.isDemo());
@@ -136,7 +138,6 @@ public class IntegratedServer extends MinecraftServer {
    protected boolean initServer() {
       LOGGER.info("Starting integrated minecraft server version {}", SharedConstants.getCurrentVersion().name());
       this.setUsesAuthentication(true);
-      this.initializeKeyPair();
       this.loadLevel();
       GameProfile host = this.getSingleplayerProfile();
       String levelName = this.getWorldData().getLevelName();
@@ -152,7 +153,7 @@ public class IntegratedServer extends MinecraftServer {
 
    @Override
    protected void processPacketsAndTick(final boolean sprinting) {
-      try (Gizmos.TemporaryCollection ignored = Gizmos.withCollector(this.gizmoCollector)) {
+      try (Gizmos.TemporaryCollection var2 = Gizmos.withCollector(this.gizmoCollector)) {
          super.processPacketsAndTick(sprinting);
       }
 
@@ -212,6 +213,13 @@ public class IntegratedServer extends MinecraftServer {
 
    protected LocalSampleLogger getTickTimeLogger() {
       return this.host.getTickTimeLogger();
+   }
+
+   @Override
+   protected void waitUntilNextTick() {
+      try (Gizmos.TemporaryCollection var1 = Gizmos.withCollector(this.gizmoCollector)) {
+         super.waitUntilNextTick();
+      }
    }
 
    @Override
@@ -293,12 +301,8 @@ public class IntegratedServer extends MinecraftServer {
    }
 
    @Override
-   public boolean publishServer(final MinecraftServer.MultiplayerScope scope, final @Nullable GameType gameMode, final boolean allowCommands, final int port) {
-      if (gameMode != null) {
-         this.setGameTypeForOtherPlayers(gameMode);
-      }
-
-      this.setCommandsAllowedForOtherPlayers(allowCommands);
+   public boolean publishServer(final MinecraftServer.MultiplayerScope scope, final boolean allowCommands, final int port) {
+      this.setGuestCommandAccess(allowCommands);
       return this.publishServer(scope, port);
    }
 
@@ -313,7 +317,6 @@ public class IntegratedServer extends MinecraftServer {
             this.lanPinger = new LanServerPinger(this.getMotd(), Integer.toString(port));
             this.lanPinger.start();
             this.setMultiplayerScope(scope);
-            this.updateCommandsAllowedForOtherPlayers();
             return true;
          } catch (IOException var4) {
             return false;
@@ -351,46 +354,89 @@ public class IntegratedServer extends MinecraftServer {
 
    public void setWorldGameType(final GameType gameMode) {
       this.setDefaultGameType(gameMode);
-      this.applyGameTypeToPlayers(gameMode, true);
-      if (this.gameTypeForOtherPlayers == null) {
-         this.applyGameTypeToPlayers(gameMode, false);
-      }
+      this.updateGameModeBasedOnPermission();
    }
 
-   public GameType getGameTypeForOtherPlayers() {
-      return (GameType)MoreObjects.firstNonNull(this.gameTypeForOtherPlayers, this.worldData.getGameType());
-   }
-
-   public void setGameTypeForOtherPlayers(final GameType gameMode) {
-      this.gameTypeForOtherPlayers = gameMode;
-      this.applyGameTypeToPlayers(gameMode, false);
-   }
-
-   private void applyGameTypeToPlayers(final GameType gameMode, final boolean singleplayerOwner) {
-      for (ServerPlayer player : this.getPlayerList().getPlayers()) {
-         if (this.isSingleplayerOwner(player.nameAndId()) == singleplayerOwner) {
-            player.setGameMode(gameMode);
+   public void setPersonalGameType(final GameType gameMode) {
+      if (this.minecraft.player != null) {
+         ServerPlayer serverPlayer = this.getPlayerList().getPlayer(this.minecraft.player.getUUID());
+         if (serverPlayer != null) {
+            serverPlayer.setGameMode(gameMode);
          }
       }
    }
 
+   @Override
+   public int enforceGameTypeForPlayers(final @Nullable GameType gameType) {
+      return gameType == null ? 0 : this.updateGameModeBasedOnPermission();
+   }
+
    public void setWorldAllowCommands(final boolean allowCommands) {
       this.getWorldData().setAllowCommands(allowCommands);
-      this.updateCommandsAllowedForOtherPlayers();
+      this.updateGameModeBasedOnPermission();
+      this.updatePermissions();
    }
 
-   public boolean commandsAllowedForOtherPlayers() {
-      return (Boolean)MoreObjects.firstNonNull(this.commandsAllowedForOtherPlayers, this.worldData.isAllowCommands());
+   public @Nullable GameType getPersonalGameMode() {
+      if (this.minecraft.player == null) {
+         return null;
+      }
+
+      ServerPlayer serverPlayer = this.getPlayerList().getPlayer(this.minecraft.player.getUUID());
+      return serverPlayer == null ? null : serverPlayer.gameMode();
    }
 
-   public void setCommandsAllowedForOtherPlayers(final boolean allowCommands) {
-      this.commandsAllowedForOtherPlayers = allowCommands;
-      this.updateCommandsAllowedForOtherPlayers();
+   private int updateGameModeBasedOnPermission() {
+      if (!this.forceGameMode()) {
+         return 0;
+      }
+
+      int count = 0;
+
+      for (ServerPlayer player : this.getPlayerList().getPlayers()) {
+         if (!player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) && player.setGameMode(this.getWorldData().getGameType())) {
+            count++;
+         }
+      }
+
+      return count;
    }
 
-   private void updateCommandsAllowedForOtherPlayers() {
-      this.getPlayerList().setAllowCommandsForAllPlayers(this.commandsAllowedForOtherPlayers());
+   @Override
+   public LevelBasedPermissionSet getProfilePermissions(final NameAndId nameAndId) {
+      if (this.isSingleplayerOwner(nameAndId)) {
+         if (this.getPlayerList().isOp(nameAndId)) {
+            return LevelBasedPermissionSet.OWNER;
+         }
+      } else {
+         LevelBasedPermissionSet customPermissionLevel = this.getCustomPermissionLevel();
+         if (customPermissionLevel != null) {
+            return customPermissionLevel;
+         }
+      }
 
+      return super.getProfilePermissions(nameAndId);
+   }
+
+   protected @Nullable LevelBasedPermissionSet getCustomPermissionLevel() {
+      if (this.worldData.isAllowCommands()) {
+         return this.guestCommandAccess ? LevelBasedPermissionSet.GAMEMASTER : LevelBasedPermissionSet.ALL;
+      } else {
+         return null;
+      }
+   }
+
+   public boolean getGuestCommandAccess() {
+      return this.guestCommandAccess;
+   }
+
+   public void setGuestCommandAccess(final boolean commandAccess) {
+      this.guestCommandAccess = commandAccess;
+      this.updatePermissions();
+      this.updateGameModeBasedOnPermission();
+   }
+
+   private void updatePermissions() {
       for (ServerPlayer player : this.getPlayerList().getPlayers()) {
          this.getPlayerList().sendPlayerPermissionLevel(player);
       }
@@ -405,7 +451,6 @@ public class IntegratedServer extends MinecraftServer {
       this.stopLanPinger();
       this.publishedPort = -1;
       this.setMultiplayerScope(MinecraftServer.MultiplayerScope.OFF);
-      this.updateCommandsAllowedForOtherPlayers();
    }
 
    private void stopLanPinger() {
@@ -428,13 +473,12 @@ public class IntegratedServer extends MinecraftServer {
       this.getConnection().stopTcpServerListener();
       Component reason = Component.translatable("multiplayer.disconnect.server_shutdown");
 
-      for (ServerPlayer player : Lists.newArrayList(this.getPlayerList().getPlayers())) {
+      for (ServerPlayer player : List.copyOf(this.getPlayerList().getPlayers())) {
          if (!player.getUUID().equals(this.uuid)) {
             player.connection.disconnect(reason);
          }
       }
 
-      this.getPlayerList().setAllowCommandsForAllPlayers(false);
       this.teardownPublishedState();
       return true;
    }
@@ -453,7 +497,7 @@ public class IntegratedServer extends MinecraftServer {
       // future while the current shutdown stack is still running.
       if (!this.isStopped()) {
          this.executeBlocking(() -> {
-            for (ServerPlayer player : Lists.newArrayList(this.getPlayerList().getPlayers())) {
+            for (ServerPlayer player : List.copyOf(this.getPlayerList().getPlayers())) {
                if (!player.getUUID().equals(this.uuid)) {
                   this.getPlayerList().remove(player);
                }
@@ -467,6 +511,14 @@ public class IntegratedServer extends MinecraftServer {
    @Override
    public boolean isPublished() {
       return this.multiplayerScope != MinecraftServer.MultiplayerScope.OFF;
+   }
+
+   @Override
+   public void setDefaultGameType(final GameType gameType) {
+      super.setDefaultGameType(gameType);
+      if (this.minecraft.gui.screen() instanceof WorldOptionsScreen worldOptionsScreen) {
+         worldOptionsScreen.onDefaultGameModeChanged(gameType);
+      }
    }
 
    @Override
@@ -504,7 +556,18 @@ public class IntegratedServer extends MinecraftServer {
 
    @Override
    public @Nullable GameType getForcedGameType() {
-      return this.isPublished() && !this.isHardcore() ? this.getGameTypeForOtherPlayers() : null;
+      return this.forceGameMode() && this.isPublished() && !this.isHardcore() ? this.worldData.getGameType() : null;
+   }
+
+   @Override
+   public boolean forceGameMode() {
+      return this.forceGameMode;
+   }
+
+   @Override
+   public void setForceGameMode(final boolean forceGameMode) {
+      this.forceGameMode = forceGameMode;
+      this.enforceGameTypeForPlayers(this.getDefaultGameType());
    }
 
    @Override

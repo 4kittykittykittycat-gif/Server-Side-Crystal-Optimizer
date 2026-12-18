@@ -51,14 +51,11 @@ public class SectionTaskDynamicQueue {
    public synchronized SectionRenderDispatcher.RenderSection.@Nullable SectionTask poll(final Vec3 cameraPos) {
       this.reweightIfNeeded(cameraPos);
 
-      QueuedTask selected = this.pollValid(this.priorityTasks);
-      if (selected == null) {
-         QueuedTask initial = this.peekValid(this.initialTasks);
-         QueuedTask recompile = this.peekValid(this.recompileTasks);
-         if (recompile == null || initial != null
-            && (this.recompileQuota <= 0 || !(recompile.distanceSqr < initial.distanceSqr))) {
-            this.recompileQuota = MAX_RECOMPILE_QUOTA;
-            selected = this.pollValid(this.initialTasks);
+      while (iterator.hasNext()) {
+         int taskIndex = iterator.nextIndex();
+         SectionRenderDispatcher.RenderSection.SectionTask task = iterator.next();
+         if (task.isCancelled) {
+            iterator.remove();
          } else {
             this.recompileQuota--;
             selected = this.pollValid(this.recompileTasks);

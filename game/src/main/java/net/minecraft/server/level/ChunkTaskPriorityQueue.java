@@ -1,8 +1,8 @@
 package net.minecraft.server.level;
 
-import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.world.level.ChunkPos;
@@ -56,7 +56,7 @@ public class ChunkTaskPriorityQueue {
       if (this.queuedPriorities.get(chunkPos) != level) {
          this.resortChunkTasks(chunkPos, level);
       }
-      ((List)this.queuesPerPriority.get(level).computeIfAbsent(chunkPos, k -> Lists.newArrayList())).add(task);
+      ((List)this.queuesPerPriority.get(level).computeIfAbsent(chunkPos, k -> new ArrayList<>())).add(task);
       this.queuedPriorities.put(chunkPos, level);
       this.topPriorityQueueIndex = Math.min(this.topPriorityQueueIndex, level);
    }
@@ -67,7 +67,7 @@ public class ChunkTaskPriorityQueue {
          List<Runnable> tasks = (List<Runnable>)queue.remove(pos);
          if (tasks != null && !tasks.isEmpty()) {
             if (removed == null) {
-               removed = Lists.newArrayList();
+               removed = new ArrayList<>();
             }
             removed.addAll(tasks);
          }

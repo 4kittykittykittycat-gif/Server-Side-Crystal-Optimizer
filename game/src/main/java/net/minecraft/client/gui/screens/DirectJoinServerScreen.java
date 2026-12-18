@@ -428,7 +428,7 @@ public class DirectJoinServerScreen extends Screen {
 
    @Override
    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-      super.extractRenderState(graphics, mouseX, mouseY, a);
+      super.extractRenderState(graphics);
       Profile relay = this.lanOnly ? RelaySettings.primaryLAN() : RelaySettings.primary();
       Profile lanRelay = RelaySettings.primaryLAN();
       graphics.centeredText(this.font, this.lanOnly
@@ -439,7 +439,7 @@ public class DirectJoinServerScreen extends Screen {
             : Component.translatableWithFallback("multiplayer.relay.selected", "Relay: %s", relay.displayName()),
             this.width / 2 - 99, 44, relay == null ? 0xFFFF5555 : 0xFFAAAAAA);
          graphics.text(this.font, Component.translatableWithFallback("multiplayer.lan.joinCode", "LAN join code"), this.width / 2 - 99, 60, -6250336);
-         this.joinCodeEdit.extractRenderState(graphics, mouseX, mouseY, a);
+         this.joinCodeEdit.extractRenderState(graphics);
          return;
       }
       graphics.text(this.font, ENTER_IP_LABEL, this.width / 2 - 100 + 1, 26, -6250336);
@@ -469,7 +469,7 @@ public class DirectJoinServerScreen extends Screen {
          graphics.centeredText(this.font, SSL_WARN_1, this.width / 2, 200, 0xFFCCCCFF);
          graphics.centeredText(this.font, SSL_WARN_2, this.width / 2, 210, 0xFFCCCCFF);
       }
-      this.ipEdit.extractRenderState(graphics, mouseX, mouseY, a);
-      this.joinCodeEdit.extractRenderState(graphics, mouseX, mouseY, a);
+      this.ipEdit.extractRenderState(graphics);
+      this.joinCodeEdit.extractRenderState(graphics);
    }
 }

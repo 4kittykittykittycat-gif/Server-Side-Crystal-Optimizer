@@ -1,6 +1,5 @@
 package net.minecraft.client.multiplayer;
 
-import com.google.common.collect.Lists;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.Bootstrap;
@@ -58,10 +57,10 @@ public class ServerStatusPinger {
       .setDepthLimit(16)
       .setDepthLimitBehavior(ResolutionContext.LimitBehavior.DISCARD_REMAINING)
       .build();
-   private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
+   private final List<Connection> connections = Collections.synchronizedList(new ArrayList<>());
    private static final int MAX_ACTIVE_PINGS = 5;
-   private final List<TrackedEaglerQuery> eaglerQueries = Collections.synchronizedList(Lists.newArrayList());
-   private final List<Channel> legacyChannels = Collections.synchronizedList(Lists.newArrayList());
+   private final List<TrackedEaglerQuery> eaglerQueries = Collections.synchronizedList(new ArrayList<>());
+   private final List<Channel> legacyChannels = Collections.synchronizedList(new ArrayList<>());
    private final Map<Connection, ServerPingAdmission.Ticket> connectionTickets = new IdentityHashMap<>();
    private final Object browserPingLifecycleLock = new Object();
    private final ServerPingAdmission pingAdmission = new ServerPingAdmission(MAX_ACTIVE_PINGS);
@@ -314,7 +313,7 @@ public class ServerStatusPinger {
                   ticket.close();
                   return;
                }
-               connection.initiateServerboundStatusConnection(rawAddress.getHost(), rawAddress.getPort(), listener);
+               connection.initiateServerboundStatusConnection(rawAddress.createConnectionDetails(address), listener);
                connection.send(ServerboundStatusRequestPacket.INSTANCE);
                data.motd = Component.translatable("multiplayer.status.pinging");
                data.playerList = Collections.emptyList();

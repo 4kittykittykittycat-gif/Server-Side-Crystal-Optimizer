@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.worldselection;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
@@ -85,15 +86,8 @@ public class EditWorldScreen extends Screen {
 
          levelAccess.getIconFile().ifPresent(p -> FileUtils.deleteQuietly(p.toFile()));
          button.active = false;
-      }).width(200).build()).active = net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()
-         ? net.lax1dude.eaglercraft.v1_8.sp.server.EaglerVFSWorldStorage.hasWorldIcon(levelAccess.getLevelId())
-         : levelAccess.getIconFile().filter(x$0 -> Files.isRegularFile(x$0)).isPresent();
-      Button folderButton = this.layout
-         .addChild(Button.builder(FOLDER_BUTTON, button -> Util.getPlatform().openPath(levelAccess.getLevelPath(LevelResource.ROOT))).width(200).build());
-      if (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
-         // Eagler: hosted worlds have no real folder to open
-         folderButton.active = false;
-      }
+      }).width(200).build()).active = levelAccess.getIconFile().filter(x$0 -> Files.isRegularFile(x$0)).isPresent();
+      this.layout.addChild(Button.builder(FOLDER_BUTTON, button -> Blaze3D.openPath(levelAccess.getLevelPath(LevelResource.ROOT))).width(200).build());
       this.layout
          .addChild(
             Button.builder(BACKUP_BUTTON, button -> makeBackupAndShowToast(levelAccess).thenAcceptAsync(success -> this.callback.accept(!success), minecraft))
@@ -110,7 +104,7 @@ public class EditWorldScreen extends Screen {
             throw new RuntimeException(e);
          }
 
-         Util.getPlatform().openPath(path);
+         Blaze3D.openPath(path);
       }).width(200).build());
       if (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
          // Eagler: hosted backups are EPK downloads (downloads/), not the backups dir
@@ -269,8 +263,8 @@ public class EditWorldScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-      super.extractRenderState(graphics, mouseX, mouseY, a);
+   public void extractRenderState(final GuiGraphicsExtractor graphics) {
+      super.extractRenderState(graphics);
       graphics.centeredText(this.font, this.title, this.width / 2, 15, -1);
    }
 }

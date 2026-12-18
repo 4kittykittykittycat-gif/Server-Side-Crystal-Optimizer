@@ -1,7 +1,6 @@
 package net.minecraft.world.level.chunk.storage;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -19,6 +18,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Optional;
@@ -28,12 +28,13 @@ import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.util.DevUtil;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -50,7 +51,7 @@ public class SectionStorage<R, P> implements AutoCloseable {
    private final Function<R, P> packer;
    private final BiFunction<P, Runnable, R> unpacker;
    private final Function<Runnable, R> factory;
-   private final RegistryAccess registryAccess;
+   private final HolderGetter.Provider registryAccess;
    private final ChunkIOErrorReporter errorReporter;
    protected final LevelHeightAccessor levelHeightAccessor;
    private final LongSet loadedChunks = new LongOpenHashSet();
@@ -63,7 +64,7 @@ public class SectionStorage<R, P> implements AutoCloseable {
       final Function<R, P> packer,
       final BiFunction<P, Runnable, R> unpacker,
       final Function<Runnable, R> factory,
-      final RegistryAccess registryAccess,
+      final HolderGetter.Provider registryAccess,
       final ChunkIOErrorReporter errorReporter,
       final LevelHeightAccessor levelHeightAccessor
    ) {
@@ -129,15 +130,12 @@ public class SectionStorage<R, P> implements AutoCloseable {
          if (r != null) {
             return r;
          } else {
-            ChunkPos chunkPos = SectionPos.of(sectionPos).chunk();
-            synchronized (this.loadLock) {
-               // A loaded chunk with no map entry means that this particular
-               // section is empty. Keeping one Optional.empty() hash entry for
-               // every vertical section made an ordinary browser view retain
-               // tens of thousands of objects (24 per dependency chunk).
-               if (this.loadedChunks.contains(chunkPos.pack())) {
-                  return Optional.empty();
-               }
+            this.unpackChunk(SectionPos.of(sectionPos).chunk());
+            r = this.get(sectionPos);
+            if (r == null) {
+               throw (IllegalStateException)DevUtil.pauseInIde(new IllegalStateException());
+            } else {
+               return r;
             }
             this.unpackChunk(chunkPos);
             r = this.get(sectionPos);
@@ -155,7 +153,7 @@ public class SectionStorage<R, P> implements AutoCloseable {
 
    protected R getOrCreate(final long sectionPos) {
       if (this.outsideStoredRange(sectionPos)) {
-         throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException("sectionPos out of bounds"));
+         throw (IllegalArgumentException)DevUtil.pauseInIde(new IllegalArgumentException("sectionPos out of bounds"));
       }
 
       Optional<R> r = this.getOrLoad(sectionPos);
@@ -168,12 +166,12 @@ public class SectionStorage<R, P> implements AutoCloseable {
       return newR;
    }
 
-   public CompletableFuture<?> prefetch(final ChunkPos chunkPos) {
+   public @Nullable CompletableFuture<?> prefetch(final int x, final int z) {
       synchronized (this.loadLock) {
-         long chunkKey = chunkPos.pack();
+         long chunkKey = ChunkPos.pack(x, z);
          return this.loadedChunks.contains(chunkKey)
-            ? CompletableFuture.completedFuture(null)
-            : (CompletableFuture)this.pendingLoads.computeIfAbsent(chunkKey, k -> this.tryRead(chunkPos));
+            ? null
+            : (CompletableFuture)this.pendingLoads.computeIfAbsent(chunkKey, var3 -> this.tryRead(new ChunkPos(x, z)));
       }
    }
 
@@ -223,11 +221,11 @@ public class SectionStorage<R, P> implements AutoCloseable {
 
          for (int sectionY = this.levelHeightAccessor.getMinSectionY(); sectionY <= this.levelHeightAccessor.getMaxSectionY(); sectionY++) {
             long key = getKey(pos, sectionY);
-            P packed = (P)packedChunk.sectionsByY.get(sectionY);
-            if (packed != null) {
-               R section = this.unpacker.apply(packed, () -> this.setDirty(key));
-               this.storage.put(key, Optional.of(section));
-               this.onSectionLoad(key);
+            Optional<R> section = Optional.ofNullable(packedChunk.sectionsByY.get(sectionY))
+               .map(packed -> this.unpacker.apply((P)packed, () -> this.setDirty(key)));
+            this.storage.put(key, section);
+            section.ifPresent(s -> {
+               this.onSectionLoad((R)s, key);
                if (versionChanged) {
                   this.setDirty(key);
                }
@@ -251,7 +249,7 @@ public class SectionStorage<R, P> implements AutoCloseable {
    }
 
    private <T> Dynamic<T> writeChunk(final ChunkPos chunkPos, final DynamicOps<T> ops) {
-      Map<T, T> sections = Maps.newHashMap();
+      Map<T, T> sections = new HashMap<>();
 
       for (int sectionY = this.levelHeightAccessor.getMinSectionY(); sectionY <= this.levelHeightAccessor.getMaxSectionY(); sectionY++) {
          long key = getKey(chunkPos, sectionY);
@@ -280,7 +278,7 @@ public class SectionStorage<R, P> implements AutoCloseable {
       return SectionPos.asLong(chunkPos.x(), sectionY, chunkPos.z());
    }
 
-   protected void onSectionLoad(final long sectionPos) {
+   protected void onSectionLoad(final R r, final long sectionPos) {
    }
 
    protected void onSectionUnload(final long sectionPos) {

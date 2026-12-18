@@ -1,9 +1,9 @@
 package net.minecraft.client.renderer.state.gui;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.ArrayList;
-import java.util.List;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -41,8 +41,8 @@ public final class GlyphRenderState implements GuiElementRenderState {
    }
 
    @Override
-   public RenderPipeline pipeline() {
-      return this.pipeline;
+   public GuiPipeline pipeline() {
+      return this.renderable.guiPipeline();
    }
 
    @Override

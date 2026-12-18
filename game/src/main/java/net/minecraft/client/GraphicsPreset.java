@@ -1,12 +1,11 @@
 package net.minecraft.client;
 
-import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.serialization.Codec;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 public enum GraphicsPreset implements StringRepresentable {
@@ -62,6 +61,7 @@ public enum GraphicsPreset implements StringRepresentable {
             set(screen, minecraft.options.menuBackgroundBlurriness(), 2);
             set(screen, minecraft.options.cloudRange(), 32);
             set(screen, minecraft.options.cutoutLeaves(), false);
+            set(screen, minecraft.options.improvedFog(), false);
             set(screen, minecraft.options.improvedTransparency(), false);
             set(screen, minecraft.options.weatherRadius(), 5);
             set(screen, minecraft.options.maxAnisotropyBit(), 1);
@@ -83,6 +83,7 @@ public enum GraphicsPreset implements StringRepresentable {
             set(screen, minecraft.options.menuBackgroundBlurriness(), 5);
             set(screen, minecraft.options.cloudRange(), 64);
             set(screen, minecraft.options.cutoutLeaves(), true);
+            set(screen, minecraft.options.improvedFog(), true);
             set(screen, minecraft.options.improvedTransparency(), false);
             set(screen, minecraft.options.weatherRadius(), 10);
             set(screen, minecraft.options.maxAnisotropyBit(), 1);
@@ -104,12 +105,8 @@ public enum GraphicsPreset implements StringRepresentable {
             set(screen, minecraft.options.menuBackgroundBlurriness(), 5);
             set(screen, minecraft.options.cloudRange(), 128);
             set(screen, minecraft.options.cutoutLeaves(), true);
-            // Eagler (web): the fabulous transparency post-chain does not compile on the
-            // WebGL2 backend (ShaderManager$CompilationException "minecraft:transparency"
-            // = hard crash when the preset slider crosses FABULOUS). Excluded on web the
-            // same way vanilla excludes it on macOS.
-            set(screen, minecraft.options.improvedTransparency(), Util.getPlatform() != Util.OS.OSX
-               && net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.webGpuBackendFactory == null);
+            set(screen, minecraft.options.improvedFog(), true);
+            set(screen, minecraft.options.improvedTransparency(), net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.webGpuBackendFactory == null);
             set(screen, minecraft.options.weatherRadius(), 10);
             set(screen, minecraft.options.maxAnisotropyBit(), 2);
             if (device.getDeviceInfo().hintsAndWorkarounds().anisotropyHasKnownIssues()) {

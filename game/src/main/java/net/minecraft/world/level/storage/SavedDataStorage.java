@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
@@ -40,20 +40,21 @@ import org.slf4j.Logger;
 
 public class SavedDataStorage implements AutoCloseable {
    private static final Logger LOGGER = LogUtils.getLogger();
+   public static final int LEGACY_DATA_VERSION = 1343;
    private final Map<SavedDataType<?>, Optional<SavedData>> cache = new HashMap<>();
    private final DataFixer fixerUpper;
-   private final HolderLookup.Provider registries;
+   private final HolderGetter.Provider registries;
    private final Path dataFolder;
    // Eagler: non-null VFS path prefix redirects all saved-data IO in hosted mode
    private final String eaglerDataPath;
    private CompletableFuture<?> pendingWriteFuture = CompletableFuture.completedFuture(null);
    private boolean closed;
 
-   public SavedDataStorage(final Path dataFolder, final DataFixer fixerUpper, final HolderLookup.Provider registries) {
+   public SavedDataStorage(final Path dataFolder, final DataFixer fixerUpper, final HolderGetter.Provider registries) {
       this(dataFolder, fixerUpper, registries, null);
    }
 
-   public SavedDataStorage(final Path dataFolder, final DataFixer fixerUpper, final HolderLookup.Provider registries, final @Nullable String eaglerDataPath) {
+   public SavedDataStorage(final Path dataFolder, final DataFixer fixerUpper, final HolderGetter.Provider registries, final @Nullable String eaglerDataPath) {
       this.fixerUpper = fixerUpper;
       this.dataFolder = dataFolder;
       this.registries = registries;

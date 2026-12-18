@@ -14,7 +14,6 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import net.minecraft.util.Util;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
 import org.jspecify.annotations.Nullable;
 
@@ -64,8 +63,8 @@ public class TextComponentHoverAndClickEventFix extends DataFix {
                return hasHover || hasClick;
             });
             return !hasHoverOrClick
-               ? (C2)textComponent
-               : Util.writeAndReadTypedOrThrow(
+               ? textComponent
+               : ExtraDataFixUtils.writeAndReadTypedOrThrow(
                      ExtraDataFixUtils.cast(patchedInputType, textComponent, ops), newTextComponentType, TextComponentHoverAndClickEventFix::fixTextComponent
                   )
                   .getValue();
@@ -93,8 +92,7 @@ public class TextComponentHoverAndClickEventFix extends DataFix {
          case "show_text" -> dynamic.renameField("contents", "value");
          case "show_item" -> {
             Dynamic<?> contents = dynamic.get("contents").orElseEmptyMap();
-            Optional<String> simpleId = contents.asString().result();
-            yield simpleId.isPresent() ? dynamic.renameField("contents", "id") : copyFields(dynamic.remove("contents"), contents, "id", "count", "components");
+            yield copyFields(dynamic.remove("contents"), contents, "id", "count", "components");
          }
          case "show_entity" -> {
             Dynamic<?> contents = dynamic.get("contents").orElseEmptyMap();

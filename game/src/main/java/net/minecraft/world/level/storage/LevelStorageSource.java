@@ -1,6 +1,5 @@
 package net.minecraft.world.level.storage;
 
-import com.google.common.collect.Maps;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -23,6 +22,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -42,9 +42,9 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtException;
@@ -84,7 +84,6 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.validation.ContentValidationException;
 import net.minecraft.world.level.validation.DirectoryValidator;
-import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
 import net.minecraft.world.level.validation.PathAllowList;
 import org.apache.commons.io.function.IORunnable;
 import org.jspecify.annotations.Nullable;
@@ -173,7 +172,7 @@ public class LevelStorageSource {
    }
 
    public static <T extends SavedData> DataResult<T> readExistingSavedData(
-      final LevelStorageSource.LevelStorageAccess access, final HolderLookup.Provider registryAccess, final SavedDataType<T> savedDataType
+      final LevelStorageSource.LevelStorageAccess access, final HolderGetter.Provider registryAccess, final SavedDataType<T> savedDataType
    ) {
       Path dataLocation = savedDataType.id().withSuffix(".dat").resolveAgainst(access.getLevelPath(LevelResource.DATA));
 
@@ -187,7 +186,9 @@ public class LevelStorageSource {
          return DataResult.error(e::getMessage);
       }
 
-      return savedDataType.codec().parse(RegistryOps.create(NbtOps.INSTANCE, registryAccess), fileContents.getCompoundOrEmpty("data"));
+      int dataVersion = NbtUtils.getDataVersion(fileContents, 1343);
+      CompoundTag fixedContents = savedDataType.dataFixType().updateToCurrentVersion(DataFixers.getDataFixer(), fileContents, dataVersion);
+      return savedDataType.codec().parse(registryAccess.createSerializationContext(NbtOps.INSTANCE), fixedContents.getCompoundOrEmpty("data"));
    }
 
    public static void writeGameRules(final WorldData worldData, final Path worldFolder, final GameRules gameRules) throws IOException {
@@ -195,8 +196,8 @@ public class LevelStorageSource {
       writeSavedData(worldFolder, NbtOps.INSTANCE, GameRuleMap.TYPE, codec, gameRules);
    }
 
-   public static void writeWorldGenSettings(final RegistryAccess registryAccess, final Path worldFolder, final WorldGenSettings worldGenSettings) throws IOException {
-      RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, registryAccess);
+   public static void writeWorldGenSettings(final HolderGetter.Provider registryAccess, final Path worldFolder, final WorldGenSettings worldGenSettings) throws IOException {
+      RegistryOps<Tag> ops = registryAccess.createSerializationContext(NbtOps.INSTANCE);
       writeSavedData(worldFolder, ops, WorldGenSettings.TYPE, WorldGenSettings.CODEC, worldGenSettings);
    }
 
@@ -287,7 +288,7 @@ public class LevelStorageSource {
             } catch (OutOfMemoryError e) {
                MemoryReserve.release();
                String detailedMessage = "Ran out of memory trying to read summary of world folder \"" + level.directoryName() + "\"";
-               LOGGER.error(LogUtils.FATAL_MARKER, detailedMessage);
+               LOGGER.error(LogUtils.FATAL_MARKER, "{}", detailedMessage);
                OutOfMemoryError detailedException = new OutOfMemoryError("Ran out of memory reading level data");
                detailedException.initCause(e);
                CrashReport crashReport = CrashReport.forThrowable(detailedException, detailedMessage);
@@ -358,12 +359,8 @@ public class LevelStorageSource {
          }
 
          try {
-            if (Files.isSymbolicLink(dataFile)) {
-               List<ForbiddenSymlinkInfo> issues = this.worldDirValidator.validateSymlink(dataFile);
-               if (!issues.isEmpty()) {
-                  LOGGER.warn("{}", ContentValidationException.getMessage(dataFile, issues));
-                  return new LevelSummary.SymlinkLevelSummary(level.directoryName(), level.iconFile());
-               }
+            if (!net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
+               this.worldDirValidator.validateAndResolveLink(dataFile);
             }
 
             LevelSummary summary = this.decodeLevelSummary(readLightweightData(dataFile), level, locked);
@@ -372,6 +369,9 @@ public class LevelStorageSource {
             }
 
             LOGGER.warn("Invalid root tag in {}", dataFile);
+         } catch (ContentValidationException e) {
+            LOGGER.warn("{}", e.getMessage());
+            return new LevelSummary.SymlinkLevelSummary(level.directoryName(), level.iconFile());
          } catch (Exception e) {
             LOGGER.error("Exception reading {}", dataFile, e);
          }
@@ -516,12 +516,8 @@ public class LevelStorageSource {
          return new LevelStorageSource.LevelStorageAccess(levelId, levelPath);
       }
 
-      List<ForbiddenSymlinkInfo> validationResults = this.worldDirValidator.validateDirectory(levelPath, true);
-      if (!validationResults.isEmpty()) {
-         throw new ContentValidationException(levelPath, validationResults);
-      } else {
-         return new LevelStorageSource.LevelStorageAccess(levelId, levelPath);
-      }
+      this.worldDirValidator.validateDirectory(levelPath, true);
+      return new LevelStorageSource.LevelStorageAccess(levelId, levelPath);
    }
 
    public LevelStorageSource.LevelStorageAccess createAccess(final String levelId) throws IOException {
@@ -582,7 +578,7 @@ public class LevelStorageSource {
       private DirectoryLock lock;
       private final LevelStorageSource.LevelDirectory levelDirectory;
       private final String levelId;
-      private final Map<LevelResource, Path> resources = Maps.newHashMap();
+      private final Map<LevelResource, Path> resources = new HashMap<>();
 
       private LevelStorageAccess(final String levelId, final Path path) throws IOException {
          this.levelId = levelId;

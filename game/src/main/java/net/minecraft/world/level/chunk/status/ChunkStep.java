@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.util.StaticCache2D;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.Zone;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -24,15 +26,12 @@ public record ChunkStep(
 
    public CompletableFuture<ChunkAccess> apply(final WorldGenContext context, final StaticCache2D<GenerationChunkHolder> cache, final ChunkAccess chunk) {
       if (chunk.getPersistedStatus().isBefore(this.targetStatus)) {
-         ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onChunkGenerate(chunk.getPos(), context.level().dimension(), this.targetStatus.getName());
-		 long eaglerStageStarted = EaglerServerPerf.isEnabled()
-				? EagRuntime.steadyTimeMillis() : 0L;
-         return this.task.doWork(context, this, cache, chunk).thenApply(newCenterChunk -> {
-			if (eaglerStageStarted != 0L) {
-				EaglerServerPerf.chunkStage(this.targetStatus.getIndex(), EagRuntime.steadyTimeMillis() - eaglerStageStarted);
-			}
-			return this.completeChunkGeneration(newCenterChunk, profiledDuration);
-		 });
+         String stepName = this.targetStatus.getName();
+
+         try (Zone var5 = Profiler.get().zone(stepName)) {
+            ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onChunkGenerate(chunk.getPos(), context.level().dimension(), stepName);
+            return this.task.doWork(context, this, cache, chunk).thenApply(newCenterChunk -> this.completeChunkGeneration(newCenterChunk, profiledDuration));
+         }
       } else {
          return this.task.doWork(context, this, cache, chunk);
       }
@@ -40,7 +39,7 @@ public record ChunkStep(
 
    private ChunkAccess completeChunkGeneration(final ChunkAccess newCenterChunk, final @Nullable ProfiledDuration profiledDuration) {
       if (newCenterChunk instanceof ProtoChunk protochunk && protochunk.getPersistedStatus().isBefore(this.targetStatus)) {
-         protochunk.setPersistedStatus(this.targetStatus);
+         protochunk.setPersistedStatus(protochunk.updateRetroGenStatus(this.targetStatus));
       }
 
       if (profiledDuration != null) {

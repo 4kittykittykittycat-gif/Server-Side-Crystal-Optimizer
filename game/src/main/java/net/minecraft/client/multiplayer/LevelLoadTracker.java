@@ -131,24 +131,14 @@ public class LevelLoadTracker implements LevelLoadListener {
             LevelLoadTracker.LOGGER.warn("Timed out while waiting for the client to load chunks, letting the player into the world anyway");
             return true;
          } else {
-            BlockPos playerPos = this.player.blockPosition();
             BlockPos cameraPos = Minecraft.getInstance().gameRenderer.mainCamera().blockPosition();
-            // A received chunk is not necessarily renderable yet. In the browser the packet can
-            // arrive while its section snapshot is queued or a mesh worker is still booting.
-            // The normal callback additionally requires occlusion visibility, but the initial
-            // panorama can prevent that visibility state from advancing. Accept the installed
-            // center mesh itself: unlike ClientChunkCache.hasChunk(), this proves terrain geometry
-            // exists without creating a panorama/visibility circular wait.
             boolean playerSectionAvailable = this.playerSectionReady.get();
             if (!playerSectionAvailable
                && net.lax1dude.eaglercraft.v1_8.EagRuntime.getPlatformType()
                   != net.lax1dude.eaglercraft.v1_8.internal.EnumPlatformType.DESKTOP) {
-               playerSectionAvailable = Minecraft.getInstance().levelRenderer.isSectionCompiled(playerPos);
+               playerSectionAvailable = Minecraft.getInstance().levelRenderer.isSectionCompiled(cameraPos);
             }
-            return !this.level.isOutsideBuildHeight(playerPos.getY())
-                  && !this.level.isOutsideBuildHeight(cameraPos.getY())
-                  && !this.player.isSpectator()
-                  && this.player.isAlive()
+            return !this.level.isOutsideBuildHeight(cameraPos.getY()) && !this.player.isSpectator() && this.player.isAlive()
                ? playerSectionAvailable
                : true;
          }

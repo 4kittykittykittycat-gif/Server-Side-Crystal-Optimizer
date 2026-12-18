@@ -1,7 +1,6 @@
 package net.minecraft.world.level.chunk;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Maps;
 import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -10,13 +9,14 @@ import it.unimi.dsi.fastutil.shorts.ShortList;
 import it.unimi.dsi.fastutil.shorts.ShortListIterator;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
+import net.minecraft.CrashReportUtil;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -49,7 +49,6 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.gameevent.EuclideanGameEventListenerRegistry;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.GameEventListenerRegistry;
-import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -87,7 +86,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
          return "<null>";
       }
    };
-   private final Map<BlockPos, LevelChunk.RebindableTickingBlockEntityWrapper> tickersInLevel = Maps.newHashMap();
+   private final Map<BlockPos, LevelChunk.RebindableTickingBlockEntityWrapper> tickersInLevel = new HashMap<>();
    private boolean loaded;
    private final Level level;
    private @Nullable Supplier<FullChunkStatus> fullStatus;
@@ -211,34 +210,22 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
       int x = pos.getX();
       int y = pos.getY();
       int z = pos.getZ();
-      if (this.level.isDebug()) {
-         BlockState blockState = null;
-         if (y == 60) {
-            blockState = Blocks.BARRIER.defaultBlockState();
-         }
 
-         if (y == 70) {
-            blockState = DebugLevelSource.getBlockStateFor(x, z);
-         }
-
-         return blockState == null ? Blocks.AIR.defaultBlockState() : blockState;
-      } else {
-         try {
-            int sectionIndex = this.getSectionIndex(y);
-            if (sectionIndex >= 0 && sectionIndex < this.sections.length) {
-               LevelChunkSection currentSection = this.sections[sectionIndex];
-               if (!currentSection.hasOnlyAir()) {
-                  return currentSection.getBlockState(x & 15, y & 15, z & 15);
-               }
+      try {
+         int sectionIndex = this.getSectionIndex(y);
+         if (sectionIndex >= 0 && sectionIndex < this.sections.length) {
+            LevelChunkSection currentSection = this.sections[sectionIndex];
+            if (!currentSection.hasOnlyAir()) {
+               return currentSection.getBlockState(x & 15, y & 15, z & 15);
             }
-
-            return Blocks.AIR.defaultBlockState();
-         } catch (Throwable t) {
-            CrashReport report = CrashReport.forThrowable(t, "Getting block state");
-            CrashReportCategory category = report.addCategory("Block being got");
-            category.setDetail("Location", () -> CrashReportCategory.formatLocation(this, x, y, z));
-            throw new ReportedException(report);
          }
+
+         return Blocks.AIR.defaultBlockState();
+      } catch (Throwable t) {
+         CrashReport report = CrashReport.forThrowable(t, "Getting block state");
+         CrashReportCategory category = report.addCategory("Block being got");
+         category.setDetail("Location", () -> CrashReportUtil.formatLocation(this, x, y, z));
+         throw new ReportedException(report);
       }
    }
 
@@ -261,7 +248,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
       } catch (Throwable t) {
          CrashReport report = CrashReport.forThrowable(t, "Getting fluid state");
          CrashReportCategory category = report.addCategory("Block being got");
-         category.setDetail("Location", () -> CrashReportCategory.formatLocation(this, x, y, z));
+         category.setDetail("Location", () -> CrashReportUtil.formatLocation(this, x, y, z));
          throw new ReportedException(report);
       }
    }
@@ -520,14 +507,9 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
       return false;
    }
 
-   public void replaceWithPacketData(
-      final FriendlyByteBuf buffer,
-      final Map<Heightmap.Types, long[]> heightmaps,
-      final Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities
-   ) {
-      boolean eaglerPerfEnabled = net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf.isEnabled();
-      long eaglerDecodeStarted = eaglerPerfEnabled
-         ? net.minecraft.util.Util.getNanos() : 0L;
+   public void replaceWithPacketData(final int chunkX, final int chunkZ, final ClientboundLevelChunkPacketData chunkData) {
+      FriendlyByteBuf buffer = chunkData.getReadBuffer();
+      Map<Heightmap.Types, long[]> heightmaps = chunkData.getHeightmaps();
       this.clearAllBlockEntities();
 
       long eaglerReadStarted = eaglerPerfEnabled ? net.minecraft.util.Util.getNanos() : 0L;
@@ -542,7 +524,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
       long eaglerSkyNanos = eaglerPerfEnabled ? net.minecraft.util.Util.getNanos() - eaglerSkyStarted : 0L;
 
       try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
-         blockEntities.accept((pos, type, tag) -> {
+         chunkData.forEachBlockEntityTag(chunkX, chunkZ, (pos, type, tag) -> {
             BlockEntity blockEntity = this.getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
             if (blockEntity != null && tag != null && blockEntity.getType() == type) {
                blockEntity.loadWithComponents(TagValueInput.create(reporter.forChild(blockEntity.problemPath()), this.level.registryAccess(), tag));

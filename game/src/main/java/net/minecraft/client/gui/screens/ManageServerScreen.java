@@ -364,8 +364,8 @@ public class ManageServerScreen extends Screen {
    }
 
    @Override
-   public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-      super.extractRenderState(graphics, mouseX, mouseY, a);
+   public void extractRenderState(final GuiGraphicsExtractor graphics) {
+      super.extractRenderState(graphics);
       graphics.centeredText(this.font, this.title, this.width / 2, 17, -1);
       graphics.text(this.font, NAME_LABEL, this.width / 2 - 100 + 1, 30, -6250336);
       graphics.text(this.font, IP_LABEL, this.width / 2 - 100 + 1, 64, -6250336);
@@ -387,7 +387,7 @@ public class ManageServerScreen extends Screen {
 	            : relay == null ? Component.translatableWithFallback("multiplayer.relay.noneConfigured", "No relay configured")
                : Component.translatableWithFallback("multiplayer.relay.selected", "Relay: %s", relay.displayName()),
          this.width / 2 - 99, 133, 0xFFAAAAAA);
-      this.nameEdit.extractRenderState(graphics, mouseX, mouseY, a);
-      this.ipEdit.extractRenderState(graphics, mouseX, mouseY, a);
+      this.nameEdit.extractRenderState(graphics);
+      this.ipEdit.extractRenderState(graphics);
    }
 }

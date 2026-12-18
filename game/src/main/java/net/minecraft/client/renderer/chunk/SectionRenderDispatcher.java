@@ -1,26 +1,19 @@
 package net.minecraft.client.renderer.chunk;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.StagingBuffer;
 import com.mojang.blaze3d.vertex.TlsfAllocator;
 import com.mojang.blaze3d.vertex.UberGpuBuffer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import com.mojang.logging.LogUtils;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.device.DeviceLimits;
+import com.mojang.renderpearl.api.device.GpuDevice;
 import java.nio.ByteBuffer;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Map.Entry;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
@@ -37,7 +30,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.TracingExecutor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RotatingSectionStorage;
-import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
 import net.minecraft.client.renderer.SectionBufferBuilderPool;
@@ -154,30 +147,28 @@ public class SectionRenderDispatcher {
       this.bufferPool = renderBuffers.sectionBufferPool();
       this.executor = executor;
       this.sectionCompiler = sectionCompiler;
-      boolean web = EagRuntime.getPlatformType() != EnumPlatformType.DESKTOP;
-      int stagingBufferSize = web ? 25165824 : 102760448;
+      int requestedVertexBufferHeapSize = 67108864;
+      int indexBufferHeapSize = 33554432;
+      int requestedStagingBufferSize = 67108864;
       GpuDevice gpuDevice = RenderSystem.getDevice();
+      DeviceLimits deviceLimits = gpuDevice.getDeviceInfo().limits();
+      int texelFormatSize = BindGroupLayouts.TERRAIN_VERTEX_TEXEL_FORMAT.blockSize();
+      long maxTexelBufferSize = (long)deviceLimits.maxTexelBufferElements() * texelFormatSize;
+      int clampedMaxTexelBufferSize = Long.compareUnsigned(maxTexelBufferSize, 2147483647L) >= 0 ? Integer.MAX_VALUE : (int)maxTexelBufferSize;
+      int stagingBufferSize = Math.min(clampedMaxTexelBufferSize, 67108864);
+      int vertexBufferHeapSize = Math.min(clampedMaxTexelBufferSize, 67108864);
       this.stagingBuffer = StagingBuffer.create("Chunk", gpuDevice, stagingBufferSize);
       this.chunkUberBuffers = Util.makeEnumMap(ChunkSectionLayer.class, layer -> {
-         // WebGL2 keeps lazy, shared arenas, but sizes the first arena to the layer's real
-         // density. A fixed 32+8 MiB reservation for all three layers stranded up to 120 MiB
-         // of GPU/driver memory in sparse cutout/translucent worlds.
-         int vertexBufferHeapSize = web ? switch (layer) {
-            case SOLID -> 33554432;
-            case CUTOUT -> 16777216;
-            case TRANSLUCENT -> 8388608;
-         } : 134217728;
-         int indexBufferHeapSize = web ? switch (layer) {
-            case SOLID -> 8388608;
-            case CUTOUT, TRANSLUCENT -> 4194304;
-         } : 33554432;
-         VertexFormat vertexFormat = layer.pipeline().getVertexFormatBinding(0);
-         UberGpuBuffer<SectionMesh> vertexUberBuffer = new UberGpuBuffer<>(
-            layer.label(), 32, vertexBufferHeapSize, vertexFormat.getVertexSize(), this.stagingBuffer
-         );
-         UberGpuBuffer<SectionMesh> indexUberBuffer = new UberGpuBuffer<>(
-            layer.label(), 64, indexBufferHeapSize, 8, this.stagingBuffer
-         );
+         if (layer.vertexBufferFaceSize() % texelFormatSize != 0) {
+            throw new IllegalStateException("Vertex buffer face size of " + layer + " layer is not aligned to texel buffer format size: " + texelFormatSize);
+         }
+
+         if (layer.vertexBufferBakedFaceSize() % texelFormatSize != 0) {
+            throw new IllegalStateException("Baked face vertex size of " + layer + " layer is not aligned to texel buffer format size: " + texelFormatSize);
+         }
+
+         UberGpuBuffer<SectionMesh> vertexUberBuffer = new UberGpuBuffer<>(layer.label(), 256, vertexBufferHeapSize, texelFormatSize, this.stagingBuffer);
+         UberGpuBuffer<SectionMesh> indexUberBuffer = new UberGpuBuffer<>(layer.label(), 64, 33554432, 8, this.stagingBuffer);
          return new SectionRenderDispatcher.SectionUberBuffers(vertexUberBuffer, indexUberBuffer);
       });
    }
@@ -189,68 +180,16 @@ public class SectionRenderDispatcher {
    private void runTask() {
       if (!this.closed) {
          SectionRenderDispatcher.RenderSection.SectionTask task = this.queue.poll(this.cameraPosition.get());
-         if (task != null && !task.isCompleted.get() && !task.isCancelled.get()) {
-			boolean budgetInlineCompile = false;
-            // ==== Mesh-worker plan Phase C: route async compiles to the worker pool ====
-            // compileSync (near/player-affected sections) never reaches runTask — it runs
-            // inline on the render thread — so everything polled here is an async task and is
-            // eligible for a worker. compileSync therefore stays the automatic inline path,
-            // and this branch is skipped whenever the pool is not ready (design doc §4.2/§5).
-            if (MeshWorkerRuntime.hasBridge() && task instanceof SectionRenderDispatcher.RenderSection.CompileTask) {
-               if (MeshWorkerRuntime.isReady()) {
-                  // Phase C tuning (Workstream A1/A3): cap snapshots/frame so a rebuild storm
-                  // (block break, fast camera turn) cannot burst N snapshot+encode passes onto
-                  // one frame. When the frame budget is spent, defer this task to a later frame
-                  // (re-queue, no self-pump); onRenderFrameStart re-kicks the pump next frame.
-	                  // Priority changes are polled first, but still obey the frame budget. The old
-	                  // exemption let repeated block edits snapshot an unbounded number of sections
-	                  // in one frame, freezing entity animation and packet handling for seconds.
-	                  if (this.frameSnapshots >= this.frameSnapshotLimit || this.frameBudgetRemainingMs <= 0.0) {
-                     this.queue.add(task);
-                     return;
-                  }
-                  SectionRenderDispatcher.RenderSection.CompileTask compileTask = (SectionRenderDispatcher.RenderSection.CompileTask) task;
-                  int outcome;
-                  try {
-                     outcome = compileTask.tryDispatchToWorker();
-                  } catch (Throwable t) {
-                     MESH_LOGGER.warn("[MeshWorkerPool] snapshot/dispatch threw; falling back to inline", t);
-                     MeshWorkerRuntime.reportInlineFallback();
-                     outcome = SectionRenderDispatcher.RenderSection.CompileTask.DISPATCH_INLINE;
-                  }
-                  if (outcome == SectionRenderDispatcher.RenderSection.CompileTask.DISPATCH_ROUTED) {
-                     this.executor.execute(this::runTask); // pump the next worker slot
-                     return;
-                  }
-                  if (outcome == SectionRenderDispatcher.RenderSection.CompileTask.DISPATCH_REQUEUE) {
-                     this.queue.add(task); // every worker at cap — retry when a slot frees on return
-                     return;
-                  }
-				  if (this.frameAsyncInline >= this.frameAsyncInlineLimit || this.frameBudgetRemainingMs <= 0.0) {
-					 this.queue.add(task);
-					 return;
-				  }
-				  budgetInlineCompile = true;
-                  // DISPATCH_INLINE (fluid/cancelled/error): fall through to the stock path below.
-               } else {
-                  // Pool installed but still warming up (or disabled after a crash): this async
-                  // compile bakes inline on the green thread this frame.
-                  MeshWorkerRuntime.reportInlineFallback();
-               }
-            }
-
+         if (task != null && !task.isCompleted && !task.isCancelled) {
             try {
 			   double inlineStarted = budgetInlineCompile ? meshNowMs() : 0.0;
                SectionBufferBuilderPack buffer = Objects.requireNonNull(this.bufferPool.acquire());
-               SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult result = task.doTask(buffer);
-               task.isCompleted.set(true);
-               if (task instanceof SectionRenderDispatcher.RenderSection.CompileTask compileTask) {
-                  compileTask.releaseRetainedInputs();
-               }
-               if (result == SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult.SUCCESSFUL) {
-                  buffer.clearAll();
-               } else {
-                  buffer.discardAll();
+               switch (task.runTask(buffer)) {
+                  case SUCCESSFUL:
+                     buffer.clearAll();
+                     break;
+                  case CANCELLED:
+                     buffer.discardAll();
                }
 
                this.bufferPool.release(buffer);
@@ -573,11 +512,6 @@ public class SectionRenderDispatcher {
    }
 
    @VisibleForDebug
-   public String getStats() {
-      return String.format(Locale.ROOT, "pC: %03d, aB: %02d", this.queue.size(), this.bufferPool.getFreeBufferCount());
-   }
-
-   @VisibleForDebug
    public int getCompileQueueSize() {
       return this.queue.size();
    }
@@ -590,35 +524,21 @@ public class SectionRenderDispatcher {
    public class RenderSection implements RotatingSectionStorage.Value {
       public final int index;
       public final AtomicReference<SectionMesh> sectionMesh = new AtomicReference<>(CompiledSectionMesh.UNCOMPILED);
-      private SectionRenderDispatcher.RenderSection.@Nullable CompileTask lastCompileTask;
-      private SectionRenderDispatcher.RenderSection.@Nullable ResortTransparencyTask lastResortTransparencyTask;
+      private final AtomicReference<SectionRenderDispatcher.RenderSection.@Nullable CompileTask> currentCompileTask = new AtomicReference<>(null);
+      private final AtomicReference<SectionRenderDispatcher.RenderSection.@Nullable ResortTransparencyTask> currentResortTask = new AtomicReference<>(null);
       private AABB bb;
       private volatile long sectionNode = SectionPos.asLong(-1, -1, -1);
       private final BlockPos.MutableBlockPos renderOrigin = new BlockPos.MutableBlockPos(-1, -1, -1);
       private long uploadedTime;
-      private long fadeDuration;
-      private boolean wasPreviouslyEmpty;
 
       public RenderSection(final int index, final long sectionNode) {
          this.index = index;
          this.setSectionNode(sectionNode);
       }
 
-      public float getVisibility(final long now) {
+      public float getVisibility(final long now, final long fadeDuration) {
          long elapsed = now - this.uploadedTime;
-         return elapsed >= this.fadeDuration ? 1.0F : (float)elapsed / (float)this.fadeDuration;
-      }
-
-      public void setFadeDuration(final long fadeDuration) {
-         this.fadeDuration = fadeDuration;
-      }
-
-      public void setWasPreviouslyEmpty(final boolean wasPreviouslyEmpty) {
-         this.wasPreviouslyEmpty = wasPreviouslyEmpty;
-      }
-
-      public boolean wasPreviouslyEmpty() {
-         return this.wasPreviouslyEmpty;
+         return elapsed >= fadeDuration ? 1.0F : (float)elapsed / (float)fadeDuration;
       }
 
       public AABB getBoundingBox() {
@@ -652,7 +572,6 @@ public class SectionRenderDispatcher {
          }
 
          this.uploadedTime = 0L;
-         this.wasPreviouslyEmpty = false;
       }
 
       public BlockPos getRenderOrigin() {
@@ -670,8 +589,9 @@ public class SectionRenderDispatcher {
 
       public void resortTransparency() {
          if (this.getSectionMesh() instanceof CompiledSectionMesh mesh) {
-            this.lastResortTransparencyTask = new SectionRenderDispatcher.RenderSection.ResortTransparencyTask(mesh);
-            SectionRenderDispatcher.this.schedule(this.lastResortTransparencyTask);
+            SectionRenderDispatcher.RenderSection.ResortTransparencyTask task = new SectionRenderDispatcher.RenderSection.ResortTransparencyTask(mesh);
+            this.currentResortTask.set(task);
+            SectionRenderDispatcher.this.schedule(task);
          }
       }
 
@@ -679,19 +599,23 @@ public class SectionRenderDispatcher {
          return this.getSectionMesh().hasTranslucentGeometry();
       }
 
+      public boolean hasCompileTaskScheduled() {
+         return this.currentCompileTask.get() != null;
+      }
+
       public boolean transparencyResortingScheduled() {
-         return this.lastResortTransparencyTask != null && !this.lastResortTransparencyTask.isCompleted.get();
+         return this.currentResortTask.get() != null;
       }
 
       private void cancelTasks() {
-         if (this.lastCompileTask != null) {
-            this.lastCompileTask.cancel();
-            this.lastCompileTask = null;
+         SectionRenderDispatcher.RenderSection.CompileTask compileTask = this.currentCompileTask.getAndSet(null);
+         if (compileTask != null) {
+            compileTask.cancel();
          }
 
-         if (this.lastResortTransparencyTask != null) {
-            this.lastResortTransparencyTask.cancel();
-            this.lastResortTransparencyTask = null;
+         SectionRenderDispatcher.RenderSection.ResortTransparencyTask resortTask = this.currentResortTask.getAndSet(null);
+         if (resortTask != null) {
+            resortTask.cancel();
          }
       }
 
@@ -704,8 +628,9 @@ public class SectionRenderDispatcher {
       private SectionRenderDispatcher.RenderSection.SectionTask createCompileTask(final RenderSectionRegion region) {
          this.cancelTasks();
          boolean isRecompile = this.sectionMesh.get() != CompiledSectionMesh.UNCOMPILED;
-         this.lastCompileTask = new SectionRenderDispatcher.RenderSection.CompileTask(region, isRecompile);
-         return this.lastCompileTask;
+         SectionRenderDispatcher.RenderSection.CompileTask task = new SectionRenderDispatcher.RenderSection.CompileTask(region, isRecompile);
+         this.currentCompileTask.set(task);
+         return task;
       }
 
       public void compileAsync(final RenderSectionRegion region) {
@@ -726,22 +651,20 @@ public class SectionRenderDispatcher {
 
       public void compileSync(final RenderSectionRegion region) {
          SectionRenderDispatcher.RenderSection.SectionTask task = this.createCompileTask(region);
-         try {
-            task.doTask(SectionRenderDispatcher.this.fixedBuffers);
-            task.isCompleted.set(true);
-         } finally {
-            ((SectionRenderDispatcher.RenderSection.CompileTask)task).releaseRetainedInputs();
-         }
+         task.runTask(SectionRenderDispatcher.this.fixedBuffers);
       }
 
       private SectionMesh setSectionMesh(final SectionMesh sectionMesh) {
          SectionMesh oldMesh = this.sectionMesh.getAndSet(sectionMesh);
          SectionRenderDispatcher.this.onSectionMeshUpdate.accept(this);
+         this.updateUploadTime();
+         return oldMesh;
+      }
+
+      public void updateUploadTime() {
          if (this.uploadedTime == 0L) {
             this.uploadedTime = Util.getMillis();
          }
-
-         return oldMesh;
       }
 
       private void releaseSectionMesh(final SectionMesh oldMesh) {
@@ -825,26 +748,23 @@ public class SectionRenderDispatcher {
 
       private class CompileTask extends SectionRenderDispatcher.RenderSection.SectionTask {
          private final RenderSectionRegion region;
-         /** Non-zero while the current compile is owned by a mesh worker. */
-         private int workerJobId;
-         /** The encoded snapshot sent to the worker, kept only when meshWorkerVerify is on so
-          *  the 1-in-32 tripwire can reproduce the worker's exact inputs (Phase C §6.6). */
-         private byte @Nullable [] verifyJobBytes;
+         private final long startTimeNs;
 
          public CompileTask(final RenderSectionRegion region, final boolean isRecompile) {
             super(isRecompile);
             this.region = region;
+            this.startTimeNs = Util.getNanos();
          }
 
          @Override
          public SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult doTask(final SectionBufferBuilderPack buffers) {
-            if (this.isCancelled.get()) {
+            if (this.isCancelled) {
                return SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult.CANCELLED;
             }
 
             long sectionNode = RenderSection.this.sectionNode;
             SectionPos sectionPos = SectionPos.of(sectionNode);
-            if (this.isCancelled.get()) {
+            if (this.isCancelled) {
                return SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult.CANCELLED;
             }
 
@@ -870,9 +790,9 @@ public class SectionRenderDispatcher {
          private SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult installResults(
                final SectionCompiler.Results results, final long sectionNode, final Vec3 cameraPos) {
             TranslucencyPointOfView translucencyPointOfView = TranslucencyPointOfView.of(cameraPos, sectionNode);
-            CompiledSectionMesh compiledSectionMesh = new CompiledSectionMesh(translucencyPointOfView, results);
+            CompiledSectionMesh compiledSectionMesh = new CompiledSectionMesh(translucencyPointOfView, results, this.startTimeNs);
             if (results.renderedLayers.isEmpty()) {
-               SectionMesh oldMesh = RenderSection.this.setSectionMesh(compiledSectionMesh);
+               SectionMesh oldMesh = RenderSection.this.setSectionMesh(results.blockEntities.isEmpty() ? CompiledSectionMesh.EMPTY : compiledSectionMesh);
                SectionRenderDispatcher.this.copyLock.lock();
 
                try {
@@ -888,7 +808,7 @@ public class SectionRenderDispatcher {
                   boolean success = false;
 
                   while (!success) {
-                     if (this.isCancelled.get()) {
+                     if (this.isCancelled) {
                         results.release();
                         SectionRenderDispatcher.this.copyLock.lock();
 
@@ -1096,19 +1016,8 @@ public class SectionRenderDispatcher {
          }
 
          @Override
-         public void cancel() {
-            if (this.isCancelled.compareAndSet(false, true)) {
-               SectionRenderDispatcher.this.queue.discard(this);
-               this.verifyJobBytes = null;
-               int jobId = this.workerJobId;
-               if (jobId != 0) {
-                  this.workerJobId = 0;
-                  if (SectionRenderDispatcher.this.workerInFlight.get(jobId) == this) {
-                     SectionRenderDispatcher.this.workerInFlight.remove(jobId);
-                  }
-                  MeshWorkerRuntime.cancel(jobId);
-               }
-            }
+         public void complete() {
+            RenderSection.this.currentCompileTask.compareAndSet(this, null);
          }
       }
 
@@ -1122,7 +1031,7 @@ public class SectionRenderDispatcher {
 
          @Override
          public SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult doTask(final SectionBufferBuilderPack buffers) {
-            if (this.isCancelled.get()) {
+            if (this.isCancelled) {
                return SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult.CANCELLED;
             }
 
@@ -1144,7 +1053,7 @@ public class SectionRenderDispatcher {
                boolean success = false;
 
                while (!success) {
-                  if (this.isCancelled.get()) {
+                  if (this.isCancelled) {
                      indexBuffer.close();
                      return SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult.CANCELLED;
                   }
@@ -1166,15 +1075,14 @@ public class SectionRenderDispatcher {
          }
 
          @Override
-         public void cancel() {
-            this.isCancelled.set(true);
-            SectionRenderDispatcher.this.queue.discard(this);
+         public void complete() {
+            RenderSection.this.currentResortTask.compareAndSet(this, null);
          }
       }
 
       public abstract class SectionTask {
-         protected final AtomicBoolean isCancelled = new AtomicBoolean(false);
-         protected final AtomicBoolean isCompleted = new AtomicBoolean(false);
+         protected volatile boolean isCancelled;
+         protected volatile boolean isCompleted;
          private final boolean isRecompile;
          /** Player-affected rebuild (block break/place): polled ahead of normal terrain work. */
          boolean playerPriority;
@@ -1183,13 +1091,22 @@ public class SectionRenderDispatcher {
             this.isRecompile = isRecompile;
          }
 
-         public boolean playerPriority() {
-            return this.playerPriority;
+         public final SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult runTask(final SectionBufferBuilderPack buffers) {
+            try {
+               return this.doTask(buffers);
+            } finally {
+               this.isCompleted = true;
+               this.complete();
+            }
          }
 
-         public abstract SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult doTask(final SectionBufferBuilderPack buffers);
+         protected abstract SectionRenderDispatcher.RenderSection.SectionTask.SectionTaskResult doTask(final SectionBufferBuilderPack buffers);
 
-         public abstract void cancel();
+         protected abstract void complete();
+
+         public void cancel() {
+            this.isCancelled = true;
+         }
 
          public boolean isRecompile() {
             return this.isRecompile;

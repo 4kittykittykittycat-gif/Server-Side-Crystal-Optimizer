@@ -38,7 +38,6 @@ import net.minecraft.client.resources.model.cuboid.CuboidModel;
 import net.minecraft.client.resources.model.cuboid.ItemModelGenerator;
 import net.minecraft.client.resources.model.cuboid.MissingCuboidModel;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.MaterialBaker;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.AtlasIds;
@@ -242,24 +241,16 @@ public class ModelManager implements PreparableReloadListener {
       final ResourceManager reloadToken,
       final Executor taskExecutor
    ) {
-      final String telemetryBatch = EaglerModResourceModelProbe.beginPerformanceStage(reloadToken, "model-bake", "model-bake");
-      try {
-         MaterialBaker blockItemMaterialBaker = new ModelManager.CombinedBlockItemMaterialBaker(blockAtlas, itemAtlas);
-         MaterialBaker blockOnlyMaterialBaker = new ModelManager.BlockOnlyMaterialBaker(blockAtlas);
-         CompletableFuture<ModelBakery.BakingResult> bakedStateResults = bakery.bakeModels(blockItemMaterialBaker, taskExecutor);
-         CompletableFuture<Map<BlockState, BlockModel>> bakedModelsFuture = bakedStateResults.thenCompose(
-            bakingResult -> blockModels.bake(bakingResult::getBlockStateModel, bakingResult.missingModels().block(), taskExecutor)
-         );
-         CompletableFuture<ModelManager.ReloadState> result = bakedStateResults.thenCombine(
-            bakedModelsFuture,
-            (bakingResult, bakedModels) -> {
-            boolean perfEnabled = EaglerClientPerf.isEnabled();
-            long started = perfEnabled ? EagRuntime.steadyTimeMillis() : 0L;
-            blockItemMaterialBaker.logMissingTextures();
-            long afterMissing = perfEnabled ? EagRuntime.steadyTimeMillis() : 0L;
-            Map<Fluid, FluidModel> fluidModels = FluidStateModelSet.bake(blockOnlyMaterialBaker);
-            long afterFluids = perfEnabled ? EagRuntime.steadyTimeMillis() : 0L;
-            blockOnlyMaterialBaker.logMissingTextures();
+      MaterialBaker materialBaker = new MaterialBaker(blockAtlas, itemAtlas);
+      CompletableFuture<ModelBakery.BakingResult> bakedStateResults = bakery.bakeModels(materialBaker, taskExecutor);
+      CompletableFuture<Map<BlockState, BlockModel>> bakedModelsFuture = bakedStateResults.thenCompose(
+         bakingResult -> blockModels.bake(bakingResult::getBlockStateModel, bakingResult.missingModels().block(), taskExecutor)
+      );
+      return bakedStateResults.thenCombine(
+         bakedModelsFuture,
+         (bakingResult, bakedModels) -> {
+            Map<Fluid, FluidModel> fluidModels = FluidStateModelSet.bake(materialBaker);
+            materialBaker.logMissingTextures();
             Map<BlockState, BlockStateModel> modelByStateCache = createBlockStateToModelDispatch(
                bakingResult.blockStateModels(), bakingResult.missingModels().block()
             );
@@ -359,37 +350,6 @@ public class ModelManager implements PreparableReloadListener {
 
    public Supplier<EntityModelSet> entityModels() {
       return () -> this.entityModelSet;
-   }
-
-   private static class BlockOnlyMaterialBaker extends MaterialBaker {
-      private final SpriteLoader.Preparations blockAtlas;
-
-      public BlockOnlyMaterialBaker(final SpriteLoader.Preparations blockAtlas) {
-         super(blockAtlas.missing());
-         this.blockAtlas = blockAtlas;
-      }
-
-      @Override
-      protected Material.@Nullable Baked bake(final Material material) {
-         return bakeForAtlas(material, this.blockAtlas);
-      }
-   }
-
-   private static class CombinedBlockItemMaterialBaker extends MaterialBaker {
-      private final SpriteLoader.Preparations blockAtlas;
-      private final SpriteLoader.Preparations itemAtlas;
-
-      public CombinedBlockItemMaterialBaker(final SpriteLoader.Preparations blockAtlas, final SpriteLoader.Preparations itemAtlas) {
-         super(blockAtlas.missing());
-         this.blockAtlas = blockAtlas;
-         this.itemAtlas = itemAtlas;
-      }
-
-      @Override
-      protected Material.@Nullable Baked bake(final Material material) {
-         Material.Baked itemMaterial = bakeForAtlas(material, this.itemAtlas);
-         return itemMaterial != null ? itemMaterial : bakeForAtlas(material, this.blockAtlas);
-      }
    }
 
    private record ReloadState(

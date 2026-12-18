@@ -1,6 +1,5 @@
 package net.minecraft.client.sounds;
 
-import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -14,9 +13,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.components.debug.DebugFact;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundEventRegistration;
 import net.minecraft.client.resources.sounds.SoundEventRegistrationSerializer;
@@ -30,27 +29,20 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.DevUtil;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
-import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.MultipliedFloats;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SoundManager extends SimplePreparableReloadListener<SoundManager.Preparations> {
-   public static final Identifier EMPTY_SOUND_LOCATION = Identifier.withDefaultNamespace("empty");
-   public static final Sound EMPTY_SOUND = new Sound(EMPTY_SOUND_LOCATION, ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), 1, Sound.Type.FILE, false, false, 16);
-   public static final Identifier INTENTIONALLY_EMPTY_SOUND_LOCATION = Identifier.withDefaultNamespace("intentionally_empty");
-   public static final WeighedSoundEvents INTENTIONALLY_EMPTY_SOUND_EVENT = new WeighedSoundEvents(INTENTIONALLY_EMPTY_SOUND_LOCATION, null);
-   public static final Sound INTENTIONALLY_EMPTY_SOUND = new Sound(
-      INTENTIONALLY_EMPTY_SOUND_LOCATION, ConstantFloat.of(1.0F), ConstantFloat.of(1.0F), 1, Sound.Type.FILE, false, false, 16
-   );
    private static final Logger LOGGER = LogUtils.getLogger();
    private static final String SOUNDS_PATH = "sounds.json";
    private static final Gson GSON = new GsonBuilder().registerTypeAdapter(SoundEventRegistration.class, new SoundEventRegistrationSerializer()).create();
-   private final Map<Identifier, WeighedSoundEvents> registry = Maps.newHashMap();
+   private final Map<Identifier, WeighedSoundEvents> registry = new HashMap<>();
    private final SoundEngine soundEngine;
    private final Map<Identifier, Resource> soundCache = new HashMap<>();
 
@@ -101,7 +93,7 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
 
    protected void apply(final SoundManager.Preparations preparations, final ResourceManager manager, final ProfilerFiller profiler) {
       preparations.apply(this.registry, this.soundCache, this.soundEngine);
-      if (SharedConstants.IS_RUNNING_IN_IDE) {
+      if (DevUtil.IS_RUNNING_IN_IDE) {
          for (Identifier location : this.registry.keySet()) {
             WeighedSoundEvents event = this.registry.get(location);
             if (!ComponentUtils.isTranslationResolvable(event.getSubtitle()) && BuiltInRegistries.SOUND_EVENT.containsKey(location)) {
@@ -228,8 +220,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
       this.soundEngine.stop(sound, source);
    }
 
-   public String getChannelDebugString() {
-      return this.soundEngine.getChannelDebugString();
+   public void fillChannelDebug(final DebugFact fact) {
+      this.soundEngine.getChannelDebugString(fact);
    }
 
    public void getSoundCacheDebugStats(final SoundBufferLibrary.DebugOutput output) {
@@ -241,7 +233,7 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
    }
 
    protected static class Preparations {
-      private final Map<Identifier, WeighedSoundEvents> registry = Maps.newHashMap();
+      private final Map<Identifier, WeighedSoundEvents> registry = new HashMap<>();
       private Map<Identifier, Resource> soundCache = Map.of();
 
       private void listResources(final ResourceManager resourceManager) {
@@ -265,7 +257,7 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
                SoundManager.LOGGER.debug("Replaced sound event location {}", eventLocation);
             }
 
-            registration = new WeighedSoundEvents(eventLocation, soundEventRegistration.getSubtitle());
+            registration = new WeighedSoundEvents(soundEventRegistration.getSubtitle());
             this.registry.put(eventLocation, registration);
          }
 
@@ -290,23 +282,25 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
                         return registrationx == null ? 0 : registrationx.getWeight();
                      }
 
-                     public Sound getSound(final RandomSource random) {
+                     public @Nullable Sound getSound(final RandomSource random) {
                         WeighedSoundEvents registrationx = Preparations.this.registry.get(soundLocation);
                         if (registrationx == null) {
-                           return SoundManager.EMPTY_SOUND;
+                           return null;
                         }
 
                         Sound wrappedSound = registrationx.getSound(random);
-                        return new Sound(
-                           wrappedSound.getLocation(),
-                           new MultipliedFloats(wrappedSound.getVolume(), sound.getVolume()),
-                           new MultipliedFloats(wrappedSound.getPitch(), sound.getPitch()),
-                           sound.getWeight(),
-                           Sound.Type.FILE,
-                           wrappedSound.shouldStream() || sound.shouldStream(),
-                           wrappedSound.shouldPreload(),
-                           wrappedSound.getAttenuationDistance()
-                        );
+                        return wrappedSound == null
+                           ? null
+                           : new Sound(
+                              wrappedSound.getLocation(),
+                              new MultipliedFloats(wrappedSound.getVolume(), sound.getVolume()),
+                              new MultipliedFloats(wrappedSound.getPitch(), sound.getPitch()),
+                              sound.getWeight(),
+                              Sound.Type.FILE,
+                              wrappedSound.shouldStream() || sound.shouldStream(),
+                              wrappedSound.shouldPreload(),
+                              wrappedSound.getAttenuationDistance()
+                           );
                      }
 
                      @Override

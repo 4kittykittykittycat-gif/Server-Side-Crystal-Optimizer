@@ -1,8 +1,6 @@
 package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
@@ -10,20 +8,20 @@ import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.ResourceHandle;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.SamplerCache;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.Map.Entry;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.system.MemoryStack;
 
@@ -121,31 +119,24 @@ public class PostPass implements AutoCloseable {
                   Std140Builder builder = Std140Builder.intoBuffer(view.data());
                   builder.putVec2(outputTarget.width, outputTarget.height);
 
-                  for (PostPass.InputTexture inputxxx : inputTextures) {
-                     builder.putVec2(inputxxx.view.getWidth(0), inputxxx.view.getHeight(0));
-                  }
+               for (PostPass.InputTexture inputxxx : inputTextures) {
+                  builder.putVec2(inputxxx.view.getWidth(0), inputxxx.view.getHeight(0));
+               }
+            }
+
+            try (RenderPass renderPass = commandEncoder.createRenderPass(
+                  () -> "Post pass " + this.name, RenderPassLayouts.COLOR_ONLY, outputTarget.getColorTextureView()
+               )) {
+               renderPass.setPipeline(RenderSystem.getCompiledPipeline(this.pipeline, renderPass.activeSubpass()));
+               RenderSystem.bindDefaultUniforms(renderPass);
+               renderPass.setUniform("SamplerInfo", this.infoUbo.currentBuffer());
+
+               for (Entry<String, GpuBuffer> entry : this.customUniforms.entrySet()) {
+                  renderPass.setUniform(entry.getKey(), entry.getValue());
                }
 
-               try (RenderPass renderPass = commandEncoder.createRenderPass(
-                     () -> "Post pass " + this.name,
-                     outputTarget.getColorTextureView(),
-                     Optional.empty(),
-                     outputTarget.useDepth ? outputTarget.getDepthTextureView() : null,
-                     OptionalDouble.empty()
-                  )) {
-                  renderPass.setPipeline(this.pipeline);
-                  RenderSystem.bindDefaultUniforms(renderPass);
-                  renderPass.setUniform("SamplerInfo", this.infoUbo.currentBuffer());
-
-                  for (Entry<String, GpuBuffer> entry : this.customUniforms.entrySet()) {
-                     renderPass.setUniform(entry.getKey(), entry.getValue());
-                  }
-
-                  for (PostPass.InputTexture inputx : inputTextures) {
-                     renderPass.bindTexture(inputx.samplerName() + "Sampler", inputx.view(), inputx.sampler());
-                  }
-
-                  renderPass.draw(3, 1, 0, 0);
+               for (PostPass.InputTexture inputx : inputTextures) {
+                  renderPass.setUniform(inputx.samplerName() + "Sampler", inputx.view(), inputx.sampler());
                }
             } catch (RuntimeException | Error exception) {
                this.finishPass(targets, exception);
@@ -251,14 +242,14 @@ public class PostPass implements AutoCloseable {
       }
    }
 
-   public record TextureInput(String samplerName, AbstractTexture texture, int width, int height, boolean bilinear) implements PostPass.Input {
+   public record TextureInput(String samplerName, TextureHandle texture, int width, int height, boolean bilinear) implements PostPass.Input {
       @Override
       public void addToPass(final FramePass pass, final Map<Identifier, ResourceHandle<RenderTarget>> targets) {
       }
 
       @Override
       public GpuTextureView texture(final Map<Identifier, ResourceHandle<RenderTarget>> targets) {
-         return this.texture.getTextureView();
+         return this.texture.textureView();
       }
    }
 }

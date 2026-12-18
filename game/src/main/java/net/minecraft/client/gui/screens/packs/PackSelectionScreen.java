@@ -1,9 +1,7 @@
 package net.minecraft.client.gui.screens.packs;
 
-import com.google.common.collect.Maps;
 import com.google.common.hash.Hashing;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import java.io.ByteArrayInputStream;
@@ -22,7 +20,7 @@ import java.nio.file.WatchService;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -46,12 +44,13 @@ import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.NoticeWithLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackMetadataResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackDetector;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -59,15 +58,7 @@ import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.util.FileUtil;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Util;
-import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
-import net.lax1dude.eaglercraft.v1_8.EagRuntime;
-import net.lax1dude.eaglercraft.v1_8.Filesystem;
-import net.lax1dude.eaglercraft.v1_8.internal.FileChooserResult;
-import net.lax1dude.eaglercraft.v1_8.internal.IEaglerFilesystem;
-import net.lax1dude.eaglercraft.v1_8.internal.PlatformRuntime;
-import net.lax1dude.eaglercraft.v1_8.internal.buffer.ByteBuffer;
-import net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf;
-import net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted;
+import net.minecraft.world.level.validation.ContentValidationException;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -84,9 +75,9 @@ public class PackSelectionScreen extends Screen {
    private static final Component DRAG_AND_DROP = Component.translatable("pack.dropInfo").withStyle(ChatFormatting.GRAY);
    private static final Component DIRECTORY_BUTTON_TOOLTIP = Component.translatable("pack.folderInfo");
    private static final int RELOAD_COOLDOWN = 20;
-   private static final int BROWSER_IMPORT_BATCH_FILES = 64;
-   private static final long BROWSER_IMPORT_BATCH_BYTES = 8L * 1024L * 1024L;
-   private static final Identifier DEFAULT_ICON = Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
+   private static final PackSelectionScreen.PackIcon DEFAULT_ICON = new PackSelectionScreen.PackIcon(
+      null, Identifier.withDefaultNamespace("textures/misc/unknown_pack.png")
+   );
    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
    private final PackSelectionModel model;
    private PackSelectionScreen.@Nullable Watcher watcher;
@@ -97,23 +88,7 @@ public class PackSelectionScreen extends Screen {
    private final Path packDir;
    private @Nullable Button importButton;
    private @Nullable Button doneButton;
-   private @Nullable StringWidget browserStatus;
-   private boolean waitingForBrowserImport;
-   private volatile boolean browserImportInProgress;
-   private volatile boolean browserOperationFinished;
-   private volatile @Nullable Exception browserOperationFailure;
-   private volatile @Nullable String browserOperationPackId;
-   private volatile String browserOperationName = "";
-   private volatile String browserOperationVerb = "Importing";
-   private volatile int browserProgressFiles;
-   private volatile int browserProgressTotalFiles = -1;
-   private volatile long browserProgressBytes;
-   private volatile long browserProgressTotalBytes = -1L;
-   private boolean browserDiscoveryPending;
-   private int browserDiscoveryRetries;
-   private int browserDiscoveryCooldown;
-   private int browserStatusTicks;
-   private final Map<String, Identifier> packIcons = Maps.newHashMap();
+   private final Map<String, PackSelectionScreen.PackIcon> packIcons = new HashMap<>();
 
    public PackSelectionScreen(final PackRepository repository, final Consumer<PackRepository> output, final Path packDir, final Component title) {
       super(title);
@@ -126,6 +101,7 @@ public class PackSelectionScreen extends Screen {
 
    @Override
    public void onClose() {
+      this.closePackIcons();
       this.model.commit();
       this.closeWatcher();
    }
@@ -148,7 +124,7 @@ public class PackSelectionScreen extends Screen {
       header.defaultCellSetting().alignHorizontallyCenter();
       header.addChild(new StringWidget(this.getTitle(), this.font));
       header.addChild(new StringWidget(DRAG_AND_DROP, this.font));
-      this.search = header.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
+      this.search = header.addChild(new EditBox(this.font, 0, 0, 200, 15, SEARCH));
       this.search.setHint(SEARCH);
       this.search.setResponder(this::updateFilteredEntries);
       if (browser) {
@@ -160,21 +136,9 @@ public class PackSelectionScreen extends Screen {
       this.availablePackList = this.layout.addToContents(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, AVAILABLE_TITLE));
       this.selectedPackList = this.layout.addToContents(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, SELECTED_TITLE));
       LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-      if (browser) {
-         this.importButton = footer.addChild(Button.builder(Component.translatableWithFallback("resourcePack.browser.import", "Import Pack..."), button -> {
-            this.waitingForBrowserImport = true;
-            this.browserStatusTicks = 0;
-            this.setBrowserStatus(Component.translatableWithFallback("resourcePack.browser.choose", "Choose a ZIP resource pack...").getString());
-            EagRuntime.displayFileChooser(null, "zip");
-         }).tooltip(Tooltip.create(Component.translatableWithFallback("resourcePack.browser.importTooltip",
-            "Import a resource pack or compatible Eagler shader pack ZIP"))).build());
-      } else {
-         footer.addChild(
-            Button.builder(OPEN_PACK_FOLDER_TITLE, button -> Util.getPlatform().openPath(this.packDir))
-               .tooltip(Tooltip.create(DIRECTORY_BUTTON_TOOLTIP))
-               .build()
-         );
-      }
+      footer.addChild(
+         Button.builder(OPEN_PACK_FOLDER_TITLE, button -> Blaze3D.openPath(this.packDir)).tooltip(Tooltip.create(DIRECTORY_BUTTON_TOOLTIP)).build()
+      );
       this.doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).build());
       this.layout.visitWidgets(x$0 -> this.addRenderableWidget(x$0));
       this.repositionElements();
@@ -938,6 +902,12 @@ public class PackSelectionScreen extends Screen {
       this.model.findNewPacks();
       this.populateLists(null);
       this.ticksToReload = 0L;
+      this.closePackIcons();
+   }
+
+   private void closePackIcons() {
+      this.packIcons.values().forEach(icon -> icon.close(this.minecraft.getTextureManager()));
+      this.packIcons.clear();
    }
 
    protected static void copyPacks(final Minecraft minecraft, final List<Path> files, final Path targetDir) {
@@ -982,25 +952,22 @@ public class PackSelectionScreen extends Screen {
                            return content;
                         }
                      };
-                     List<ForbiddenSymlinkInfo> issues = new ArrayList<>();
 
                      for (Path path : files) {
                         try {
-                           Path candidate = packDetector.detectPackResources(path, issues);
+                           Path candidate = packDetector.detectPackResources(path);
                            if (candidate == null) {
                               LOGGER.warn("Path {} does not seem like pack", path);
                            } else {
                               packCandidates.add(candidate);
                               leftoverPacks.remove(candidate);
                            }
+                        } catch (ContentValidationException e) {
+                           this.minecraft.gui.setScreen(NoticeWithLinkScreen.createPackSymlinkWarningScreen(() -> this.minecraft.gui.setScreen(this)));
+                           return;
                         } catch (IOException e) {
                            LOGGER.warn("Failed to check {} for packs", path, e);
                         }
-                     }
-
-                     if (!issues.isEmpty()) {
-                        this.minecraft.gui.setScreen(NoticeWithLinkScreen.createPackSymlinkWarningScreen(() -> this.minecraft.gui.setScreen(this)));
-                        return;
                      }
 
                      if (!packCandidates.isEmpty()) {
@@ -1035,8 +1002,8 @@ public class PackSelectionScreen extends Screen {
       return files.stream().map(Path::getFileName).map(Path::toString);
    }
 
-   private Identifier loadPackIcon(final TextureManager textureManager, final Pack pack) {
-      try (PackResources packResources = pack.open()) {
+   private PackSelectionScreen.PackIcon loadPackIcon(final TextureManager textureManager, final Pack pack) {
+      try (PackMetadataResources packResources = pack.openMetadata()) {
          IoSupplier<InputStream> resource = packResources.getRootResource("pack.png");
          if (resource == null) {
             return DEFAULT_ICON;
@@ -1047,10 +1014,13 @@ public class PackSelectionScreen extends Screen {
             "pack/" + Util.sanitizeName(id, Identifier::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(id) + "/icon"
          );
 
-         try (InputStream stream = resource.get()) {
+         try (
+            InputStream stream = resource.get();
             NativeImage iconImage = NativeImage.read(stream);
-            textureManager.register(location, new DynamicTexture(location::toString, iconImage));
-            return location;
+         ) {
+            TextureResources texture = TextureResources.from2dImage(location::toString, iconImage);
+            textureManager.registerProvider(location, new ExternalTextureProvider(texture));
+            return new PackSelectionScreen.PackIcon(texture, location);
          }
       } catch (Exception e) {
          LOGGER.warn("Failed to load icon from pack {}", pack.getId(), e);
@@ -1059,7 +1029,16 @@ public class PackSelectionScreen extends Screen {
    }
 
    private Identifier getPackIcon(final Pack pack) {
-      return this.packIcons.computeIfAbsent(pack.getId(), s -> this.loadPackIcon(this.minecraft.getTextureManager(), pack));
+      return this.packIcons.computeIfAbsent(pack.getId(), s -> this.loadPackIcon(this.minecraft.getTextureManager(), pack)).location;
+   }
+
+   private record PackIcon(@Nullable TextureResources texture, Identifier location) {
+      private void close(final TextureManager textureManager) {
+         if (this.texture != null) {
+            textureManager.release(this.location);
+            this.texture.close();
+         }
+      }
    }
 
    private static class Watcher implements AutoCloseable {

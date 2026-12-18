@@ -19,13 +19,13 @@ import net.minecraft.SharedConstants;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.DevUtil;
 import net.minecraft.util.FileUtil;
-import net.minecraft.util.Util;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
-public class PathPackResources extends AbstractPackResources {
+public class PathPackResources extends AbstractPackMetadataResources implements PackResources {
    private static final Logger LOGGER = LogUtils.getLogger();
    private final Path root;
 
@@ -157,7 +157,7 @@ public class PathPackResources extends AbstractPackResources {
             String resourcePath = topDir.relativize(file).toString().replace('\\', '/');
             Identifier identifier = Identifier.tryBuild(namespace, resourcePath);
             if (identifier == null) {
-               Util.logAndPauseIfInIde(String.format(Locale.ROOT, "Invalid path in pack: %s:%s, ignoring", namespace, resourcePath));
+               DevUtil.logAndPauseIfInIde(String.format(Locale.ROOT, "Invalid path in pack: %s:%s, ignoring", namespace, resourcePath));
             } else {
                output.accept(identifier, IoSupplier.create(file));
             }
@@ -169,7 +169,7 @@ public class PathPackResources extends AbstractPackResources {
    }
 
    private static boolean isRegularFile(final Path file) {
-      return !SharedConstants.IS_RUNNING_IN_IDE
+      return !DevUtil.IS_RUNNING_IN_IDE
          ? Files.isRegularFile(file)
          : Files.isRegularFile(file) && !StringUtils.equalsIgnoreCase(file.getFileName().toString(), ".ds_store");
    }
@@ -215,17 +215,21 @@ public class PathPackResources extends AbstractPackResources {
          this.content = content;
       }
 
-      @Override
-      public PackResources openPrimary(final PackLocationInfo location) {
+      private PathPackResources openPrimaryResources(final PackLocationInfo location) {
          return new PathPackResources(location, this.content);
       }
 
       @Override
-      public PackResources openFull(final PackLocationInfo location, final Pack.Metadata metadata) {
-         PackResources primary = this.openPrimary(location);
+      public PackMetadataResources openMetadata(final PackLocationInfo location) {
+         return this.openPrimaryResources(location);
+      }
+
+      @Override
+      public Stream<PackResources> openResources(final PackLocationInfo location, final Pack.Metadata metadata) {
+         PackResources primary = this.openPrimaryResources(location);
          List<String> overlays = metadata.overlays();
          if (overlays.isEmpty()) {
-            return primary;
+            return Stream.of(primary);
          }
 
          List<PackResources> overlayResources = new ArrayList<>(overlays.size());
@@ -235,7 +239,7 @@ public class PathPackResources extends AbstractPackResources {
             overlayResources.add(new PathPackResources(location, overlayRoot));
          }
 
-         return new CompositePackResources(primary, overlayResources);
+         return Stream.of(new OverlayedPackResources(primary, overlayResources));
       }
    }
 }

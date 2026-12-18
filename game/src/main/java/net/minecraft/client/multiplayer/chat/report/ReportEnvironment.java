@@ -1,8 +1,9 @@
 package net.minecraft.client.multiplayer.chat.report;
 
-import com.mojang.authlib.yggdrasil.request.AbuseReportRequest.ClientInfo;
-import com.mojang.authlib.yggdrasil.request.AbuseReportRequest.RealmInfo;
-import com.mojang.authlib.yggdrasil.request.AbuseReportRequest.ThirdPartyServerInfo;
+import com.mojang.authlib.services.request.AbuseReportRequest.ClientInfo;
+import com.mojang.authlib.services.request.AbuseReportRequest.RealmInfo;
+import com.mojang.authlib.services.request.AbuseReportRequest.ThirdPartyServerInfo;
+import com.mojang.realmsclient.dto.RealmsServer;
 import java.util.Locale;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;

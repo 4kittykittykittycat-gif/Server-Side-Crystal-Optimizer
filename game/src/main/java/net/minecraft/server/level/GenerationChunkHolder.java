@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.thread.BlockableEventLoop;
@@ -68,16 +69,17 @@ public abstract class GenerationChunkHolder {
       } else {
          return this.acquireStatusBump(step.targetStatus()) ? chunkMap.applyStep(this, step, cache).handle((chunk, exception) -> {
             if (exception != null) {
-               // EAGDBG gap#14: log which gen step + exception + the native JS stack
-               // (EagRuntime.getStackTrace reads t.$jsException.stack for native-wrapped
-               // exceptions, whose Java stack is empty). Remove after gap #14 is fixed.
-               EAG_LOGGER.error("[EAGDBG] applyStep target={} @{} FAILED: {}", step.targetStatus(), this.getPos(),
-                  eagDescribe(exception));
-               try {
-                  EAG_LOGGER.error("[EAGDBG] JS stack:\n{}", net.lax1dude.eaglercraft.v1_8.EagRuntime.getStackTrace(exception));
-               } catch (Throwable ignored) {
-               }
+               ChunkAccess latestChunk = this.getLatestChunk();
                CrashReport report = CrashReport.forThrowable(exception, "Exception chunk generation/loading");
+               CrashReportCategory chunkBeingLoaded = report.addCategory("Chunk being loaded");
+               chunkBeingLoaded.setDetail("Position", this.pos);
+               chunkBeingLoaded.setDetail("Target Status", step.targetStatus());
+               if (latestChunk != null) {
+                  chunkBeingLoaded.setDetail("Persisted Status", latestChunk.getPersistedStatus());
+                  chunkBeingLoaded.setDetail("Retrogen", latestChunk.getRetroGen());
+                  chunkBeingLoaded.setDetail("Has BlendingData", latestChunk.isOldNoiseGeneration());
+               }
+
                BlockableEventLoop.relayDelayCrash(report);
             } else {
                // A ticket may disappear while this step is running. Its old waiters

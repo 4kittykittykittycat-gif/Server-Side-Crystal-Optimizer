@@ -1,6 +1,5 @@
 package net.minecraft.network;
 
-import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
@@ -9,6 +8,7 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelId;
 import io.netty.channel.ChannelInboundHandler;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
@@ -24,10 +24,9 @@ import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.TimeoutException;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
-import java.nio.channels.ClosedChannelException;
 import java.util.Objects;
 import java.util.Queue;
-import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 import javax.crypto.Cipher;
@@ -68,9 +67,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
    public static final Marker PACKET_RECEIVED_MARKER = Util.make(MarkerFactory.getMarker("PACKET_RECEIVED"), m -> m.add(PACKET_MARKER));
    public static final Marker PACKET_SENT_MARKER = Util.make(MarkerFactory.getMarker("PACKET_SENT"), m -> m.add(PACKET_MARKER));
    private static final ProtocolInfo<ServerHandshakePacketListener> INITIAL_PROTOCOL = HandshakeProtocols.SERVERBOUND;
+   public static final Component PACKET_HANDLER_ERROR_DISCONNECT_REASON = Component.translatable("disconnect.packetError");
    private final PacketFlow receiving;
-   private volatile boolean sendLoginDisconnect = true;
-   private final Queue<Consumer<Connection>> pendingActions = Queues.newConcurrentLinkedQueue();
+   private volatile Connection.ClientboundDisconnectPacketType disconnectPacketType = Connection.ClientboundDisconnectPacketType.NONE;
+   private final Queue<Consumer<Connection>> pendingActions = new ConcurrentLinkedQueue<>();
    private Channel channel;
    private SocketAddress address;
    private volatile @Nullable PacketListener disconnectListener;
@@ -169,6 +169,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
       }
    }
 
+   public ChannelId channelId() {
+      return this.channel.id();
+   }
+
    public void channelActive(final ChannelHandlerContext ctx) throws Exception {
       super.channelActive(ctx);
       this.channel = ctx.channel();
@@ -221,9 +225,17 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
                if (isFirstFault) {
                   LOGGER.debug("Failed to sent packet", cause);
+                  Packet<?> disconnectPacket = null;
                   if (this.getSending() == PacketFlow.CLIENTBOUND) {
-                     Packet<?> packet = this.sendLoginDisconnect ? new ClientboundLoginDisconnectPacket(reason) : new ClientboundDisconnectPacket(reason);
-                     this.send(packet, PacketSendListener.thenRun(() -> this.disconnect(details)));
+                     disconnectPacket = switch (this.disconnectPacketType) {
+                        case NONE -> null;
+                        case LOGIN -> new ClientboundLoginDisconnectPacket(reason);
+                        case STRICT -> new ClientboundDisconnectPacket(reason);
+                     };
+                  }
+
+                  if (disconnectPacket != null) {
+                     this.send(disconnectPacket, PacketSendListener.thenRun(() -> this.disconnect(details)));
                   } else {
                      this.disconnect(details);
                   }
@@ -262,7 +274,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                this.disconnect(Component.translatable("multiplayer.disconnect.server_shutdown"));
             } catch (ClassCastException exception) {
                LOGGER.error("Received {} that couldn't be processed", packet.getClass(), exception);
-               this.disconnect(Component.translatable("multiplayer.disconnect.invalid_packet"));
+               this.disconnect(PACKET_HANDLER_ERROR_DISCONNECT_REASON);
             }
 
             this.receivedPackets++;
@@ -311,26 +323,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
       }
    }
 
-   private static void syncAfterConfigurationChange(final ChannelFuture future) {
-      // Eagler: netty's syncUninterruptibly() rethrows a failed protocol-change future through
-      // Throwable.getSuppressed(), which crashes on TeaVM (null suppressed array) and masks the
-      // real cause. Await + inspect directly. This is THE choke point for every protocol
-      // transition (handshake->login->config->play, in + outbound).
-      future.awaitUninterruptibly();
-      if (future.isSuccess()) {
-         return;
-      }
-      Throwable cause = future.cause();
-      if (cause instanceof ClosedChannelException) {
-         LOGGER.info("Connection closed during protocol change");
-         return;
-      }
-      throw new RuntimeException("Protocol change failed: " + describeCauseSafely(cause));
-   }
-
    // Eagler: format a netty future's cause WITHOUT touching getSuppressed (which crashes on TeaVM).
-   // Walks the FULL cause chain (class + message + any stack) so the root of a wrapped
-   // EncoderException/etc. is legible even though TeaVM emits empty Java stacks.
    static String describeCauseSafely(final Throwable cause) {
       if (cause == null) {
          return "(no cause reported)";
@@ -347,13 +340,6 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
          if (msg != null) {
             sb.append(": ").append(msg);
          }
-         try {
-            StackTraceElement[] st = c.getStackTrace();
-            for (int i = 0; i < st.length && i < 6; i++) {
-               sb.append("\n      at ").append(st[i]);
-            }
-         } catch (Throwable ignored) {
-         }
          Throwable next;
          try {
             next = c.getCause();
@@ -368,7 +354,6 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
       }
       return sb.toString();
    }
-
    public <T extends PacketListener> void setupInboundProtocol(final ProtocolInfo<T> protocol, final T packetListener) {
       this.validateListener(protocol, packetListener);
       if (protocol.flow() != this.getReceiving()) {
@@ -384,7 +369,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
          configMessage = configMessage.andThen(ctx -> ctx.pipeline().addAfter("decoder", "bundler", newBundler));
       }
 
-      syncAfterConfigurationChange(this.channel.writeAndFlush(configMessage));
+      this.channel.writeAndFlush(configMessage);
    }
 
    public void setupOutboundProtocol(final ProtocolInfo<?> protocol) {
@@ -398,9 +383,12 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
          PacketBundleUnpacker newUnbundler = new PacketBundleUnpacker(bundlerInfo);
          configMessage = configMessage.andThen(ctx -> ctx.pipeline().addAfter("encoder", "unbundler", newUnbundler));
       }
-
-      boolean isLoginProtocol = protocol.id() == ConnectionProtocol.LOGIN;
-      syncAfterConfigurationChange(this.channel.writeAndFlush(configMessage.andThen(ctx -> this.sendLoginDisconnect = isLoginProtocol)));
+      Connection.ClientboundDisconnectPacketType pendingDisconnectPacketType = switch (protocol.id()) {
+         case HANDSHAKING, STATUS -> Connection.ClientboundDisconnectPacketType.NONE;
+         case LOGIN -> Connection.ClientboundDisconnectPacketType.LOGIN;
+         case PLAY, CONFIGURATION -> Connection.ClientboundDisconnectPacketType.STRICT;
+      };
+      this.channel.writeAndFlush(configMessage.andThen(ctx -> this.disconnectPacketType = pendingDisconnectPacketType));
    }
 
    /**
@@ -438,33 +426,39 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
       }
    }
 
-   public void initiateServerboundStatusConnection(final String hostName, final int port, final ClientStatusPacketListener listener) {
-      this.initiateServerboundConnection(hostName, port, StatusProtocols.SERVERBOUND, StatusProtocols.CLIENTBOUND, listener, ClientIntent.STATUS);
+   public void initiateServerboundStatusConnection(final ServerConnectionDetails hostInfo, final ClientStatusPacketListener listener) {
+      this.initiateServerboundConnection(hostInfo, StatusProtocols.SERVERBOUND, StatusProtocols.CLIENTBOUND, listener, ClientIntent.STATUS);
    }
 
-   public void initiateServerboundPlayConnection(final String hostName, final int port, final ClientLoginPacketListener listener) {
-      this.initiateServerboundConnection(hostName, port, LoginProtocols.SERVERBOUND, LoginProtocols.CLIENTBOUND, listener, ClientIntent.LOGIN);
+   public void initiateServerboundPlayConnection(final ServerConnectionDetails hostInfo, final ClientLoginPacketListener listener) {
+      this.initiateServerboundConnection(hostInfo, LoginProtocols.SERVERBOUND, LoginProtocols.CLIENTBOUND, listener, ClientIntent.LOGIN);
    }
 
    public <S extends ServerboundPacketListener, C extends ClientboundPacketListener> void initiateServerboundPlayConnection(
-      final String hostName, final int port, final ProtocolInfo<S> outbound, final ProtocolInfo<C> inbound, final C listener, final boolean transfer
+      final ServerConnectionDetails hostInfo, final ProtocolInfo<S> outbound, final ProtocolInfo<C> inbound, final C listener, final boolean transfer
    ) {
-      this.initiateServerboundConnection(hostName, port, outbound, inbound, listener, transfer ? ClientIntent.TRANSFER : ClientIntent.LOGIN);
+      this.initiateServerboundConnection(hostInfo, outbound, inbound, listener, transfer ? ClientIntent.TRANSFER : ClientIntent.LOGIN);
    }
 
    private <S extends ServerboundPacketListener, C extends ClientboundPacketListener> void initiateServerboundConnection(
-      final String hostName, final int port, final ProtocolInfo<S> outbound, final ProtocolInfo<C> inbound, final C listener, final ClientIntent intent
+      final ServerConnectionDetails hostInfo, final ProtocolInfo<S> outbound, final ProtocolInfo<C> inbound, final C listener, final ClientIntent intent
    ) {
       if (outbound.id() != inbound.id()) {
          throw new IllegalStateException("Mismatched initial protocols");
       }
 
       this.disconnectListener = listener;
-      this.runOnceConnected(connection -> {
-         this.setupInboundProtocol(inbound, listener);
-         connection.sendPacket(new ClientIntentionPacket(SharedConstants.getCurrentVersion().protocolVersion(), hostName, port, intent), null, true);
-         this.setupOutboundProtocol(outbound);
-      });
+      this.runOnceConnected(
+         connection -> {
+            this.setupInboundProtocol(inbound, listener);
+            connection.sendPacket(
+               new ClientIntentionPacket(SharedConstants.getCurrentVersion().protocolVersion(), hostInfo.hostForIntentPacket(), hostInfo.port(), intent),
+               null,
+               true
+            );
+            this.setupOutboundProtocol(outbound);
+         }
+      );
    }
 
    public void send(final Packet<?> packet) {
@@ -659,6 +653,17 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
       this.address = null;
    }
 
+   public void disconnectNonBlocking(final DisconnectionDetails details) {
+      if (this.channel == null) {
+         this.delayedDisconnect = details;
+      }
+
+      if (this.isConnected()) {
+         this.channel.close();
+         this.disconnectionDetails = details;
+      }
+   }
+
    public boolean isMemoryConnection() {
       return this.forcedMemoryConnection || this.channel instanceof LocalChannel || this.channel instanceof LocalServerChannel;
    }
@@ -815,7 +820,15 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
    }
 
    public void setEncryptionKey(final Cipher decryptCipher, final Cipher encryptCipher) {
+      this.setInboundEncryptionKey(decryptCipher);
+      this.setOutboundEncryptionKey(encryptCipher);
+   }
+
+   public void setInboundEncryptionKey(final Cipher decryptCipher) {
       this.channel.pipeline().addBefore("splitter", "decrypt", new CipherDecoder(decryptCipher));
+   }
+
+   public void setOutboundEncryptionKey(final Cipher encryptCipher) {
       this.channel.pipeline().addBefore("prepender", "encrypt", new CipherEncoder(encryptCipher));
    }
 
@@ -843,17 +856,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
    public void setupCompression(final int threshold, final boolean validateDecompressed) {
       if (threshold >= 0) {
-         if (this.channel.pipeline().get("decompress") instanceof CompressionDecoder compressionDecoder) {
-            compressionDecoder.setThreshold(threshold, validateDecompressed);
-         } else {
-            this.channel.pipeline().addAfter("splitter", "decompress", new CompressionDecoder(threshold, validateDecompressed));
-         }
-
-         if (this.channel.pipeline().get("compress") instanceof CompressionEncoder compressionEncoder) {
-            compressionEncoder.setThreshold(threshold);
-         } else {
-            this.channel.pipeline().addAfter("prepender", "compress", new CompressionEncoder(threshold));
-         }
+         this.setupInboundCompression(threshold, validateDecompressed);
+         this.setupOutboundCompression(threshold);
       } else {
          if (this.channel.pipeline().get("decompress") instanceof CompressionDecoder) {
             this.channel.pipeline().remove("decompress");
@@ -865,8 +869,32 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
       }
    }
 
+   public void setupInboundCompression(final int threshold, final boolean validateDecompressed) {
+      if (this.channel.pipeline().get("decompress") instanceof CompressionDecoder compressionDecoder) {
+         compressionDecoder.setThreshold(threshold, validateDecompressed);
+      } else {
+         this.channel.pipeline().addAfter("splitter", "decompress", new CompressionDecoder(threshold, validateDecompressed));
+      }
+   }
+
+   public void setupOutboundCompression(final int threshold) {
+      if (this.channel.pipeline().get("compress") instanceof CompressionEncoder compressionEncoder) {
+         compressionEncoder.setThreshold(threshold);
+      } else {
+         this.channel.pipeline().addAfter("prepender", "compress", new CompressionEncoder(threshold));
+      }
+   }
+
    public void handleDisconnection() {
-      if (this.channel != null && !this.channel.isOpen()) {
+      this.handleDisconnection(true);
+   }
+
+   public void handleDisconnectionOnShutdown() {
+      this.handleDisconnection(false);
+   }
+
+   private void handleDisconnection(final boolean returnIfChannelIsOpen) {
+      if (this.channel != null && (!returnIfChannelIsOpen || !this.channel.isOpen())) {
          if (this.disconnectionHandled) {
             return;
          } else {
@@ -895,11 +923,9 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
       this.bandwidthDebugMonitor = new BandwidthDebugMonitor(bandwidthLogger);
    }
 
-   public void setIntendedProfileId(final UUID profileId) {
-      this.intendedProfileId = profileId;
-   }
-
-   public @Nullable UUID getIntendedProfileId() {
-      return this.intendedProfileId;
+   public enum ClientboundDisconnectPacketType {
+      NONE,
+      LOGIN,
+      STRICT;
    }
 }

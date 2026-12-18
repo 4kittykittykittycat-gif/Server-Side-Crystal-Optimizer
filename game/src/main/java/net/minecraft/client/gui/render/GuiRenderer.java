@@ -3,14 +3,13 @@ package net.minecraft.client.gui.render;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.logging.LogUtils;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -19,14 +18,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.OversizedItemRenderer;
@@ -34,7 +32,7 @@ import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
@@ -75,7 +73,7 @@ public class GuiRenderer implements AutoCloseable {
    );
    private static final Comparator<TextureSetup> TEXTURE_COMPARATOR = Comparator.nullsFirst(Comparator.comparing(TextureSetup::getSortKey));
    private static final Comparator<GuiElementRenderState> ELEMENT_SORT_COMPARATOR = Comparator.comparing(GuiElementRenderState::scissorArea, SCISSOR_COMPARATOR)
-      .thenComparing(GuiElementRenderState::pipeline, Comparator.comparing(RenderPipeline::getSortKey))
+      .thenComparing(GuiElementRenderState::pipeline, Comparator.comparing(GuiPipeline::getSortKey))
       .thenComparing(GuiElementRenderState::textureSetup, TEXTURE_COMPARATOR);
    private final Map<Object, OversizedItemRenderer> oversizedItemRenderers = new Object2ObjectOpenHashMap();
    private final Map<GpuTextureView, TextureSetup> glyphTextureSetups = new IdentityHashMap<>();
@@ -128,6 +126,7 @@ public class GuiRenderer implements AutoCloseable {
       this.prepare();
       profiler.popPush("upload");
       this.vertexBuffer.upload();
+      RenderSystem.resizeAllAutoStorageIndexBuffers();
       profiler.popPush("draw");
       this.draw();
       profiler.popPush("endFrame");
@@ -138,7 +137,7 @@ public class GuiRenderer implements AutoCloseable {
       this.firstDrawIndexAfterBlur = Integer.MAX_VALUE;
       this.clearUnusedOversizedItemRenderers();
       if (SharedConstants.DEBUG_SHUFFLE_UI_RENDERING_ORDER) {
-         RenderPipeline.updateSortKeySeed();
+         GuiPipeline.updateSortKeySeed();
          TextureSetup.updateSortKeySeed();
       }
 
@@ -174,18 +173,9 @@ public class GuiRenderer implements AutoCloseable {
       this.addElementsToMeshes(GuiRenderState.TraverseRange.BEFORE_BLUR);
       this.firstDrawIndexAfterBlur = this.draws.size();
       this.addElementsToMeshes(GuiRenderState.TraverseRange.AFTER_BLUR);
-      if (eaglerProfile) {
-         long meshFinished = System.nanoTime();
-         EaglerClientPerf.guiPrepare(
-            picturesFinished - started,
-            itemsFinished - picturesFinished,
-            textFinished - itemsFinished,
-            sortFinished - textFinished,
-            meshFinished - sortFinished,
-            textCounts[0],
-            textCounts[1],
-            this.draws.size()
-         );
+
+      for (GuiRenderer.Draw draw : this.draws) {
+         this.vertexBuffer.requestIndexCount(draw.draw);
       }
    }
 
@@ -223,13 +213,7 @@ public class GuiRenderer implements AutoCloseable {
    ) {
       try (RenderPass renderPass = RenderSystem.getDevice()
             .createCommandEncoder()
-            .createRenderPass(
-               label,
-               mainRenderTarget.getColorTextureView(),
-               Optional.empty(),
-               mainRenderTarget.useDepth ? mainRenderTarget.getDepthTextureView() : null,
-               OptionalDouble.empty()
-            )) {
+            .createRenderPass(label, RenderPassLayouts.COLOR_ONLY, mainRenderTarget.getColorTextureView())) {
          RenderSystem.bindDefaultUniforms(renderPass);
          renderPass.setUniform("DynamicTransforms", dynamicTransforms);
 
@@ -241,7 +225,7 @@ public class GuiRenderer implements AutoCloseable {
    }
 
    private void addElementToMesh(final GuiElementRenderState elementState) {
-      RenderPipeline pipeline = elementState.pipeline();
+      RenderPipeline pipeline = elementState.pipeline().pipeline();
       TextureSetup textureSetup = elementState.textureSetup();
       ScreenRectangle scissorArea = elementState.scissorArea();
       if (this.previousDraw == null
@@ -343,7 +327,7 @@ public class GuiRenderer implements AutoCloseable {
       this.renderState
          .addBlitToCurrentLayer(
             new BlitRenderState(
-               RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+               GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
                TextureSetup.singleTexture(slotView.textureView(), RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
                itemState.pose(),
                itemState.x(),
@@ -408,26 +392,28 @@ public class GuiRenderer implements AutoCloseable {
    private void executeDraw(final GuiRenderer.Draw draw, final RenderPass renderPass) {
       StagedVertexBuffer.ExecuteInfo executeInfo = this.vertexBuffer.getExecuteInfo(draw.draw);
       if (executeInfo != null) {
-         RenderPipeline pipeline = draw.pipeline();
-         renderPass.setPipeline(pipeline);
-         renderPass.setVertexBuffer(0, executeInfo.vertexBuffer().slice());
          ScreenRectangle scissorArea = draw.scissorArea();
          if (scissorArea != null) {
-            this.enableScissor(scissorArea, renderPass);
+            if (!this.tryEnableScissor(scissorArea, renderPass)) {
+               return;
+            }
          } else {
             renderPass.disableScissor();
          }
 
+         RenderPipeline pipeline = draw.pipeline();
+         renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
+         renderPass.setVertexBuffer(0, executeInfo.vertexBuffer().slice());
          if (draw.textureSetup.texure0() != null) {
-            renderPass.bindTexture("Sampler0", draw.textureSetup.texure0(), draw.textureSetup.sampler0());
+            renderPass.setUniform("Sampler0", draw.textureSetup.texure0(), draw.textureSetup.sampler0());
          }
 
          if (draw.textureSetup.texure1() != null) {
-            renderPass.bindTexture("Sampler1", draw.textureSetup.texure1(), draw.textureSetup.sampler1());
+            renderPass.setUniform("Sampler1", draw.textureSetup.texure1(), draw.textureSetup.sampler1());
          }
 
          if (draw.textureSetup.texure2() != null) {
-            renderPass.bindTexture("Sampler2", draw.textureSetup.texure2(), draw.textureSetup.sampler2());
+            renderPass.setUniform("Sampler2", draw.textureSetup.texure2(), draw.textureSetup.sampler2());
          }
 
          renderPass.setIndexBuffer(executeInfo.indexBuffer(), executeInfo.indexType());
@@ -443,14 +429,21 @@ public class GuiRenderer implements AutoCloseable {
       }
    }
 
-   private void enableScissor(final ScreenRectangle rectangle, final RenderPass renderPass) {
+   private boolean tryEnableScissor(final ScreenRectangle rectangle, final RenderPass renderPass) {
       WindowRenderState window = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState;
       int guiScale = window.guiScale;
       double left = rectangle.left() * guiScale;
       double top = rectangle.top() * guiScale;
       double right = Math.min(rectangle.right() * guiScale, window.width);
       double bottom = Math.min(rectangle.bottom() * guiScale, window.height);
-      renderPass.enableScissor((int)left, window.height - (int)bottom, Math.max(0, (int)(right - left)), Math.max(0, (int)(bottom - top)));
+      int width = Math.max(0, (int)(right - left));
+      int height = Math.max(0, (int)(bottom - top));
+      if (width != 0 && height != 0) {
+         renderPass.enableScissor((int)left, window.height - (int)bottom, width, height);
+         return true;
+      } else {
+         return false;
+      }
    }
 
    public void registerPanoramaTextures(final TextureManager textureManager) {
