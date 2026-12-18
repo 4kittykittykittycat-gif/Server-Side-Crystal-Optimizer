@@ -35,4 +35,8 @@ public class CommonButtons {
       button.setTooltip(Tooltip.create(Component.translatableWithFallback("eagler.menu.profile.tooltip", "Edit Profile")));
       return button;
    }
+   public static FriendsButton friends(final int width, final Button.OnPress onPress, final boolean friendsAvailable) {
+      return new FriendsButton(width, onPress, friendsAvailable);
+   }
+
 }

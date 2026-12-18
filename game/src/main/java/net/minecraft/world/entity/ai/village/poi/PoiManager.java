@@ -248,17 +248,6 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
       this.distanceTracker.update(sectionPos, this.distanceTracker.getLevelFromSource(sectionPos), false);
    }
 
-   @Override
-   protected void onSectionUnload(final long sectionPos) {
-      this.distanceTracker.update(sectionPos, this.distanceTracker.getLevelFromSource(sectionPos), false);
-   }
-
-   @Override
-   public void eaglerUnload(final ChunkPos chunkPos) {
-      super.eaglerUnload(chunkPos);
-      this.loadedChunks.remove(chunkPos.pack());
-   }
-
    public void checkConsistencyWithBlocks(final SectionPos sectionPos, final LevelChunkSection blockSection) {
       Util.ifElse(this.getOrLoad(sectionPos.asLong()), section -> section.refresh(output -> {
          if (mayHavePoi(blockSection)) {
@@ -293,7 +282,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
             ChunkPos.containing(center), Math.floorDiv(radius, 16), this.levelHeightAccessor.getMinSectionY(), this.levelHeightAccessor.getMaxSectionY()
          )
          .map(pos -> Pair.of(pos, this.getOrLoad(pos.asLong())))
-         .filter(poiSection -> !poiSection.getSecond().map(PoiSection::isValid).orElse(false))
+         .filter(poiSection -> !((Optional)poiSection.getSecond()).map(PoiSection::isValid).orElse(false))
          .map(p -> ((SectionPos)p.getFirst()).chunk())
          .filter(pos -> this.loadedChunks.add(pos.pack()))
          .forEach(pos -> reader.getChunk(pos.x(), pos.z(), ChunkStatus.EMPTY));

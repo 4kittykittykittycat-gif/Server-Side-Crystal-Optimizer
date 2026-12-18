@@ -20,14 +20,14 @@ public class CatSitOnBlockGoal extends MoveToBlockGoal {
    private static final List<Pair<Predicate<BlockState>, TriFunction<BlockState, LevelReader, BlockPos, Boolean>>> BLOCK_TYPE_VALIDATION = List.of(
       Pair.of(
          (Predicate<BlockState>)blockState -> blockState.is(Blocks.CHEST),
-         (TriFunction)(blockState, level, pos) -> ChestBlockEntity.getOpenCount(level, pos) < 1
+         (TriFunction<BlockState, LevelReader, BlockPos, Boolean>)(blockState, level, pos) -> ChestBlockEntity.getOpenCount(level, pos) < 1
       ),
       Pair.of(
-         (Predicate<BlockState>)blockState -> blockState.is(Blocks.FURNACE), (TriFunction)(blockState, level, pos) -> blockState.getValue(FurnaceBlock.LIT)
+         (Predicate<BlockState>)blockState -> blockState.is(Blocks.FURNACE), (TriFunction<BlockState, LevelReader, BlockPos, Boolean>)(blockState, level, pos) -> blockState.getValue(FurnaceBlock.LIT)
       ),
       Pair.of(
          (Predicate<BlockState>)blockState -> blockState.is(BlockTags.BEDS),
-         (TriFunction)(blockState, level, pos) -> blockState.getOptionalValue(BedBlock.PART).map(v -> v != BedPart.HEAD).orElse(true)
+         (TriFunction<BlockState, LevelReader, BlockPos, Boolean>)(blockState, level, pos) -> blockState.getOptionalValue(BedBlock.PART).map(v -> v != BedPart.HEAD).orElse(true)
       )
    );
 

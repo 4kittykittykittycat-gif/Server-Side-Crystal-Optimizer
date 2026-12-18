@@ -52,16 +52,8 @@ abstract class GlBuffer extends BaseGpuBuffer {
          final boolean canPersistentMap
       ) {
          this.dsa = dsa;
-         this.mappingFlags = preparation.mappingFlags;
-         if (canPersistentMap && (usage & 3) != 0) {
-            this.map(0L, size, (usage & 1) != 0, (usage & 2) != 0);
-         }
-      }
-
-      private static GlBuffer.Direct.Preparation prepare(
-         final @GpuBuffer.Usage int usage, final long size, final int handle, final boolean canPersistentMap
-      ) {
-         MEMORY_POOL.malloc(handle, (int)Math.min(size, 2147483647L));
+         int clampedSize = (int)Math.min(size, 2147483647L);
+         MEMORY_POOL.malloc(handle, clampedSize);
          int mappingFlags = 0;
          if ((usage & 1) != 0) {
             mappingFlags |= 1;

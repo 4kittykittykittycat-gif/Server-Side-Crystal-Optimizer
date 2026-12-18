@@ -1458,8 +1458,8 @@ public class ServerGamePacketListenerImpl
             case CHANGE_DESTROY_DIRECTION:
             case ABORT_DESTROY_BLOCK:
             case STOP_DESTROY_BLOCK:
-               this.player.gameMode.handleBlockBreakAction(pos, action, packet.getDirection(), this.player.level().getMaxY(), packet.getSequence());
-               this.ackBlockChangesUpTo(packet.getSequence());
+               this.player.gameMode.handleBlockBreakAction(pos, action, packet.getDirection(), this.player.level().getMaxY(), packet.sequence());
+               this.ackBlockChangesUpTo(packet.sequence());
                break;
             default:
                throw new IllegalArgumentException("Invalid player action");
@@ -1487,11 +1487,11 @@ public class ServerGamePacketListenerImpl
       PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
       boolean eaglerActionTrace = net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.isEnabled();
       if (eaglerActionTrace) {
-         BlockPos tracePos = packet.getHitResult().getBlockPos();
-         this.eaglerActionUseSequence = packet.getSequence();
+         BlockPos tracePos = packet.hitResult().getBlockPos();
+         this.eaglerActionUseSequence = packet.sequence();
          this.eaglerActionUseResponse = false;
          net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.actionTrace(
-            "use_block", packet.getSequence(), "handler_enter", this.server.getTickCount(),
+            "use_block", packet.sequence(), "handler_enter", this.server.getTickCount(),
             "pos=" + tracePos.getX() + "," + tracePos.getY() + "," + tracePos.getZ()
          );
       }
@@ -1562,7 +1562,7 @@ public class ServerGamePacketListenerImpl
       }
       if (eaglerActionTrace) {
          net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.actionTrace(
-            "use_block", packet.getSequence(), "handler_complete", this.server.getTickCount(),
+            "use_block", packet.sequence(), "handler_complete", this.server.getTickCount(),
             "responseEnqueued=" + this.eaglerActionUseResponse
          );
          this.eaglerActionUseSequence = -1;

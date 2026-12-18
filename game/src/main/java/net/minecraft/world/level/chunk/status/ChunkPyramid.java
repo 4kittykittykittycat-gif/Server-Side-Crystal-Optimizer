@@ -40,25 +40,6 @@ public record ChunkPyramid(ImmutableList<ChunkStep> steps) {
       .step(ChunkStatus.SPAWN, s -> s)
       .step(ChunkStatus.FULL, s -> s.setTask(ChunkStatusTasks::full))
       .build();
-   /**
-    * A sparse imported world can contain a fully saved chunk with no saved neighbours.
-    * Its own light arrays are sufficient for the first frame; requiring neighbouring
-    * INITIALIZE_LIGHT chunks here would switch the entire request to world generation.
-    */
-   public static final ChunkPyramid EAGLER_SPARSE_LOADING_PYRAMID = new ChunkPyramid.Builder()
-      .step(ChunkStatus.EMPTY, s -> s)
-      .step(ChunkStatus.STRUCTURE_STARTS, s -> s.setTask(ChunkStatusTasks::loadStructureStarts))
-      .step(ChunkStatus.STRUCTURE_REFERENCES, s -> s)
-      .step(ChunkStatus.BIOMES, s -> s)
-      .step(ChunkStatus.NOISE, s -> s)
-      .step(ChunkStatus.SURFACE, s -> s)
-      .step(ChunkStatus.CARVERS, s -> s)
-      .step(ChunkStatus.FEATURES, s -> s)
-      .step(ChunkStatus.INITIALIZE_LIGHT, s -> s.setTask(ChunkStatusTasks::initializeLight))
-      .step(ChunkStatus.LIGHT, s -> s.setTask(ChunkStatusTasks::light))
-      .step(ChunkStatus.SPAWN, s -> s)
-      .step(ChunkStatus.FULL, s -> s.setTask(ChunkStatusTasks::full))
-      .build();
    private static final int SAFETY_MARGIN_CHUNKS = (32 + GENERATION_PYRAMID.getStepTo(ChunkStatus.FULL).accumulatedDependencies().size() + 1) * 2;
    public static final int MAX_CHUNK_COORDINATE_VALUE = SectionPos.blockToSectionCoord(BlockPos.MAX_HORIZONTAL_COORDINATE) - SAFETY_MARGIN_CHUNKS;
 

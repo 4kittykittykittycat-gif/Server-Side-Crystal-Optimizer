@@ -164,20 +164,6 @@ public class WeatherEffectRenderer implements AutoCloseable {
       }
    }
 
-   private MeshData buildWeatherMesh(final Vec3 cameraPos, final WeatherRenderState renderState) {
-      int columnCount = renderState.rainColumns.size() + renderState.snowColumns.size();
-      // Like the reusable tessellator in the 1.8 client, retain staging storage
-      // between frames. Closing MeshData releases its range for the next frame.
-      // The renderer owns this bounded buffer and closes it with the GPU buffer.
-      if (this.vertexBuilder == null) {
-         this.vertexBuilder = new ByteBufferBuilder(columnCount * DefaultVertexFormat.PARTICLE.getVertexSize() * 4);
-      }
-      BufferBuilder bufferBuilder = new BufferBuilder(this.vertexBuilder, PrimitiveTopology.QUADS, DefaultVertexFormat.PARTICLE);
-      this.renderInstances(bufferBuilder, renderState.rainColumns, cameraPos, 1.0F, renderState.radius, renderState.intensity);
-      this.renderInstances(bufferBuilder, renderState.snowColumns, cameraPos, 0.8F, renderState.radius, renderState.intensity);
-      return bufferBuilder.buildOrThrow();
-   }
-
    private WeatherEffectRenderer.ColumnInstance createRainColumnInstance(
       final RandomSource random, final long ticks, final int x, final int bottomY, final int topY, final int z, final int lightCoords, final float partialTicks
    ) {
@@ -211,8 +197,6 @@ public class WeatherEffectRenderer implements AutoCloseable {
    ) {
       if (!columns.isEmpty()) {
          float radiusSq = radius * radius;
-         int cameraBlockX = Mth.floor(cameraPos.x);
-         int cameraBlockZ = Mth.floor(cameraPos.z);
 
          for (WeatherEffectRenderer.ColumnInstance column : columns) {
             float relativeX = (float)(column.x + 0.5 - cameraPos.x);
@@ -220,7 +204,7 @@ public class WeatherEffectRenderer implements AutoCloseable {
             float distanceSq = Mth.lengthSquared(relativeX, relativeZ);
             float alpha = Mth.lerp(Math.min(distanceSq / radiusSq, 1.0F), maxAlpha, 0.5F) * intensity;
             int color = ARGB.white(alpha);
-            int index = (column.z - cameraBlockZ + 16) * 32 + column.x - cameraBlockX + 16;
+            int index = (column.z - Mth.floor(cameraPos.z) + 16) * 32 + column.x - Mth.floor(cameraPos.x) + 16;
             float halfSizeX = this.columnSizeX[index] / 2.0F;
             float halfSizeZ = this.columnSizeZ[index] / 2.0F;
             float x0 = relativeX - halfSizeX;
@@ -243,10 +227,6 @@ public class WeatherEffectRenderer implements AutoCloseable {
 
    @Override
    public void close() {
-      if (this.vertexBuilder != null) {
-         this.vertexBuilder.close();
-         this.vertexBuilder = null;
-      }
       if (this.vertexBuffer != null) {
          this.vertexBuffer.close();
          this.vertexBuffer = null;

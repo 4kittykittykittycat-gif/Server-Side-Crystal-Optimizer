@@ -21,7 +21,6 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.CrashReportUtil;
@@ -87,7 +86,6 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.player.Player;
@@ -449,32 +447,12 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
       return this.getEntities().getAll();
    }
 
-   public void forEachEntityForRendering(final AABB bounds, final Consumer<Entity> output) {
-      this.getEntities().get(bounds, output);
-   }
-
    public void tickEntities() {
-      boolean eaglerPerfEnabled = net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf.isEnabled();
-      long eaglerStarted = eaglerPerfEnabled ? Util.getNanos() : 0L;
-      int[] eaglerCounts = eaglerPerfEnabled ? new int[3] : null;
       this.tickingEntities.forEach(entity -> {
          if (!entity.isRemoved() && !entity.isPassenger() && !this.tickRateManager.isEntityFrozen(entity)) {
-            if (eaglerCounts != null) {
-               eaglerCounts[0]++;
-               if (entity instanceof Player) {
-                  eaglerCounts[1]++;
-               }
-               if (entity instanceof Display) {
-                  eaglerCounts[2]++;
-               }
-            }
             this.guardEntityTick(this::tickNonPassenger, entity);
          }
       });
-      if (eaglerCounts != null) {
-         net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf.entityTicks(
-            Util.getNanos() - eaglerStarted, eaglerCounts[0], eaglerCounts[1], eaglerCounts[2]);
-      }
    }
 
    public boolean isTickingEntity(final Entity entity) {
@@ -490,10 +468,6 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
       Profiler.get().push(entity.typeHolder()::getRegisteredName);
       entity.commonTick();
       entity.tick();
-      if (eaglerPerfEnabled) {
-         net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf.entityType(
-            entity.typeHolder().getRegisteredName(), Util.getNanos() - eaglerStarted);
-      }
       Profiler.get().pop();
 
       for (Entity passenger : entity.getPassengers()) {
@@ -583,13 +557,9 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
       Block markerParticleTarget = this.getMarkerParticleTarget();
       BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-      // Client-only display ticks are expensive in Wasm. Keep both sampling radii
-      // every iteration, but use a bounded visual budget and preserve the expected
-      // ambient-particle rate by batching more attempts into fewer attribute reads.
-      for (int i = 0; i < 334; i++) {
-         int phase = i & 3;
-         this.doAnimateTick(xt, yt, zt, 16, animateRandom, markerParticleTarget, pos, phase == 0 ? 8 : 0);
-         this.doAnimateTick(xt, yt, zt, 32, animateRandom, markerParticleTarget, pos, phase == 2 ? 8 : 0);
+      for (int i = 0; i < 667; i++) {
+         this.doAnimateTick(xt, yt, zt, 16, animateRandom, markerParticleTarget, pos);
+         this.doAnimateTick(xt, yt, zt, 32, animateRandom, markerParticleTarget, pos);
       }
    }
 
@@ -612,8 +582,7 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
       final int r,
       final RandomSource animateRandom,
       final @Nullable Block markerParticleTarget,
-      final BlockPos.MutableBlockPos pos,
-      final int ambientAttempts
+      final BlockPos.MutableBlockPos pos
    ) {
       int x = xt + this.random.nextInt(r) - this.random.nextInt(r);
       int y = yt + this.random.nextInt(r) - this.random.nextInt(r);
@@ -636,20 +605,18 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
          this.addParticle(new BlockParticleOption(ParticleTypes.BLOCK_MARKER, state), x + 0.5, y + 0.5, z + 0.5, 0.0, 0.0, 0.0);
       }
 
-      if (ambientAttempts > 0 && !state.isCollisionShapeFullBlock(this, pos)) {
+      if (!state.isCollisionShapeFullBlock(this, pos)) {
          for (AmbientParticle particle : this.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, pos)) {
-            for (int attempt = 0; attempt < ambientAttempts; attempt++) {
-               if (particle.canSpawn(this.random)) {
-                  this.addParticle(
-                     particle.particle(),
-                     pos.getX() + this.random.nextDouble(),
-                     pos.getY() + this.random.nextDouble(),
-                     pos.getZ() + this.random.nextDouble(),
-                     0.0,
-                     0.0,
-                     0.0
-                  );
-               }
+            if (particle.canSpawn(this.random)) {
+               this.addParticle(
+                  particle.particle(),
+                  pos.getX() + this.random.nextDouble(),
+                  pos.getY() + this.random.nextDouble(),
+                  pos.getZ() + this.random.nextDouble(),
+                  0.0,
+                  0.0,
+                  0.0
+               );
             }
          }
       }

@@ -4,8 +4,6 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.DirectoryStream;
@@ -13,11 +11,9 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardWatchEventKinds;
-import java.nio.file.StandardOpenOption;
 import java.nio.file.WatchEvent;
 import java.nio.file.WatchKey;
 import java.nio.file.WatchService;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -29,8 +25,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -55,8 +49,6 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackDetector;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.IoSupplier;
-import net.minecraft.util.FileUtil;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.validation.ContentValidationException;
 import org.apache.commons.lang3.mutable.MutableBoolean;
@@ -86,7 +78,6 @@ public class PackSelectionScreen extends Screen {
    private @Nullable TransferableSelectionList selectedPackList;
    private @Nullable EditBox search;
    private final Path packDir;
-   private @Nullable Button importButton;
    private @Nullable Button doneButton;
    private final Map<String, PackSelectionScreen.PackIcon> packIcons = new HashMap<>();
 
@@ -94,9 +85,7 @@ public class PackSelectionScreen extends Screen {
       super(title);
       this.model = new PackSelectionModel(this::populateLists, this::getPackIcon, repository, output);
       this.packDir = packDir;
-      this.watcher = net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isBrowserRuntime()
-         ? null
-         : PackSelectionScreen.Watcher.create(packDir);
+      this.watcher = PackSelectionScreen.Watcher.create(packDir);
    }
 
    @Override
@@ -118,8 +107,7 @@ public class PackSelectionScreen extends Screen {
 
    @Override
    protected void init() {
-      boolean browser = EaglerHosted.isBrowserRuntime();
-      this.layout.setHeaderHeight(4 + 9 + 4 + 9 + 4 + 15 + (browser ? 4 + 9 : 0) + 4);
+      this.layout.setHeaderHeight(4 + 9 + 4 + 9 + 4 + 15 + 4);
       LinearLayout header = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
       header.defaultCellSetting().alignHorizontallyCenter();
       header.addChild(new StringWidget(this.getTitle(), this.font));
@@ -127,12 +115,6 @@ public class PackSelectionScreen extends Screen {
       this.search = header.addChild(new EditBox(this.font, 0, 0, 200, 15, SEARCH));
       this.search.setHint(SEARCH);
       this.search.setResponder(this::updateFilteredEntries);
-      if (browser) {
-         this.browserStatus = header.addChild(
-            new StringWidget(Component.translatableWithFallback("resourcePack.browser.ready", "Ready to import ZIP packs"), this.font)
-               .setMaxWidth(Math.min(420, Math.max(120, this.width - 20)))
-         );
-      }
       this.availablePackList = this.layout.addToContents(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, AVAILABLE_TITLE));
       this.selectedPackList = this.layout.addToContents(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, SELECTED_TITLE));
       LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
@@ -195,32 +177,6 @@ public class PackSelectionScreen extends Screen {
 
    @Override
    public void tick() {
-      if (this.waitingForBrowserImport && EagRuntime.fileChooserIsReading()) {
-         this.setBrowserStatus(formatReadProgress());
-      }
-      if (this.waitingForBrowserImport && EagRuntime.fileChooserHasResult()) {
-         this.waitingForBrowserImport = false;
-         FileChooserResult result = EagRuntime.getFileChooserResult();
-         if (result != null) {
-            this.importBrowserPack(result);
-         } else {
-            this.setBrowserStatus(Component.translatableWithFallback("resourcePack.browser.cancelled", "Import cancelled").getString());
-            this.browserStatusTicks = 80;
-         }
-      }
-      if (this.browserImportInProgress) {
-         this.setBrowserStatus(formatOperationProgress());
-      }
-      if (this.browserOperationFinished) {
-         this.finishBrowserOperation();
-      }
-      if (this.browserDiscoveryPending && this.browserDiscoveryCooldown > 0 && --this.browserDiscoveryCooldown == 0) {
-         this.tryFinishBrowserImportDiscovery();
-      }
-      if (this.browserStatusTicks > 0 && --this.browserStatusTicks == 0 && !this.browserImportInProgress && !this.waitingForBrowserImport) {
-         this.setBrowserStatus(Component.translatableWithFallback("resourcePack.browser.ready", "Ready to import ZIP packs").getString());
-      }
-      this.updateBrowserButtons();
       if (this.watcher != null) {
          try {
             if (this.watcher.pollForChanges()) {
@@ -237,591 +193,6 @@ public class PackSelectionScreen extends Screen {
       }
    }
 
-   private String formatReadProgress() {
-      long read = EagRuntime.fileChooserBytesRead();
-      long total = EagRuntime.fileChooserBytesTotal();
-      String name = EagRuntime.fileChooserReadingName();
-      if (name == null || name.isBlank()) {
-         name = "pack.zip";
-      }
-      return (total > 0L
-         ? Component.translatableWithFallback("resourcePack.browser.readingProgress", "Reading %s | %s/%s | %s%%",
-            shortenStatusName(name), formatBytes(read), formatBytes(total), Math.min(100L, read * 100L / total))
-         : Component.translatableWithFallback("resourcePack.browser.reading", "Reading %s | %s",
-            shortenStatusName(name), formatBytes(read))).getString();
-   }
-
-   private Component operationVerbText() {
-      return Component.translatableWithFallback(this.browserOperationVerb.equals("Deleting")
-         ? "resourcePack.browser.deleting" : "resourcePack.browser.importing",
-         this.browserOperationVerb.equals("Deleting") ? "Deleting" : "Importing");
-   }
-
-   private String formatOperationProgress() {
-      int files = this.browserProgressFiles;
-      int totalFiles = this.browserProgressTotalFiles;
-      long bytes = this.browserProgressBytes;
-      long totalBytes = this.browserProgressTotalBytes;
-      StringBuilder message = new StringBuilder(operationVerbText().getString()).append(' ')
-         .append(shortenStatusName(this.browserOperationName)).append(" | ");
-      if (totalFiles > 0) {
-         message.append(files).append('/').append(totalFiles);
-      } else if (this.browserOperationVerb.equals("Deleting")) {
-         message.append(Component.translatableWithFallback("resourcePack.browser.working", "working...").getString());
-      } else {
-         message.append(Component.translatableWithFallback("resourcePack.browser.files", "%s files", files).getString());
-      }
-      if (totalBytes > 0L) {
-         message.append(" | ").append(formatBytes(bytes)).append('/').append(formatBytes(totalBytes));
-         message.append(" | ").append(Math.min(100L, bytes * 100L / totalBytes)).append('%');
-      } else if (bytes > 0L) {
-         message.append(" | ").append(formatBytes(bytes));
-      }
-      return message.toString();
-   }
-
-   private static String shortenStatusName(final String name) {
-      if (name == null || name.isBlank()) {
-         return "pack.zip";
-      }
-      return name.length() <= 32 ? name : name.substring(0, 14) + "..." + name.substring(name.length() - 15);
-   }
-
-   private static String formatBytes(final long bytes) {
-      if (bytes < 1024L) {
-         return bytes + " B";
-      }
-      if (bytes < 1024L * 1024L) {
-         return String.format(Locale.ROOT, "%.1f KiB", bytes / 1024.0);
-      }
-      return String.format(Locale.ROOT, "%.1f MiB", bytes / (1024.0 * 1024.0));
-   }
-
-   private void setBrowserStatus(final String status) {
-      if (this.browserStatus != null) {
-         this.browserStatus.setMessage(Component.literal(status));
-         // StringWidget changes its width with the message, but the header layout is
-         // not rearranged on every progress tick. Recenter only this widget so a long
-         // filename cannot inherit the old short-message x coordinate and run offscreen.
-         this.browserStatus.setX((this.width - this.browserStatus.getWidth()) / 2);
-      }
-   }
-
-   private void updateBrowserButtons() {
-      boolean busy = this.browserImportInProgress || this.browserDiscoveryPending || EagRuntime.fileChooserIsReading();
-      if (this.importButton != null) {
-         this.importButton.active = !busy;
-      }
-      if (this.doneButton != null) {
-         this.doneButton.active = !busy && this.selectedPackList != null && !this.selectedPackList.children().isEmpty();
-      }
-   }
-
-   private void finishBrowserOperation() {
-      this.browserOperationFinished = false;
-      this.browserImportInProgress = false;
-      Exception failure = this.browserOperationFailure;
-      this.browserOperationFailure = null;
-      if (failure == null) {
-         if (this.browserOperationVerb.equals("Importing") && this.browserOperationPackId != null) {
-            // IndexedDB commits can become visible to a fresh directory query a tick
-            // after the write promise resolves. Verify discovery on this screen before
-            // announcing success; this removes the close/reopen workaround without
-            // triggering a heavyweight resource reload.
-            this.browserDiscoveryPending = true;
-            this.browserDiscoveryRetries = 8;
-            this.browserDiscoveryCooldown = 0;
-            this.tryFinishBrowserImportDiscovery();
-            return;
-         }
-         this.reload();
-         this.announceBrowserOperationSuccess();
-      } else {
-         this.failBrowserOperation(failure);
-      }
-      this.updateBrowserButtons();
-   }
-
-   private void tryFinishBrowserImportDiscovery() {
-      this.reload();
-      String packId = this.browserOperationPackId;
-      if (packId != null && this.model.isPackAvailable(packId)) {
-         this.browserDiscoveryPending = false;
-         this.browserOperationPackId = null;
-         this.announceBrowserOperationSuccess();
-      } else if (--this.browserDiscoveryRetries <= 0) {
-         this.browserDiscoveryPending = false;
-         this.browserOperationPackId = null;
-         this.failBrowserOperation(new IOException("Pack was stored but pack.mcmeta was not discovered"));
-      } else {
-         this.setBrowserStatus(Component.translatableWithFallback("resourcePack.browser.finishing",
-            "Finishing import | checking pack metadata...").getString());
-         this.browserDiscoveryCooldown = 5;
-      }
-      this.updateBrowserButtons();
-   }
-
-   private void announceBrowserOperationSuccess() {
-      boolean deleting = this.browserOperationVerb.equals("Deleting");
-      this.setBrowserStatus((deleting
-         ? Component.translatableWithFallback("resourcePack.browser.deleted", "Pack deleted")
-         : Component.translatableWithFallback("resourcePack.browser.imported", "Pack imported: %s",
-            shortenStatusName(this.browserOperationName))).getString());
-      this.browserStatusTicks = 120;
-      if (EaglerClientPerf.isEnabled()) {
-         LOGGER.info("[EagPerfClient] pack browser operation complete verb={} name={} packId={}",
-            this.browserOperationVerb, this.browserOperationName, this.browserOperationPackId);
-      }
-      SystemToast.add(this.minecraft.gui.toastManager(), new SystemToast.SystemToastId(),
-         deleting ? Component.translatableWithFallback("resourcePack.browser.deleted", "Pack deleted")
-            : Component.translatableWithFallback("resourcePack.browser.importedTitle", "Pack imported"),
-         Component.literal(this.browserOperationName));
-   }
-
-   private void failBrowserOperation(final Exception failure) {
-      LOGGER.error("Browser resource-pack operation failed: {} {}", this.browserOperationVerb, this.browserOperationName, failure);
-      String detail = rootCauseMessage(failure);
-      this.setBrowserStatus(Component.translatableWithFallback("resourcePack.browser.operationFailed", "%s failed: %s",
-         operationVerbText(), detail).getString());
-      this.browserStatusTicks = 240;
-      SystemToast.add(this.minecraft.gui.toastManager(), new SystemToast.SystemToastId(),
-         Component.translatableWithFallback("resourcePack.browser.operationFailedTitle", "%s failed", operationVerbText()),
-         Component.literal(detail));
-   }
-
-   private static String rootCauseMessage(final Throwable failure) {
-      Throwable cause = failure;
-      while (cause.getCause() != null && cause.getCause() != cause) {
-         cause = cause.getCause();
-      }
-      String message = cause.getMessage();
-      String result = cause.getClass().getSimpleName() + (message == null || message.isBlank() ? "" : ": " + message);
-      return result.length() > 180 ? result.substring(0, 177) + "..." : result;
-   }
-
-   private void importBrowserPack(final FileChooserResult result) {
-      byte[] data = result.fileData;
-      String originalName = result.fileName == null ? "pack.zip" : result.fileName;
-      if (data == null || data.length < 4 || data.length > 262144000
-            || data[0] != 'P' || data[1] != 'K') {
-         SystemToast.onPackCopyFailure(this.minecraft, "Select a valid ZIP pack (maximum 250 MiB)");
-         return;
-      }
-
-      String safeName = originalName.replace('\\', '/');
-      int slash = safeName.lastIndexOf('/');
-      if (slash >= 0) {
-         safeName = safeName.substring(slash + 1);
-      }
-      safeName = safeName.replaceAll("[^A-Za-z0-9._ -]", "_");
-      if (safeName.isBlank()) {
-         safeName = "pack.zip";
-      } else if (!safeName.toLowerCase(Locale.ROOT).endsWith(".zip")) {
-         safeName += ".zip";
-      }
-
-      if (this.browserImportInProgress) {
-         SystemToast.onPackCopyFailure(this.minecraft, "A pack import is already running");
-         return;
-      }
-
-      final String importedName = safeName;
-      final byte[] importedData = data;
-      this.browserOperationVerb = "Importing";
-      this.browserOperationName = importedName;
-      this.browserProgressFiles = 0;
-      this.browserProgressTotalFiles = -1;
-      this.browserProgressBytes = 0L;
-      this.browserProgressTotalBytes = -1L;
-      this.browserOperationFailure = null;
-      this.browserOperationPackId = null;
-      this.browserOperationFinished = false;
-      this.browserImportInProgress = true;
-      Thread importThread = new Thread(() -> {
-         Exception failure = null;
-         IEaglerFilesystem browserFilesystem = null;
-         try {
-            if (EaglerHosted.isBrowserRuntime()) {
-               browserFilesystem = Filesystem.getHandleFor(EagRuntime.getConfiguration().getWorldsDB());
-            }
-            FileUtil.createDirectoriesSafe(this.packDir);
-            this.browserOperationPackId = this.unpackBrowserPack(importedData, this.packDir, importedName, browserFilesystem);
-         } catch (Exception e) {
-            failure = e;
-         } finally {
-            if (browserFilesystem != null) {
-               browserFilesystem.closeHandle();
-            }
-         }
-         this.browserOperationFailure = failure;
-         this.browserOperationFinished = true;
-      }, "Eagler pack import");
-      importThread.setDaemon(true);
-      importThread.start();
-   }
-
-   private String unpackBrowserPack(final byte[] zipData, final Path packDir, final String importedName,
-         final @Nullable IEaglerFilesystem browserFilesystem) throws IOException {
-      boolean perfEnabled = EaglerClientPerf.isEnabled();
-      long started = perfEnabled ? EagRuntime.steadyTimeMillis() : 0L;
-      String root = findPackRoot(zipData);
-      ZipSummary summary = summarizeZip(zipData, root);
-      this.browserProgressTotalFiles = summary.files;
-      this.browserProgressTotalBytes = summary.bytes;
-      long afterRoot = perfEnabled ? EagRuntime.steadyTimeMillis() : 0L;
-      String folderName = importedName.substring(0, importedName.length() - 4).trim();
-      if (folderName.isEmpty()) {
-         folderName = "pack";
-      }
-      folderName += "-" + Integer.toHexString(java.util.Arrays.hashCode(zipData));
-      Path destination = packDir.resolve(folderName);
-      if (EaglerHosted.isBrowserRuntime()) {
-         deleteBrowserDirectory(browserFilesystem, destination);
-      } else if (Files.exists(destination)) {
-         deleteDirectory(destination);
-      }
-      Files.createDirectories(destination);
-
-      long unpackedBytes = 0L;
-      int unpackedFiles = 0;
-      boolean hasMetadata = false;
-      JsonArray propertyFiles = new JsonArray();
-      JsonArray potionFiles = new JsonArray();
-      List<String> batchPaths = new ArrayList<>(BROWSER_IMPORT_BATCH_FILES);
-      List<byte[]> batchData = new ArrayList<>(BROWSER_IMPORT_BATCH_FILES);
-      long batchBytes = 0L;
-      byte[] buffer = new byte[16384];
-      try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipData))) {
-         ZipEntry entry;
-         while ((entry = zip.getNextEntry()) != null) {
-            String name = safeZipPath(entry.getName());
-            if (name == null || entry.isDirectory() || !name.startsWith(root)) {
-               continue;
-            }
-            String relativeName = name.substring(root.length());
-            if (relativeName.isEmpty()) {
-               continue;
-            }
-            if (++unpackedFiles > 65536) {
-               throw new IOException("Pack contains too many files");
-            }
-
-            long declaredSize = entry.getSize();
-            int initialCapacity = declaredSize >= 0L && declaredSize <= 16777216L ? (int)declaredSize : 8192;
-            ByteArrayOutputStream output = new ByteArrayOutputStream(initialCapacity);
-            int read;
-            while ((read = zip.read(buffer)) != -1) {
-               unpackedBytes += read;
-               if (unpackedBytes > 536870912L) {
-                  throw new IOException("Unpacked pack is larger than 512 MiB");
-               }
-               output.write(buffer, 0, read);
-            }
-
-            Path outputPath = destination.resolve(relativeName);
-            byte[] outputBytes = output.toByteArray();
-            if (EaglerHosted.isBrowserRuntime()) {
-               batchPaths.add(outputPath.toString());
-               batchData.add(outputBytes);
-               batchBytes += outputBytes.length;
-               if (batchPaths.size() >= BROWSER_IMPORT_BATCH_FILES || batchBytes >= BROWSER_IMPORT_BATCH_BYTES) {
-                  flushBrowserBatch(browserFilesystem, batchPaths, batchData);
-                  batchBytes = 0L;
-               }
-            } else {
-               Path parent = outputPath.getParent();
-               if (parent != null) {
-                  Files.createDirectories(parent);
-               }
-               Files.write(outputPath, outputBytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-            }
-            this.browserProgressFiles = unpackedFiles;
-            this.browserProgressBytes = unpackedBytes;
-            if ("pack.mcmeta".equals(relativeName)) {
-               hasMetadata = true;
-            }
-            String lowerName = relativeName.toLowerCase(Locale.ROOT);
-            if (lowerName.startsWith("assets/minecraft/") && lowerName.endsWith(".properties")) {
-               propertyFiles.add(relativeName.substring("assets/minecraft/".length()));
-            }
-            if ((lowerName.startsWith("assets/minecraft/mcpatcher/cit/potion/")
-                  || lowerName.startsWith("assets/minecraft/optifine/cit/potion/"))
-                  && lowerName.endsWith(".png")) {
-               potionFiles.add(relativeName.substring("assets/minecraft/".length()));
-            }
-         }
-         if (EaglerHosted.isBrowserRuntime()) {
-            flushBrowserBatch(browserFilesystem, batchPaths, batchData);
-         }
-      } catch (IOException | RuntimeException ex) {
-         cleanupDestination(browserFilesystem, destination);
-         throw ex;
-      }
-      if (!hasMetadata) {
-         cleanupDestination(browserFilesystem, destination);
-         throw new IOException("Pack is missing pack.mcmeta");
-      }
-      if (!propertyFiles.isEmpty()) {
-         JsonObject index = new JsonObject();
-         index.add("propertyFiles", propertyFiles);
-         writeCompatibilityIndex(destination.resolve("assets/minecraft/optifine/_property_files_index.json"), index,
-            browserFilesystem);
-      }
-      if (!potionFiles.isEmpty()) {
-         JsonObject index = new JsonObject();
-         index.add("potionsFiles", potionFiles);
-         writeCompatibilityIndex(destination.resolve("assets/minecraft/mcpatcher/cit/potion/_potions_files_index.json"), index,
-            browserFilesystem);
-      }
-      if (perfEnabled) {
-         long finished = EagRuntime.steadyTimeMillis();
-         LOGGER.info("[EagPerfClient] pack import name={} compressed={}B files={} unpacked={}B rootScan={}ms extractAndStore={}ms total={}ms",
-            importedName, zipData.length, unpackedFiles, unpackedBytes, afterRoot - started, finished - afterRoot, finished - started);
-      }
-      return "file/" + folderName;
-   }
-
-   private static void flushBrowserBatch(final @Nullable IEaglerFilesystem filesystem,
-         final List<String> paths, final List<byte[]> data) {
-      if (paths.isEmpty()) {
-         return;
-      }
-      if (filesystem == null) {
-         throw new IllegalStateException("Browser game filesystem is unavailable");
-      }
-      String[] normalizedPaths = new String[paths.size()];
-      ByteBuffer[] buffers = new ByteBuffer[data.size()];
-      try {
-         for (int i = 0; i < paths.size(); ++i) {
-            normalizedPaths[i] = normalizeBrowserPath(paths.get(i));
-            ByteBuffer buffer = PlatformRuntime.castPrimitiveByteArray(data.get(i));
-            if (buffer == null) {
-               byte[] fileData = data.get(i);
-               buffer = PlatformRuntime.allocateByteBuffer(fileData.length);
-               buffer.put(fileData);
-               buffer.flip();
-            }
-            buffers[i] = buffer;
-         }
-         filesystem.eaglerWriteBatch(normalizedPaths, buffers);
-      } finally {
-         for (ByteBuffer buffer : buffers) {
-            if (buffer != null && PlatformRuntime.castNativeByteBuffer(buffer) == null) {
-               PlatformRuntime.freeByteBuffer(buffer);
-            }
-         }
-         paths.clear();
-         data.clear();
-      }
-   }
-
-   private static void cleanupDestination(final @Nullable IEaglerFilesystem browserFilesystem, final Path destination) {
-      try {
-         if (EaglerHosted.isBrowserRuntime()) {
-            deleteBrowserDirectory(browserFilesystem, destination);
-         } else {
-            deleteDirectory(destination);
-         }
-      } catch (Exception ignored) {
-      }
-   }
-
-   private static void deleteDirectory(final Path destination) throws IOException {
-      if (!Files.exists(destination)) {
-         return;
-      }
-      try (Stream<Path> files = Files.walk(destination)) {
-         for (Path path : files.sorted(Comparator.reverseOrder()).collect(Collectors.toList())) {
-            Files.deleteIfExists(path);
-         }
-      }
-   }
-
-   private static void deleteBrowserDirectory(final @Nullable IEaglerFilesystem filesystem, final Path destination) {
-      if (filesystem == null) {
-         throw new IllegalStateException("Browser game filesystem is unavailable");
-      }
-      filesystem.eaglerDeleteRecursive(normalizeBrowserPath(destination.toString()));
-   }
-
-   private static String normalizeBrowserPath(final String path) {
-      String normalized = path.replace('\\', '/');
-      while (normalized.startsWith("/")) {
-         normalized = normalized.substring(1);
-      }
-      // TeaVM's relative Path implementation renders game-directory paths with a
-      // leading "./", while the mounted VFS and its directory markers use bare
-      // store keys. Keeping the dot segment creates a second, invisible tree in
-      // IndexedDB ("./resourcepacks/..."), so extraction succeeds but the pack
-      // repository cannot discover pack.mcmeta. Canonicalize the direct batch
-      // path exactly like EaglerVirtualFilesystem.normalize().
-      while (normalized.startsWith("./")) {
-         normalized = normalized.substring(2);
-      }
-      while (normalized.endsWith("/") && !normalized.isEmpty()) {
-         normalized = normalized.substring(0, normalized.length() - 1);
-      }
-      return normalized;
-   }
-
-   private static ZipSummary summarizeZip(final byte[] zipData, final String root) {
-      try {
-         int eocd = -1;
-         int lower = Math.max(0, zipData.length - 65557);
-         for (int i = zipData.length - 22; i >= lower; --i) {
-            if (readIntLE(zipData, i) == 0x06054B50) {
-               eocd = i;
-               break;
-            }
-         }
-         if (eocd < 0) {
-            return ZipSummary.UNKNOWN;
-         }
-         int entries = readUnsignedShortLE(zipData, eocd + 10);
-         long offsetLong = readUnsignedIntLE(zipData, eocd + 16);
-         if (entries == 0xFFFF || offsetLong > Integer.MAX_VALUE) {
-            return ZipSummary.UNKNOWN;
-         }
-         int offset = (int)offsetLong;
-         int files = 0;
-         long bytes = 0L;
-         for (int i = 0; i < entries; ++i) {
-            if (offset < 0 || offset + 46 > zipData.length || readIntLE(zipData, offset) != 0x02014B50) {
-               return ZipSummary.UNKNOWN;
-            }
-            int nameLength = readUnsignedShortLE(zipData, offset + 28);
-            int extraLength = readUnsignedShortLE(zipData, offset + 30);
-            int commentLength = readUnsignedShortLE(zipData, offset + 32);
-            int next = offset + 46 + nameLength + extraLength + commentLength;
-            if (nameLength < 0 || offset + 46 + nameLength > zipData.length || next > zipData.length) {
-               return ZipSummary.UNKNOWN;
-            }
-            String name = safeZipPath(new String(zipData, offset + 46, nameLength, StandardCharsets.UTF_8));
-            if (name != null && !name.endsWith("/") && name.startsWith(root) && name.length() > root.length()) {
-               ++files;
-               long size = readUnsignedIntLE(zipData, offset + 24);
-               if (size == 0xFFFFFFFFL) {
-                  return new ZipSummary(files, -1L);
-               }
-               bytes += size;
-            }
-            offset = next;
-         }
-         return new ZipSummary(files, bytes);
-      } catch (RuntimeException ignored) {
-         return ZipSummary.UNKNOWN;
-      }
-   }
-
-   private static int readUnsignedShortLE(final byte[] data, final int offset) {
-      return (data[offset] & 255) | (data[offset + 1] & 255) << 8;
-   }
-
-   private static int readIntLE(final byte[] data, final int offset) {
-      return (data[offset] & 255) | (data[offset + 1] & 255) << 8 | (data[offset + 2] & 255) << 16 | data[offset + 3] << 24;
-   }
-
-   private static long readUnsignedIntLE(final byte[] data, final int offset) {
-      return readIntLE(data, offset) & 0xFFFFFFFFL;
-   }
-
-   private static final class ZipSummary {
-      static final ZipSummary UNKNOWN = new ZipSummary(-1, -1L);
-      final int files;
-      final long bytes;
-
-      ZipSummary(final int files, final long bytes) {
-         this.files = files;
-         this.bytes = bytes;
-      }
-   }
-
-   private static void writeCompatibilityIndex(final Path path, final JsonObject index,
-         final @Nullable IEaglerFilesystem browserFilesystem) throws IOException {
-      byte[] encoded = GsonHelper.toStableString(index).getBytes(StandardCharsets.UTF_8);
-      if (EaglerHosted.isBrowserRuntime()) {
-         if (browserFilesystem == null) {
-            throw new IOException("Browser game filesystem is unavailable");
-         }
-         ByteBuffer buffer = PlatformRuntime.castPrimitiveByteArray(encoded);
-         if (buffer == null) {
-            buffer = PlatformRuntime.allocateByteBuffer(encoded.length);
-            buffer.put(encoded);
-            buffer.flip();
-         }
-         try {
-            // The imported tree is already implicit in IndexedDB. Going back through
-            // Files.createDirectories() here asks the mounted TeaVM VFS to discover
-            // the entire freshly-written pack before the import thread can finish.
-            // Write the small generated index through the same handle as the ZIP
-            // batches instead; repository discovery then performs one cached scan.
-            browserFilesystem.eaglerWrite(normalizeBrowserPath(path.toString()), buffer);
-         } finally {
-            if (PlatformRuntime.castNativeByteBuffer(buffer) == null) {
-               PlatformRuntime.freeByteBuffer(buffer);
-            }
-         }
-         return;
-      }
-      Files.createDirectories(path.getParent());
-      Files.write(
-         path,
-         encoded,
-         StandardOpenOption.CREATE,
-         StandardOpenOption.TRUNCATE_EXISTING
-      );
-   }
-
-   private static String findPackRoot(final byte[] zipData) throws IOException {
-      String root = null;
-      try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipData))) {
-         ZipEntry entry;
-         while ((entry = zip.getNextEntry()) != null) {
-            String name = safeZipPath(entry.getName());
-            if (name != null && (name.equals("pack.mcmeta") || name.endsWith("/pack.mcmeta"))) {
-               String candidate = name.substring(0, name.length() - "pack.mcmeta".length());
-               // No later entry can have a shorter root than the archive root.
-               // Returning here avoids inflating the rest of a normal resource
-               // pack once for discovery and then a second time for extraction.
-               if (candidate.isEmpty()) {
-                  return "";
-               }
-               if (root == null || candidate.length() < root.length()) {
-                  root = candidate;
-               }
-            }
-         }
-      }
-      if (root == null) {
-         throw new IOException("Pack is missing pack.mcmeta");
-      }
-      return root;
-   }
-
-   private static @Nullable String safeZipPath(final String input) {
-      if (input == null || input.indexOf(0) >= 0) {
-         return null;
-      }
-      String name = input.replace('\\', '/');
-      while (name.startsWith("/")) {
-         name = name.substring(1);
-      }
-      StringBuilder output = new StringBuilder(name.length());
-      for (String part : name.split("/")) {
-         if (part.isEmpty() || ".".equals(part)) {
-            continue;
-         }
-         if ("..".equals(part) || part.indexOf(':') >= 0) {
-            return null;
-         }
-         if (!output.isEmpty()) {
-            output.append('/');
-         }
-         output.append(part);
-      }
-      return output.toString();
-   }
-
    private void populateLists(final PackSelectionModel.@Nullable EntryBase transferredEntry) {
       if (this.selectedPackList != null) {
          this.selectedPackList.updateList(this.model.getSelected(), transferredEntry);
@@ -836,66 +207,8 @@ public class PackSelectionScreen extends Screen {
       }
 
       if (this.doneButton != null) {
-         this.doneButton.active = !this.browserImportInProgress && !this.browserDiscoveryPending && !this.selectedPackList.children().isEmpty();
+         this.doneButton.active = !this.selectedPackList.children().isEmpty();
       }
-   }
-
-   boolean canDeleteBrowserPack(final String packId) {
-      if (!EaglerHosted.isBrowserRuntime() || this.browserImportInProgress || this.browserDiscoveryPending || packId == null || !packId.startsWith("file/")) {
-         return false;
-      }
-      String folder = packId.substring(5);
-      return !folder.isBlank() && folder.indexOf('/') < 0 && folder.indexOf('\\') < 0 && !folder.equals(".") && !folder.equals("..");
-   }
-
-   void requestDeleteBrowserPack(final String packId, final Component title) {
-      if (!this.canDeleteBrowserPack(packId)) {
-         return;
-      }
-      String folder = packId.substring(5);
-      this.minecraft.gui.setScreen(new ConfirmScreen(confirmed -> {
-         this.minecraft.gui.setScreen(this);
-         if (confirmed) {
-            this.startDeleteBrowserPack(folder, title.getString());
-         }
-      }, Component.translatableWithFallback("resourcePack.browser.deleteTitle", "Delete resource pack?"),
-         Component.translatableWithFallback("resourcePack.browser.deleteMessage", "Delete %s from browser storage?", title),
-         Component.translatableWithFallback("resourcePack.browser.delete", "Delete"), CommonComponents.GUI_CANCEL));
-   }
-
-	private void startDeleteBrowserPack(final String folder, final String displayName) {
-      if (this.browserImportInProgress) {
-         return;
-      }
-      this.browserOperationVerb = "Deleting";
-      this.browserOperationName = displayName;
-      this.browserProgressFiles = 0;
-      this.browserProgressTotalFiles = -1;
-      this.browserProgressBytes = 0L;
-      this.browserProgressTotalBytes = -1L;
-      this.browserOperationFailure = null;
-      this.browserOperationPackId = null;
-      this.browserOperationFinished = false;
-      this.browserImportInProgress = true;
-      Thread deleteThread = new Thread(() -> {
-         Exception failure = null;
-         IEaglerFilesystem browserFilesystem = null;
-         try {
-            browserFilesystem = Filesystem.getHandleFor(EagRuntime.getConfiguration().getWorldsDB());
-            Path destination = this.packDir.resolve(folder);
-            browserFilesystem.eaglerDeleteRecursive(normalizeBrowserPath(destination.toString()));
-         } catch (Exception ex) {
-            failure = ex;
-         } finally {
-            if (browserFilesystem != null) {
-               browserFilesystem.closeHandle();
-            }
-         }
-         this.browserOperationFailure = failure;
-         this.browserOperationFinished = true;
-      }, "Eagler pack delete");
-      deleteThread.setDaemon(true);
-      deleteThread.start();
    }
 
    private void reload() {
@@ -918,7 +231,7 @@ public class PackSelectionScreen extends Screen {
                try {
                   Util.copyBetweenDirs(pack.getParent(), targetDir, path);
                } catch (IOException e) {
-                  LOGGER.warn("Failed to copy datapack file  from {} to {}", path, targetDir, e);
+                  LOGGER.warn("Failed to copy datapack file  from {} to {}", new Object[]{path, targetDir, ex});
                   showErrorToast.setTrue();
                }
             });

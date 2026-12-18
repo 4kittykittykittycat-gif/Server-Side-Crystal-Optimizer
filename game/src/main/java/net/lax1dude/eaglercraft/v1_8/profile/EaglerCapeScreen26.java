@@ -124,7 +124,10 @@ public class EaglerCapeScreen26 extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractBackground(final GuiGraphicsExtractor graphics) {
+      int mouseX = graphics.mouseX();
+      int mouseY = graphics.mouseY();
+      float a = graphics.partialTicks();
 		// upstream edit cape screen uses the classic tiled dirt background
 		this.extractMenuBackground(graphics);
 	}

@@ -91,8 +91,8 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
 
    public <T extends Entity> EntityRenderer<? super T, ?> getRenderer(final T entity) {
       return switch (entity) {
-         case AbstractClientPlayer player -> (EntityRenderer<? super T, ?>)this.getAvatarRenderer(this.playerRenderers, player);
-         case ClientMannequin mannequin -> (EntityRenderer<? super T, ?>)this.getAvatarRenderer(this.mannequinRenderers, mannequin);
+         case AbstractClientPlayer player -> (EntityRenderer<? super T, ?>)(EntityRenderer)this.getAvatarRenderer(this.playerRenderers, player);
+         case ClientMannequin mannequin -> (EntityRenderer<? super T, ?>)(EntityRenderer)this.getAvatarRenderer(this.mannequinRenderers, mannequin);
          default -> (EntityRenderer)this.renderers.get(entity.getType());
       };
    }
@@ -110,8 +110,8 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
 
    public <S extends EntityRenderState> EntityRenderer<?, ? super S> getRenderer(final S entityRenderState) {
       return entityRenderState instanceof AvatarRenderState avatarRenderState
-         ? this.getRenderer(avatarRenderState)
-         : (EntityRenderer)this.renderers.get(entityRenderState.entityType);
+         ? (EntityRenderer<?, ? super S>)(EntityRenderer)this.getRenderer(avatarRenderState)
+         : (EntityRenderer<?, ? super S>)(EntityRenderer)this.renderers.get(entityRenderState.entityType);
    }
 
    public void prepare(final Camera camera, final Entity crosshairPickEntity) {
@@ -198,7 +198,6 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
 
    public void resetCamera() {
       this.camera = null;
-      this.crosshairPickEntity = null;
    }
 
    public double distanceToSqr(final Entity entity) {

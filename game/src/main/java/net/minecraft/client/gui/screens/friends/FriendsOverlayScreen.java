@@ -212,7 +212,7 @@ public class FriendsOverlayScreen extends Screen implements PresenceAwareScreen 
    }
 
    public void refreshLists() {
-      PlayerSocialManager playerSocialManager = PlayerSocialManager.instance(this.minecraft);
+      PlayerSocialManager playerSocialManager = this.minecraft.getPlayerSocialManager();
       RemoteFriendListUpdateHandler.State state = playerSocialManager.getFriendListState();
       switch (state) {
          case LOADING:

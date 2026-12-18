@@ -80,13 +80,6 @@ public class CommandSuggestions implements Renderable {
    private boolean allowHiding = true;
    private boolean messagesAllowed = true;
    private boolean commandsAllowed = true;
-   private int suggestionRequestVersion;
-   private int pendingSuggestionVersion = -1;
-   private int appliedSuggestionVersion = -1;
-   private @Nullable ParseResults<ClientSuggestionProvider> pendingSuggestionParse;
-   private @Nullable String pendingCommand;
-   private int pendingCommandCursor;
-   private long pendingCommandNotBefore;
 
    public CommandSuggestions(
       final Minecraft minecraft,
@@ -153,13 +146,7 @@ public class CommandSuggestions implements Renderable {
 
    public void showSuggestions(final boolean immediateNarration) {
       if (this.pendingSuggestions != null && this.pendingSuggestions.isDone()) {
-         Suggestions suggestions;
-         try {
-            suggestions = this.pendingSuggestions.join();
-         } catch (RuntimeException ignored) {
-            this.clearPendingSuggestions();
-            return;
-         }
+         Suggestions suggestions = this.pendingSuggestions.join();
          if (!suggestions.isEmpty()) {
             int maxSuggestionWidth = 0;
 
@@ -218,7 +205,6 @@ public class CommandSuggestions implements Renderable {
    }
 
    public void updateCommandInfo() {
-      int requestVersion = ++this.suggestionRequestVersion;
       String command = this.input.getValue();
       if (this.currentParse != null && !this.currentParse.parseResults().getReader().getString().equals(command)) {
          this.currentParse = null;
@@ -259,10 +245,6 @@ public class CommandSuggestions implements Renderable {
          }
       } else if (!command.isBlank()) {
          this.currentParseIsMessage = true;
-         this.pendingCommand = null;
-         this.pendingSuggestionParse = null;
-         this.pendingSuggestionVersion = requestVersion;
-         this.appliedSuggestionVersion = requestVersion;
          String partialCommand = command.substring(0, cursorPosition);
          int lastWord = getLastWordIndex(partialCommand);
          Collection<String> nonCommandSuggestions = this.minecraft.player.connection.getSuggestionsProvider().customTabSuggestions();
@@ -275,10 +257,6 @@ public class CommandSuggestions implements Renderable {
          this.commandUsagePosition = 0;
       } else {
          this.pendingSuggestions = null;
-         this.pendingCommand = null;
-         this.pendingSuggestionParse = null;
-         this.pendingSuggestionVersion = requestVersion;
-         this.appliedSuggestionVersion = requestVersion;
       }
    }
 

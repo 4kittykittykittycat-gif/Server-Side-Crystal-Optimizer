@@ -64,7 +64,10 @@ public class EaglerCapedSkinWidget26 extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics) {
+      int mouseX = graphics.mouseX();
+      int mouseY = graphics.mouseY();
+      float a = graphics.partialTicks();
 		float scale = FIT_SCALE * this.getHeight() / MODEL_HEIGHT;
 		PlayerSkin playerSkin = this.skin.get();
 		Model.Simple model = playerSkin.model() == PlayerModelType.SLIM ? this.slimModel : this.wideModel;

@@ -1,5 +1,13 @@
 package net.minecraft.client;
 
+import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
+import net.minecraft.client.gui.screens.options.OnlineOptionsScreen;
+import net.minecraft.client.gui.screens.social.PlayerSocialManager;
+import net.minecraft.client.gui.screens.social.RemoteFriendListUpdateHandler;
+import net.minecraft.client.telemetry.ClientTelemetryManager;
+import net.minecraft.client.telemetry.TelemetryEventType;
+import net.minecraft.client.telemetry.TelemetryProperty;
+import net.minecraft.client.telemetry.events.GameLoadTimesEvent;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.authlib.GameProfile;
@@ -8,10 +16,11 @@ import com.mojang.authlib.minecraft.BanDetails;
 import com.mojang.authlib.minecraft.UserApiService;
 import com.mojang.authlib.minecraft.UserApiService.UserFlag;
 import com.mojang.authlib.minecraft.UserApiService.UserProperties;
-import com.mojang.authlib.yggdrasil.ProfileActionType;
-import com.mojang.authlib.yggdrasil.ProfileResult;
-import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
-import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.authlib.services.FriendsService;
+import com.mojang.authlib.services.MinecraftServicesDiscoveryService;
+import com.mojang.authlib.services.ProfileActionType;
+import com.mojang.authlib.services.ProfileResult;
+import com.mojang.authlib.services.signaling.MinecraftServicesSignalingService;
 import com.mojang.blaze3d.TracyFrameCapture;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.ClientShutdownWatchdog;
@@ -34,6 +43,18 @@ import com.mojang.jtracy.Section;
 import com.mojang.jtracy.SectionCategory;
 import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
+import com.mojang.realmsclient.RealmsMainScreen;
+import com.mojang.realmsclient.client.RealmsClient;
+import com.mojang.realmsclient.gui.RealmsDataFetcher;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.device.BackendCreationException;
+import com.mojang.renderpearl.api.device.DeviceInfo;
+import com.mojang.renderpearl.api.device.GpuBackend;
+import com.mojang.renderpearl.api.device.GpuDebugOptions;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.device.GpuSurface;
+import com.mojang.renderpearl.api.device.SurfaceException;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -247,6 +268,10 @@ import org.lwjgl.sdl.SDLInit;
 import org.slf4j.Logger;
 
 public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements WindowEventHandler {
+   private final PlayerSocialManager playerSocialManager;
+   private final RemoteFriendListUpdateHandler remoteFriendListUpdateHandler;
+   private final ClientTelemetryManager telemetryManager;
+   private final RealmsDataFetcher realmsDataFetcher;
    private static Minecraft instance;
    private static final Logger LOGGER = LogUtils.getLogger();
    private static final Executor EAGLER_RESOURCE_RELOAD_EXECUTOR =
@@ -536,13 +561,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
          }
       });
-
-      try {
-         this.window.setIcon(this.vanillaPackResources, SharedConstants.getCurrentVersion().stable() ? IconSet.RELEASE : IconSet.SNAPSHOT);
-      } catch (IOException e) {
-         LOGGER.error("Couldn't set icon", e);
-      }
-
+      GameLoadTimesEvent.INSTANCE.endStep(TelemetryProperty.LOAD_TIME_PRE_WINDOW_MS);
       this.mouseHandler = new MouseHandler(this);
       this.keyboardHandler = new KeyboardHandler(this);
       this.options.applyGraphicsPreset(this.options.graphicsPreset().get());
@@ -590,6 +609,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       this.resourceManager.registerReloadListener(this.palettedTextureManager);
       this.mapTextureManager = new MapTextureManager(this.textureManager);
       this.mapRenderer = new MapRenderer(this.atlasManager, this.mapTextureManager);
+      FriendsService friendsService = discoveryService.createFriendsService(this.user.getAccessToken());
+      this.remoteFriendListUpdateHandler = new RemoteFriendListUpdateHandler(friendsService, this);
+      this.playerSocialManager = new PlayerSocialManager(this, this.userApiService, friendsService, this.remoteFriendListUpdateHandler);
+      if (this.playerSocialManager.isFriendListEnabled()) {
+         this.remoteFriendListUpdateHandler.start();
+      }
 
       this.entityRenderDispatcher = new EntityRenderDispatcher(
          this.textureManager,
@@ -643,7 +668,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       this.resourceManager.registerReloadListener(this.regionalCompliancies);
       this.gui = new Gui(this, new Hud(this), this.gameRenderer.gameRenderState().guiRenderState);
       this.gui.registerReloadListeners(this.resourceManager);
-      RenderSystem.setErrorCallback(this::onFullscreenError);
+      RealmsClient realmsClient = RealmsClient.getOrCreate(this);
+      this.realmsDataFetcher = new RealmsDataFetcher(realmsClient);
       RenderTarget mainRenderTarget = this.gameRenderer.mainRenderTarget();
       if (mainRenderTarget.width != this.window.getWidth() || mainRenderTarget.height != this.window.getHeight()) {
          StringBuilder message = new StringBuilder(
@@ -688,18 +714,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       List<PackResources> packs = this.resourcePackRepository.openAllSelected();
       this.reloadStateTracker.startReload(ResourceLoadStateTracker.ReloadReason.INITIAL, packs);
       ReloadInstance reloadInstance = this.resourceManager
-         .createReload(Util.backgroundExecutor().forName("resourceLoad"), this, RESOURCE_RELOAD_INITIAL_TASK, packs);
-      GameLoadCookie loadCookie = new GameLoadCookie(gameConfig.quickPlay);
-      this.gui.setOverlay(new LoadingOverlay(this, reloadInstance, maybeT -> {
-         Util.ifElse(maybeT, t -> this.rollbackResourcePacks(t, loadCookie), () -> {
+         .createReload(EAGLER_RESOURCE_RELOAD_EXECUTOR, this, RESOURCE_RELOAD_INITIAL_TASK, packs);
+      GameLoadTimesEvent.INSTANCE.beginStep(TelemetryProperty.LOAD_TIME_LOADING_OVERLAY_MS);
+      GameLoadCookie loadCookie = new GameLoadCookie(realmsClient, gameConfig.quickPlay);
+      this.gui.setOverlay(new LoadingOverlay(this, reloadInstance, maybeT -> Util.ifElse(maybeT, t -> this.rollbackResourcePacks(t, loadCookie), () -> {
          if (DevUtil.IS_RUNNING_IN_IDE) {
             this.selfTest();
          }
 
          this.reloadStateTracker.finishReload();
          this.onResourceLoadFinished(loadCookie);
-         });
-      }, false));
+      }), false));
       this.quickPlayLog = QuickPlayLog.of(gameConfig.quickPlay.logPath());
       this.framerateLimitTracker = new FramerateLimitTracker(this.options, this);
       this.fpsPieProfiler = new ContinuousProfiler(Util.timeSource(), () -> this.fpsPieRenderTicks, this.framerateLimitTracker::isHeavilyThrottled);
@@ -710,6 +735,34 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       }
 
       this.packetProcessor = new PacketProcessor(this.gameThread);
+      this.showWindow();
+      this.telemetryManager.getOutsideSessionSender().send(TelemetryEventType.GRAPHICS_CAPABILITIES, properties -> {
+         properties.putIfNotNull(TelemetryProperty.BACKEND_NAME, RenderSystem.getDevice().getDeviceInfo().backendName());
+         if (this.backendCreationException != null) {
+            properties.put(TelemetryProperty.BACKEND_FAILURE_MESSAGE, this.backendCreationException.getMessage());
+            properties.put(TelemetryProperty.BACKEND_FAILURE_REASON, this.backendCreationException.getReason().displayName());
+            properties.put(TelemetryProperty.BACKEND_FAILURE_MISSING_CAPABILITIES, String.join(",", this.backendCreationException.getMissingCapabilities()));
+         } else {
+            properties.put(TelemetryProperty.BACKEND_FAILURE_MESSAGE, "");
+            properties.put(TelemetryProperty.BACKEND_FAILURE_REASON, "");
+            properties.put(TelemetryProperty.BACKEND_FAILURE_MISSING_CAPABILITIES, "");
+         }
+      });
+      if (this.offlineDeveloperMode) {
+         this.signalingClient = null;
+      } else {
+         this.signalingClient = discoveryService.createSignalingService(this.user.getAccessToken());
+         this.signalingClient.addPresenceListener(this.playerSocialManager.getPresenceHandler()::updatePresenceWith);
+         this.signalingClient.addFriendsListener(update -> this.remoteFriendListUpdateHandler.applyFriendUpdate(update.updateType(), update.friendDto()));
+         this.signalingClient.start();
+      }
+   }
+
+   private void showWindow() {
+      this.window.show();
+      this.sdlEventHandler.pumpEvents();
+      this.framebufferSizeChanged();
+      this.renderFrame(false);
    }
 
    public boolean hasShiftDown() {
@@ -1228,6 +1281,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       Util.shutdownTimeSource();
 
       try {
+         this.playerSocialManager.getPresenceHandler().sendOfflinePresence();
+         if (this.signalingClient != null) {
+            this.signalingClient.close();
+         }
+
+         this.remoteFriendListUpdateHandler.close();
          this.timerQuery.close();
          this.regionalCompliancies.close();
          this.atlasManager.close();
@@ -1277,31 +1336,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
          this.reloadResourcePacks().thenRun(() -> future.complete(null));
       }
 
-      if (this.level == null) {
-         this.levelRenderer.eaglerTrimAfterWorldStep();
-      }
-
       int ticksToDo = advanceGameTime ? this.deltaTracker.advanceGameTime(Util.getMillis()) : 0;
       ProfilerFiller profiler = Profiler.get();
       if (advanceGameTime) {
          try (Gizmos.TemporaryCollection ignored = this.collectPerTickGizmos()) {
             profiler.push("scheduledPacketProcessing");
             long eaglerPhaseStarted = eaglerPerfEnabled ? Util.getNanos() : 0L;
-            int eaglerPacketsProcessed;
-            if (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
-               eaglerPacketsProcessed = this.packetProcessor.processQueuedPackets(4_000_000L);
-            } else {
-               this.packetProcessor.processQueuedPackets();
-               eaglerPacketsProcessed = 0;
-            }
-            if (eaglerPerfEnabled) {
-               eaglerPacketNanos = Util.getNanos() - eaglerPhaseStarted;
-               net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf.packetQueue(
-                  eaglerPacketsProcessed,
-                  this.packetProcessor.queuedPacketCount(),
-                  this.packetProcessor.oldestQueuedPacketAgeNanos()
-               );
-            }
+            this.packetProcessor.processQueuedPackets();
             profiler.popPush("scheduledExecutables");
             eaglerPhaseStarted = eaglerPerfEnabled ? Util.getNanos() : 0L;
             if (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
@@ -1494,20 +1535,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
          RenderSystem.getDynamicUniforms().reset();
          this.levelRenderer.endFrame();
-         long eaglerLimiterStarted = eaglerPerfEnabled ? Util.getNanos() : 0L;
-         long eaglerPresentNanos = eaglerPerfEnabled ? eaglerLimiterStarted - eaglerPresentStarted : 0L;
          profiler.popPush("frameLimiter");
          int framerateLimit = this.gameRenderer.gameRenderState().framerateLimit;
          if (framerateLimit < 260 || net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
             FramerateLimiter.limitDisplayFPS(framerateLimit);
          }
 
-         if (eaglerPerfEnabled) {
-            long eaglerFrameFinished = Util.getNanos();
-            long eaglerLimiterNanos = eaglerFrameFinished - eaglerLimiterStarted;
-            net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf.frame(eaglerExtractNanos,
-               eaglerRenderNanos, eaglerPresentNanos, eaglerLimiterNanos, eaglerFrameFinished - eaglerFrameStarted);
-         }
 
          profiler.popPush("fpsUpdate");
          this.frames++;
@@ -2557,7 +2590,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       if (connection != null) {
          this.dropAllTasks();
          connection.close();
-         this.packetProcessor.clearQueuedPackets();
          if (!keepResourcePacks) {
             this.clearDownloadedResourcePacks();
          }
@@ -2637,7 +2669,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             // the next singleplayer world.
             LOGGER.info("[MeshWorkerLifecycle] final disconnect: releasing world workers");
             net.lax1dude.eaglercraft.v1_8.mesh.MeshWorkerRuntime.releaseWorld();
-            this.levelRenderer.releaseMeshModelReference();
          } else {
             LOGGER.info(
                keepResourcePacks
@@ -2772,8 +2803,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
          Screenshot.grab(this, controlDown);
          return true;
       } else {
-         // Friends overlay removed (dead-on-web: Mojang friends service is unreachable offline).
-         return false;
+         Screen current = this.gui.screen();
+         if (current != null && current.isInputCaptured()) {
+            return false;
+         } else {
+            return this.options.keyFriends.matches(key) ? this.toggleFriendsScreen() : false;
+         }
       }
    }
 
@@ -2783,6 +2818,25 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       this.options.save();
       if (this.gui != null && this.gui.screen() instanceof VideoSettingsScreen videoSettingsScreen) {
          videoSettingsScreen.updateFullscreenButton(fullscreen);
+      }
+   }
+
+   private boolean toggleFriendsScreen() {
+      if (!this.isDemo() && !this.isOfflineDeveloperMode()) {
+         Screen current = this.gui.screen();
+         if (current instanceof FriendsOverlayScreen friends) {
+            friends.onClose();
+            return true;
+         } else {
+            if (current != null && !(current instanceof TitleScreen) && !(current instanceof PauseScreen)) {
+               return false;
+            }
+
+            OnlineOptionsScreen.confirmFriendsListEnabled(this, () -> this.gui.setScreen(new FriendsOverlayScreen(this, current)), current);
+            return true;
+         }
+      } else {
+         return false;
       }
    }
 
@@ -3491,4 +3545,20 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
       this.gui.hud.getChat().addClientSystemMessage(message);
       this.getNarrator().saySystemQueued(message);
    }
+   public ClientTelemetryManager getTelemetryManager() {
+      return this.telemetryManager;
+   }
+
+   private boolean isLocalOrUnknownPlayer(final UUID uuid) {
+      return uuid.equals(Util.NIL_UUID) ? true : this.player != null && uuid.equals(this.player.getUUID());
+   }
+
+   public PlayerSocialManager getPlayerSocialManager() {
+      return this.playerSocialManager;
+   }
+
+   public RealmsDataFetcher realmsDataFetcher() {
+      return this.realmsDataFetcher;
+   }
+
 }

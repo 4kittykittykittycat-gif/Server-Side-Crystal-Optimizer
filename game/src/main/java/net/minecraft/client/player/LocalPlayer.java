@@ -243,7 +243,6 @@ public class LocalPlayer extends AbstractClientPlayer {
    @Override
    public void tick() {
       if (this.connection.hasClientLoaded()) {
-         Vec3 eaglerPositionBeforeTick = this.position();
          this.dropSpamThrottler.tick();
          super.tick();
          this.firstPersonHandsAndItems.tick(this);
@@ -283,14 +282,13 @@ public class LocalPlayer extends AbstractClientPlayer {
 
          if (this.isPassenger()) {
             this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
-            eaglerSentMovePacket = true;
             Entity vehicle = this.getRootVehicle();
             if (vehicle != this && vehicle.isLocalInstanceAuthoritative()) {
                this.connection.send(ServerboundMoveVehiclePacket.fromEntity(vehicle));
                this.sendIsSprintingIfNeeded();
             }
          } else {
-            eaglerSentMovePacket = this.sendPosition();
+            this.sendPosition();
          }
       }
    }
@@ -305,9 +303,8 @@ public class LocalPlayer extends AbstractClientPlayer {
       return 0.0F;
    }
 
-   private boolean sendPosition() {
+   private void sendPosition() {
       this.sendIsSprintingIfNeeded();
-      boolean sentMovePacket = false;
       if (this.isControlledCamera()) {
          double deltaX = this.getX() - this.xLast;
          double deltaY = this.getY() - this.yLast;
@@ -320,16 +317,12 @@ public class LocalPlayer extends AbstractClientPlayer {
          if (move && rot) {
             this.connection
                .send(new ServerboundMovePlayerPacket.PosRot(this.position(), this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
-            sentMovePacket = true;
          } else if (move) {
             this.connection.send(new ServerboundMovePlayerPacket.Pos(this.position(), this.onGround(), this.horizontalCollision));
-            sentMovePacket = true;
          } else if (rot) {
             this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
-            sentMovePacket = true;
          } else if (this.lastOnGround != this.onGround() || this.lastHorizontalCollision != this.horizontalCollision) {
             this.connection.send(new ServerboundMovePlayerPacket.StatusOnly(this.onGround(), this.horizontalCollision));
-            sentMovePacket = true;
          }
 
          if (move) {
@@ -348,7 +341,6 @@ public class LocalPlayer extends AbstractClientPlayer {
          this.lastHorizontalCollision = this.horizontalCollision;
          this.autoJumpEnabled = this.minecraft.options.autoJump().get();
       }
-      return sentMovePacket;
    }
 
    private void sendIsSprintingIfNeeded() {

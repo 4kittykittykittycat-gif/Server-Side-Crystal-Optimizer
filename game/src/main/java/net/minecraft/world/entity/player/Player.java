@@ -452,10 +452,6 @@ public abstract class Player extends Avatar implements ContainerUser {
 
    @Override
    public void aiStep() {
-	  boolean eaglerPerfEnabled = net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.isEnabled()
-		 && this instanceof net.minecraft.server.level.ServerPlayer;
-	  long eaglerPlayerAiStarted = eaglerPerfEnabled
-		 ? net.lax1dude.eaglercraft.v1_8.EagRuntime.steadyTimeMillis() : 0L;
       if (this.jumpTriggerTime > 0) {
          this.jumpTriggerTime--;
       }
@@ -494,12 +490,6 @@ public abstract class Player extends Avatar implements ContainerUser {
       }
 
       this.handleShoulderEntities();
-	  if (eaglerPerfEnabled) {
-		 net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.slowPhase("playerAi.super",
-			 eaglerSuperAiFinished - eaglerPlayerAiStarted);
-		 net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.slowPhase("playerAi.pickup",
-			 net.lax1dude.eaglercraft.v1_8.EagRuntime.steadyTimeMillis() - eaglerSuperAiFinished);
-	  }
    }
 
    protected void tickRegeneration() {

@@ -166,7 +166,7 @@ public class RelayEditScreen extends Screen {
 			this.accessButton.active = true;
 			this.accessButton.setValue(this.privateRelay);
 		}
-		this.tokenEdit.visible = this.privateRelay;
+		this.tokenEdit.setVisible(this.privateRelay);
 		this.tokenEdit.active = this.privateRelay;
 		this.tokenEdit.setEditable(this.privateRelay);
 		if(!this.privateRelay) {
@@ -212,8 +212,11 @@ public class RelayEditScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+	public void extractRenderState(final GuiGraphicsExtractor graphics) {
+      int mouseX = graphics.mouseX();
+      int mouseY = graphics.mouseY();
+      float a = graphics.partialTicks();
+		super.extractRenderState(graphics);
 		graphics.centeredText(this.font, this.title, this.width / 2, 18, -1);
 		graphics.text(this.font, Component.translatableWithFallback("relay.name", "Name"), this.width / 2 - 99, 42, -6250336);
 		graphics.text(this.font, Component.translatableWithFallback("relay.url", "Relay URL"), this.width / 2 - 99, 82, -6250336);

@@ -26,6 +26,7 @@ import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.Objects;
 import java.util.Queue;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
@@ -285,10 +286,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
    private static void traceActionTransportReceipt(final Packet<?> packet) {
       if (packet instanceof ServerboundUseItemOnPacket usePacket) {
          net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.actionTrace(
-            "use_block", usePacket.getSequence(), "transport_receipt", -1,
-            "pos=" + usePacket.getHitResult().getBlockPos().getX() + ","
-               + usePacket.getHitResult().getBlockPos().getY() + ","
-               + usePacket.getHitResult().getBlockPos().getZ()
+            "use_block", -1, "transport_receipt", -1, "pos=?"
          );
       } else if (packet instanceof ServerboundAttackPacket attackPacket) {
          net.lax1dude.eaglercraft.v1_8.sp.server.EaglerServerPerf.actionTrace(
@@ -411,7 +409,6 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
       if (bundlerInfo != null) {
          pipeline.addAfter("encoder", "unbundler", new PacketBundleUnpacker(bundlerInfo));
       }
-      this.sendLoginDisconnect = protocol.id() == ConnectionProtocol.LOGIN;
    }
 
    public void setListenerForServerboundHandshake(final PacketListener packetListener) {

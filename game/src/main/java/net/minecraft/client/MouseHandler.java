@@ -252,7 +252,7 @@ public class MouseHandler {
                || net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.isMouseGrabbed();
             this.minecraft.execute(() -> {
                if (!grabbed) {
-                  this.onMove(handle, eventX, eventY);
+                  this.onMove(handle, eventX, eventY, eventX - this.xpos, eventY - this.ypos);
                }
                this.onButton(handle, buttonInfo, action);
             });
@@ -271,7 +271,7 @@ public class MouseHandler {
                final double moveX = net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.mouseGetEventX();
                final double moveY = net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.getWindowHeight()
                   - net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.mouseGetEventY();
-               this.minecraft.execute(() -> this.onMove(handle, moveX, moveY));
+               this.minecraft.execute(() -> this.onMove(handle, moveX, moveY, moveX - this.xpos, moveY - this.ypos));
             }
          }
       }
@@ -282,7 +282,7 @@ public class MouseHandler {
          if (dx != 0 || dy != 0) {
             final double newX = this.xpos + dx;
             final double newY = this.ypos - dy;
-            this.minecraft.execute(() -> this.onMove(handle, newX, newY));
+            this.minecraft.execute(() -> this.onMove(handle, newX, newY, dx, -dy));
          }
       }
    }
@@ -451,18 +451,6 @@ public class MouseHandler {
       }
    }
 
-   public boolean isLeftPressed() {
-      return this.isLeftPressed;
-   }
-
-   public boolean isMiddlePressed() {
-      return this.isMiddlePressed;
-   }
-
-   public boolean isRightPressed() {
-      return this.isRightPressed;
-   }
-
    public double xpos() {
       return this.xpos;
    }
@@ -474,7 +462,7 @@ public class MouseHandler {
    /** Feed an absolute native touch pointer into the normal screen mouse path. */
    public void eaglerTouchPointer(final double x, final double y, final @Nullable Boolean pressed) {
       long handle = this.minecraft.getWindow().handle();
-      this.onMove(handle, x, y);
+      this.onMove(handle, x, y, x - this.xpos, y - this.ypos);
       if (pressed != null) {
          this.onButton(handle, new MouseButtonInfo(0, 0), pressed.booleanValue() ? 1 : 0);
       }

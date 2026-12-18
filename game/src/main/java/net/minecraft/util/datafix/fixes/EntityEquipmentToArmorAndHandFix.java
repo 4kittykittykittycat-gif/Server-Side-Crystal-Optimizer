@@ -54,7 +54,7 @@ public class EntityEquipmentToArmorAndHandFix extends DataFix {
                oldEquipmentType,
                newEquipmentType,
                ops -> {
-                  ItemStackNew emptyStack = (ItemStackNew)((Pair)newItemStackType.read(new Dynamic<>(ops).emptyMap())
+                  ItemStackNew emptyStack = (ItemStackNew)((Pair)newItemStackType.read(new Dynamic(ops).emptyMap())
                         .result()
                         .orElseThrow(() -> new IllegalStateException("Could not parse newly created empty itemstack.")))
                      .getFirst();

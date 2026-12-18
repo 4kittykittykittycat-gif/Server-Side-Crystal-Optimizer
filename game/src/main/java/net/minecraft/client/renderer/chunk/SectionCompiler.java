@@ -16,14 +16,11 @@ import net.minecraft.CrashReportUtil;
 import net.minecraft.ReportedException;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelLighter;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.FluidStateModelSet;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -54,26 +51,8 @@ public class SectionCompiler {
       this.blockColors = blockColors;
    }
 
-   // Mesh-worker plan Phase C: expose the two render-config booleans this compiler was built
-   // with so the WorkerSectionDispatcher can stamp them into each off-thread job's snapshot
-   // flags (design doc §4.2; cutoutLeaves is also the H9 mutable-static re-applied worker-side).
-   public boolean ambientOcclusion() {
-      return this.ambientOcclusion;
-   }
-
-   public boolean cutoutLeaves() {
-      return this.cutoutLeaves;
-   }
-
-   // Mesh-worker plan Phase B: widened from the concrete RenderSectionRegion to the
-   // BlockAndTintGetter interface so a headless worker-side region substitute
-   // (net.lax1dude.eaglercraft.v1_8.mesh.WorkerRenderSectionRegion) can run this
-   // exact compiler off-thread. RenderSectionRegion implements BlockAndTintGetter, so
-   // the inline caller (SectionRenderDispatcher.CompileTask.doTask) is unaffected, and
-   // the only non-interface use below — CrashReportCategory.populateBlockDetails —
-   // takes a LevelHeightAccessor, which BlockAndTintGetter already extends.
    public SectionCompiler.Results compile(
-      final SectionPos sectionPos, final BlockAndTintGetter region, final VertexSorting vertexSorting, final SectionBufferBuilderPack builders
+      final SectionPos sectionPos, final RenderSectionRegion region, final VertexSorting vertexSorting, final SectionBufferBuilderPack builders
    ) {
       SectionCompiler.Results results = new SectionCompiler.Results();
       BlockPos minPos = sectionPos.origin();
@@ -118,25 +97,15 @@ public class SectionCompiler {
                }
 
                if (blockState.getRenderShape() == RenderShape.MODEL) {
-                  BlockStateModel blockModel = this.blockModelSet.get(blockState);
-                  // Keep FAST's opaque path only for a model made entirely from
-                  // vanilla-style full cube boundary faces. Hybrid resource-pack
-                  // foliage can contain a cube plus sparse rotated planes; forcing
-                  // only that cube to SOLID exposes its transparent-black texels as
-                  // seams. One model-level flag protects every face while preserving
-                  // the vanilla six-face optimization and avoiding a hot per-quad
-                  // branch during tessellation.
-                  boolean fastLeavesSolid = ModelBlockRenderer.forceOpaque(this.cutoutLeaves, blockState)
-                     && !blockModel.hasMaterialFlag(BakedQuad.FLAG_NON_FULL_BLOCK_GEOMETRY);
                   blockRenderer.tesselateBlock(
-                     fastLeavesSolid ? fastLeavesSolidOutput : quadOutput,
+                     ModelBlockRenderer.forceOpaque(this.cutoutLeaves, blockState) ? opaqueQuadOutput : quadOutput,
                      SectionPos.sectionRelative(pos.getX()),
                      SectionPos.sectionRelative(pos.getY()),
                      SectionPos.sectionRelative(pos.getZ()),
                      region,
                      pos,
                      blockState,
-                     blockModel,
+                     this.blockModelSet.get(blockState),
                      blockState.getSeed(pos)
                   );
                }

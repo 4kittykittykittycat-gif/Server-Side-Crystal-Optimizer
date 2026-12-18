@@ -99,7 +99,6 @@ public class ChatScreen extends Screen {
 
    @Override
    public void removed() {
-      this.commandSuggestions.close();
       this.minecraft.gui.hud.getChat().resetChatScroll();
       this.initial = this.input.getValue();
       if (this.shouldDiscardDraft() || StringUtils.isBlank(this.initial)) {

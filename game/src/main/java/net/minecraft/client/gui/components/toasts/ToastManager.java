@@ -161,19 +161,6 @@ public class ToastManager implements Renderable {
       return this.minecraft;
    }
 
-   /**
-    * Returns the bottom edge occupied by ordinary top-right toasts. HUD overlays
-    * such as the F3 right column can use this without knowing toast internals.
-    */
-   public int getTopRightOccupiedHeight() {
-      int bottom = 0;
-      for (ToastManager.ToastInstance<?> instance : this.visibleToasts) {
-         Toast toast = instance.getToast();
-         bottom = Math.max(bottom, Mth.ceil(toast.yPos(instance.firstSlotIndex) + toast.height()));
-      }
-      return bottom;
-   }
-
    public double getNotificationDisplayTimeMultiplier() {
       return this.minecraft.options.notificationDisplayTime().get();
    }

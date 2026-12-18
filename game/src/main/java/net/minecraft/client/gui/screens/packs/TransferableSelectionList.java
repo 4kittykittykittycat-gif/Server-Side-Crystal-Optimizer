@@ -29,9 +29,6 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
    private static final Identifier MOVE_UP_SPRITE = Identifier.withDefaultNamespace("transferable_list/move_up");
    private static final Identifier MOVE_DOWN_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("transferable_list/move_down_highlighted");
    private static final Identifier MOVE_DOWN_SPRITE = Identifier.withDefaultNamespace("transferable_list/move_down");
-   private static final Identifier DELETE_SPRITE = Identifier.withDefaultNamespace("widget/cross_button");
-   private static final Identifier BUTTON_SPRITE = Identifier.withDefaultNamespace("widget/button");
-   private static final Identifier BUTTON_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("widget/button_highlighted");
    private static final Component INCOMPATIBLE_TITLE = Component.translatable("pack.incompatible");
    private static final Component INCOMPATIBLE_CONFIRM_TITLE = Component.translatable("pack.incompatible.confirm.title");
    private static final int ENTRY_PADDING = 2;
@@ -207,22 +204,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
             }
          }
 
-         boolean canDelete = this.parent.screen.canDeleteBrowserPack(this.pack.getId()) && this.pack.canSelect();
-         if (canDelete) {
-            int deleteX = this.getContentRight() - 20;
-            int deleteY = this.getContentY() + 6;
-            boolean overDelete = mouseX >= deleteX && mouseX < deleteX + 20 && mouseY >= deleteY && mouseY < deleteY + 20;
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
-               overDelete ? TransferableSelectionList.BUTTON_HIGHLIGHTED_SPRITE : TransferableSelectionList.BUTTON_SPRITE,
-               deleteX, deleteY, 20, 20);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.DELETE_SPRITE, deleteX + 3, deleteY + 3, 14, 14);
-            if (overDelete) {
-               TransferableSelectionList.this.handleCursor(graphics);
-            }
-         }
-
-         int textWidth = 157 - (TransferableSelectionList.this.scrollable() ? 6 : 0) - (canDelete ? 22 : 0);
-         this.nameWidget.setMaxWidth(textWidth);
+         this.nameWidget.setMaxWidth(157 - (TransferableSelectionList.this.scrollable() ? 6 : 0));
          this.nameWidget.setPosition(this.getContentX() + 32 + 2, this.getContentY() + 1);
          this.nameWidget.extractRenderState(graphics);
          this.descriptionWidget.setMaxWidth(157 - (TransferableSelectionList.this.scrollable() ? 6 : 0));

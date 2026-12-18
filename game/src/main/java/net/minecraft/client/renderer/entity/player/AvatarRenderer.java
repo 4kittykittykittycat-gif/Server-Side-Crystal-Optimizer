@@ -196,11 +196,9 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
       Vec3 movement = entity.avatarState().deltaMovementOnPreviousTick().lerp(entity.getDeltaMovement(), partialTicks);
       if (movement.horizontalDistanceSqr() > 1.0E-5F && lookAngle.horizontalDistanceSqr() > 1.0E-5F) {
          state.shouldApplyFlyingYRot = true;
-         double movementLength = Math.sqrt(movement.x * movement.x + movement.z * movement.z);
-         double lookLength = Math.sqrt(lookAngle.x * lookAngle.x + lookAngle.z * lookAngle.z);
-         double dot = (movement.x * lookAngle.x + movement.z * lookAngle.z) / (movementLength * lookLength);
+         double dot = movement.horizontal().normalize().dot(lookAngle.horizontal().normalize());
          double sign = movement.x * lookAngle.z - movement.z * lookAngle.x;
-         state.flyingYRot = (float)(Math.signum(sign) * Math.acos(Mth.clamp(Math.abs(dot), 0.0, 1.0)));
+         state.flyingYRot = (float)(Math.signum(sign) * Math.acos(Math.min(1.0, Math.abs(dot))));
       } else {
          state.shouldApplyFlyingYRot = false;
          state.flyingYRot = 0.0F;

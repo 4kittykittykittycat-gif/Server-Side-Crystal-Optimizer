@@ -23,7 +23,7 @@ public class TextComponentHoverAndClickEventFix extends DataFix {
    }
 
    protected TypeRewriteRule makeRule() {
-      Type<? extends Pair<String, ?>> hoverEventType = (Type<? extends Pair<String,?>>)(this.getInputSchema().getType(References.TEXT_COMPONENT).findFieldType("hoverEvent"));
+      Type<? extends Pair<String, ?>> hoverEventType = (Type<? extends Pair<String, ?>>)this.getInputSchema().getType(References.TEXT_COMPONENT).findFieldType("hoverEvent");
       return this.createFixer(
          this.getInputSchema().getTypeRaw(References.TEXT_COMPONENT), this.getOutputSchema().getType(References.TEXT_COMPONENT), hoverEventType
       );
@@ -63,7 +63,7 @@ public class TextComponentHoverAndClickEventFix extends DataFix {
                return hasHover || hasClick;
             });
             return !hasHoverOrClick
-               ? textComponent
+               ? (C2)textComponent
                : ExtraDataFixUtils.writeAndReadTypedOrThrow(
                      ExtraDataFixUtils.cast(patchedInputType, textComponent, ops), newTextComponentType, TextComponentHoverAndClickEventFix::fixTextComponent
                   )

@@ -169,9 +169,9 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
       MemoryModuleType.HOME,
       (BiPredicate<Villager, Holder>)(villager, poiType) -> poiType.is(PoiTypeIds.HOME),
       MemoryModuleType.JOB_SITE,
-      (BiPredicate<Villager, Holder<PoiType>>)(villager, poiType) -> villager.getVillagerData().profession().value().heldJobSite().test(poiType),
+      (BiPredicate<Villager, Holder>)(villager, poiType) -> villager.getVillagerData().profession().value().heldJobSite().test(poiType),
       MemoryModuleType.POTENTIAL_JOB_SITE,
-      (BiPredicate<Villager, Holder<PoiType>>)(villager, poiType) -> VillagerProfession.ALL_ACQUIRABLE_JOBS.test(poiType),
+      (BiPredicate<Villager, Holder>)(villager, poiType) -> VillagerProfession.ALL_ACQUIRABLE_JOBS.test(poiType),
       MemoryModuleType.MEETING_POINT,
       (BiPredicate<Villager, Holder>)(villager, poiType) -> poiType.is(PoiTypeIds.MEETING)
    );
@@ -186,7 +186,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
 
    @Override
    public Brain<Villager> getBrain() {
-      return (Brain<Villager>)(super.getBrain());
+      return super.getBrain();
    }
 
    @Override

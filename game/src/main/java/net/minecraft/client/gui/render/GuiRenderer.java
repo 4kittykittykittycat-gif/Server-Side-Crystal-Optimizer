@@ -13,7 +13,6 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -48,8 +47,8 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
@@ -76,7 +75,6 @@ public class GuiRenderer implements AutoCloseable {
       .thenComparing(GuiElementRenderState::pipeline, Comparator.comparing(GuiPipeline::getSortKey))
       .thenComparing(GuiElementRenderState::textureSetup, TEXTURE_COMPARATOR);
    private final Map<Object, OversizedItemRenderer> oversizedItemRenderers = new Object2ObjectOpenHashMap();
-   private final Map<GpuTextureView, TextureSetup> glyphTextureSetups = new IdentityHashMap<>();
    private final GuiRenderState renderState;
    private final List<GuiRenderer.Draw> draws = new ArrayList<>();
    private final StagedVertexBuffer vertexBuffer = new StagedVertexBuffer(() -> "GUI Vertex Buffer", 786432);
@@ -113,7 +111,6 @@ public class GuiRenderer implements AutoCloseable {
       if (this.itemAtlas != null) {
          this.itemAtlas.endFrame();
       }
-      this.glyphTextureSetups.clear();
    }
 
    public void render() {
@@ -160,16 +157,10 @@ public class GuiRenderer implements AutoCloseable {
    }
 
    private void prepare() {
-      boolean eaglerProfile = EaglerClientPerf.isEnabled();
-      long started = eaglerProfile ? System.nanoTime() : 0L;
       this.preparePictureInPicture();
-      long picturesFinished = eaglerProfile ? System.nanoTime() : 0L;
       this.prepareItemElements();
-      long itemsFinished = eaglerProfile ? System.nanoTime() : 0L;
-      int[] textCounts = this.prepareText();
-      long textFinished = eaglerProfile ? System.nanoTime() : 0L;
+      this.prepareText();
       this.renderState.sortElements(ELEMENT_SORT_COMPARATOR);
-      long sortFinished = eaglerProfile ? System.nanoTime() : 0L;
       this.addElementsToMeshes(GuiRenderState.TraverseRange.BEFORE_BLUR);
       this.firstDrawIndexAfterBlur = this.draws.size();
       this.addElementsToMeshes(GuiRenderState.TraverseRange.AFTER_BLUR);
@@ -242,37 +233,17 @@ public class GuiRenderer implements AutoCloseable {
       elementState.buildVertices(this.vertexBuffer.getVertexBuilder(Objects.requireNonNull(this.previousDraw)));
    }
 
-   private int[] prepareText() {
-      int[] counts = new int[2];
+   private void prepareText() {
       this.renderState.forEachText(text -> {
-         counts[0]++;
-         final Matrix4f pose = new Matrix4f().mul(text.pose);
+         final Matrix3x2fc pose = text.pose;
          final ScreenRectangle scissor = text.scissor;
-         final Map<RenderPipeline, Map<GpuTextureView, GlyphRenderState>> batches = new IdentityHashMap<>();
          text.ensurePrepared().visit(new Font.GlyphVisitor() {
             @Override
             public void acceptRenderable(final TextRenderable renderable) {
-               counts[1]++;
-               RenderPipeline pipeline = renderable.guiPipeline();
-               GpuTextureView textureView = renderable.textureView();
-               TextureSetup textureSetup = GuiRenderer.this.glyphTextureSetups.computeIfAbsent(
-                  textureView,
-                  view -> TextureSetup.singleTextureWithLightmap(
-                     view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
-                  )
-               );
-               Map<GpuTextureView, GlyphRenderState> byTexture = batches.computeIfAbsent(pipeline, ignored -> new IdentityHashMap<>());
-               GlyphRenderState batch = byTexture.get(textureView);
-               if (batch == null) {
-                  batch = new GlyphRenderState(pose, pipeline, textureSetup, scissor);
-                  byTexture.put(textureView, batch);
-                  GuiRenderer.this.renderState.addGlyphToCurrentLayer(batch);
-               }
-               batch.add(renderable);
+               GuiRenderer.this.renderState.addGlyphToCurrentLayer(new GlyphRenderState(pose, renderable, scissor));
             }
          });
       });
-      return counts;
    }
 
    private void prepareItemElements() {

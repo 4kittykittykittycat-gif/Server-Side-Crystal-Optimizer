@@ -512,16 +512,12 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
       Map<Heightmap.Types, long[]> heightmaps = chunkData.getHeightmaps();
       this.clearAllBlockEntities();
 
-      long eaglerReadStarted = eaglerPerfEnabled ? net.minecraft.util.Util.getNanos() : 0L;
       for (LevelChunkSection section : this.sections) {
          section.read(buffer);
       }
-      long eaglerReadNanos = eaglerPerfEnabled ? net.minecraft.util.Util.getNanos() - eaglerReadStarted : 0L;
 
       heightmaps.forEach(this::setHeightmap);
-      long eaglerSkyStarted = eaglerPerfEnabled ? net.minecraft.util.Util.getNanos() : 0L;
       this.initializeLightSources();
-      long eaglerSkyNanos = eaglerPerfEnabled ? net.minecraft.util.Util.getNanos() - eaglerSkyStarted : 0L;
 
       try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
          chunkData.forEachBlockEntityTag(chunkX, chunkZ, (pos, type, tag) -> {
@@ -530,11 +526,6 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
                blockEntity.loadWithComponents(TagValueInput.create(reporter.forChild(blockEntity.problemPath()), this.level.registryAccess(), tag));
             }
          });
-      }
-      if (eaglerDecodeStarted != 0L) {
-         long eaglerTotal = net.minecraft.util.Util.getNanos() - eaglerDecodeStarted;
-         net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf.chunkDecode(eaglerReadNanos,
-            eaglerSkyNanos, Math.max(0L, eaglerTotal - eaglerReadNanos - eaglerSkyNanos));
       }
    }
 
@@ -733,7 +724,6 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
       private final T blockEntity;
       private final BlockEntityTicker<T> ticker;
       private boolean loggedInvalidBlockState;
-      private boolean loggedTickCrash;
 
       private BoundTickingBlockEntity(final T blockEntity, final BlockEntityTicker<T> ticker) {
          this.blockEntity = blockEntity;
@@ -763,26 +753,10 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
 
                   profiler.pop();
                } catch (Throwable t) {
-                  // Eagler/web crash-containment: a single block-entity tick throwing must NOT kill the
-                  // whole integrated server (which crashes the entire browser game). Log it ONCE for this
-                  // block entity and skip its tick; the rest of the world keeps running. Desktop keeps the
-                  // vanilla crash-report rethrow (a hard crash is acceptable there, and the readable report
-                  // is more useful). Gate matches the other Eagler web-resilience seams.
-                  if (net.lax1dude.eaglercraft.v1_8.EagRuntime.getPlatformType()
-                        != net.lax1dude.eaglercraft.v1_8.internal.EnumPlatformType.DESKTOP) {
-                     Profiler.get().pop(); // balance the push(this::getType) above (tick threw before its pop)
-                     if (!this.loggedTickCrash) {
-                        this.loggedTickCrash = true;
-                        LevelChunk.LOGGER.error("Block entity {} @ {} threw while ticking — skipping it to keep the "
-                              + "server alive (web crash-containment)",
-                           LogUtils.defer(this::getType), LogUtils.defer(this::getPos), t);
-                     }
-                  } else {
-                     CrashReport report = CrashReport.forThrowable(t, "Ticking block entity");
-                     CrashReportCategory category = report.addCategory("Block entity being ticked");
-                     this.blockEntity.fillCrashReportCategory(category);
-                     throw new ReportedException(report);
-                  }
+                  CrashReport report = CrashReport.forThrowable(t, "Ticking block entity");
+                  CrashReportCategory category = report.addCategory("Block entity being ticked");
+                  this.blockEntity.fillCrashReportCategory(category);
+                  throw new ReportedException(report);
                }
             }
          }

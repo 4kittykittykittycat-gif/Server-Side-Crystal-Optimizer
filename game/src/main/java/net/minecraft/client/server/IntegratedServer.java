@@ -332,22 +332,17 @@ public class IntegratedServer extends MinecraftServer {
     * login/game connections and only needs the published policy state.
     */
    public boolean eaglerPublishRelayServer(final @Nullable GameType gameMode, final boolean allowCommands) {
-      if (gameMode != null) {
-         this.setGameTypeForOtherPlayers(gameMode);
-      }
-      this.setCommandsAllowedForOtherPlayers(allowCommands);
+      this.setGuestCommandAccess(allowCommands);
       // Browser workers do not have the RSA KeyPairGenerator used by vanilla's
       // online-mode login. Relay LAN is code-gated and intentionally supports
       // offline/cracked clients, so do not enter the encryption/session-server
       // branch with the browser's null keypair.
       this.setUsesAuthentication(false);
       if (this.isPublished()) {
-         this.updateCommandsAllowedForOtherPlayers();
          return false;
       }
       this.publishedPort = 0;
       this.setMultiplayerScope(MinecraftServer.MultiplayerScope.LAN);
-      this.updateCommandsAllowedForOtherPlayers();
       LOGGER.info("Published integrated server through browser LAN relay");
       return true;
    }
@@ -358,8 +353,9 @@ public class IntegratedServer extends MinecraftServer {
    }
 
    public void setPersonalGameType(final GameType gameMode) {
-      if (this.minecraft.player != null) {
-         ServerPlayer serverPlayer = this.getPlayerList().getPlayer(this.minecraft.player.getUUID());
+      GameProfile eaglerOwner = this.getSingleplayerProfile();
+      if (eaglerOwner != null) {
+         ServerPlayer serverPlayer = this.getPlayerList().getPlayer(eaglerOwner.id());
          if (serverPlayer != null) {
             serverPlayer.setGameMode(gameMode);
          }
@@ -378,11 +374,12 @@ public class IntegratedServer extends MinecraftServer {
    }
 
    public @Nullable GameType getPersonalGameMode() {
-      if (this.minecraft.player == null) {
+      GameProfile eaglerOwner = this.getSingleplayerProfile();
+      if (eaglerOwner == null) {
          return null;
       }
 
-      ServerPlayer serverPlayer = this.getPlayerList().getPlayer(this.minecraft.player.getUUID());
+      ServerPlayer serverPlayer = this.getPlayerList().getPlayer(eaglerOwner.id());
       return serverPlayer == null ? null : serverPlayer.gameMode();
    }
 
@@ -516,7 +513,9 @@ public class IntegratedServer extends MinecraftServer {
    @Override
    public void setDefaultGameType(final GameType gameType) {
       super.setDefaultGameType(gameType);
-      if (this.minecraft.gui.screen() instanceof WorldOptionsScreen worldOptionsScreen) {
+      // Eagler: the server may run in a worker with no client; only touch the UI when one exists.
+      Minecraft eaglerClient = this.host instanceof net.lax1dude.eaglercraft.v1_8.sp.server.MinecraftBackedHost ? Minecraft.getInstance() : null;
+      if (eaglerClient != null && eaglerClient.gui.screen() instanceof WorldOptionsScreen worldOptionsScreen) {
          worldOptionsScreen.onDefaultGameModeChanged(gameType);
       }
    }

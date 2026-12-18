@@ -97,13 +97,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
    }
 
    private static OptionInstance<?>[] preferenceOptions(final Options options) {
-      return new OptionInstance[]{
-         options.showAutosaveIndicator(),
-         options.showPerformanceCounters(),
-         options.vignette(),
-         options.attackIndicator(),
-         options.chunkSectionFadeInTime()
-      };
+      return new OptionInstance[]{options.showAutosaveIndicator(), options.vignette(), options.attackIndicator(), options.chunkSectionFadeInTime()};
    }
 
    public VideoSettingsScreen(final Screen lastScreen, final Minecraft minecraft, final Options options) {
@@ -184,14 +178,6 @@ public class VideoSettingsScreen extends OptionsSubScreen {
    public void tick() {
       if (this.list != null && this.list.findOption(this.options.maxAnisotropyBit()) instanceof AbstractSliderButton maxAnisotropy) {
          maxAnisotropy.active = this.options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC;
-      }
-
-      if (this.list != null && this.list.findOption(this.options.eaglerOptimizedShader()) instanceof AbstractWidget shaderButton) {
-         boolean supported = this.minecraft.gameRenderer.isEaglerOptimizedShaderSupported();
-         if (!supported && this.options.eaglerOptimizedShader().get()) {
-            this.options.eaglerOptimizedShader().set(false);
-         }
-         shaderButton.active = supported;
       }
 
       boolean restartRequired = this.options.isRestartRequiredToApplyVideoSettings();

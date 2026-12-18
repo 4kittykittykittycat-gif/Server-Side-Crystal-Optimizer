@@ -158,17 +158,7 @@ public class DebugScreenOverlay implements Renderable {
             for (ResourceKey<DebugScreenEntry> id : visibleEntries) {
                DebugScreenEntry entry = BuiltInClientRegistries.DEBUG_SCREEN_ENTRY.getValue(id);
                if (entry != null) {
-                  // A single debug entry must never take down the render frame (F3). On the
-                  // web backend some entries hit not-yet-wired system stubs; isolate each so
-                  // the overlay degrades to a warning line instead of crashing the client.
-                  try {
-                     entry.display(displayer, level, this.getClientChunk(), this.getServerChunk());
-                  } catch (Throwable t) {
-                     if (DEBUG_ENTRY_WARNED.add(id)) {
-                        LOGGER.error("Debug screen entry '{}' failed and was skipped", id, t);
-                     }
-                     displayer.addLine("§c[" + id + " failed]");
-                  }
+                  entry.display(displayer, level, this.getClientChunk(), this.getServerChunk());
                }
             }
 

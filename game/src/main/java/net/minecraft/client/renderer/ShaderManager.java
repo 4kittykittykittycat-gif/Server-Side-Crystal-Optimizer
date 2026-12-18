@@ -20,7 +20,6 @@ import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -269,20 +268,6 @@ public class ShaderManager implements PreparableReloadListener, AutoCloseable {
          LOGGER.error("Failed to load post chain: {}", id, e);
          this.postChains.postChains.put(id, Optional.empty());
          this.tryTriggerRecovery(e);
-         return null;
-      }
-   }
-
-   /**
-    * Loads an optional built-in effect without invoking resource-pack recovery.
-    * A non-critical visual option must be able to fail closed to the vanilla
-    * renderer when a backend rejects its pipeline.
-    */
-   public @Nullable PostChain getOptionalPostChain(final Identifier id, final Set<Identifier> allowedTargets) {
-      try {
-         return this.compilationCache.getOrLoadPostChain(id, allowedTargets);
-      } catch (ShaderManager.CompilationException e) {
-         LOGGER.error("Failed to load optional post chain: {}", id, e);
          return null;
       }
    }

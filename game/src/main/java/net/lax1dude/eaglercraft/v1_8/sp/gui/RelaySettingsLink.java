@@ -29,10 +29,13 @@ public class RelaySettingsLink extends AbstractButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractContents(final GuiGraphicsExtractor graphics) {
+      int mouseX = graphics.mouseX();
+      int mouseY = graphics.mouseY();
+      float a = graphics.partialTicks();
 		this.setMessage(Component.translatableWithFallback("relay.title", "Relays").withStyle(ChatFormatting.UNDERLINE));
 		graphics.text(Minecraft.getInstance().font, this.getMessage(), this.getX(), this.getY() + 2,
-				this.isHoveredOrFocused() ? 0xFFFFFF55 : 0xFFCCCCCC);
+				this.isHovered() ? 0xFFFFFF55 : 0xFFCCCCCC);
 	}
 
 	@Override

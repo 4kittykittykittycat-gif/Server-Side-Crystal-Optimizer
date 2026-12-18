@@ -612,23 +612,11 @@ public class FrontendRenderPass implements RenderPass, RenderPass.UniformUploade
 
                      TextureViewAndSampler var10000 = var9;
 
-                     try {
-                        var34 = var10000.view();
-                     } catch (Throwable var18) {
-                        throw new MatchException(var18.toString(), var18);
-                     }
-
-                     GpuTextureView length = var34;
+                     GpuTextureView length = var10000.view();
                      GpuTextureView textureView = length;
                      var10000 = var9;
 
-                     try {
-                        var36 = var10000.sampler();
-                     } catch (Throwable var17) {
-                        throw new MatchException(var17.toString(), var17);
-                     }
-
-                     GpuSampler var30 = var36;
+                     GpuSampler var30 = var10000.sampler();
                      GpuSampler sampler = var30;
                      if (textureView.isClosed()) {
                         throw new IllegalStateException("Texture view " + uniform.name() + " (" + textureView.texture().getLabel() + ") has been closed!");

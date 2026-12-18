@@ -81,7 +81,7 @@ class AddFriendWidget extends AbstractContainerWidget {
    }
 
    private @Nullable Component getInvalidInputReason(final String name) {
-      PlayerSocialManager playerSocialManager = PlayerSocialManager.instance(this.minecraft);
+      PlayerSocialManager playerSocialManager = this.minecraft.getPlayerSocialManager();
       if (this.minecraft.getUser().getName().equalsIgnoreCase(name)) {
          return Component.translatable("gui.friends.validation.cannot_add_self");
       } else if (contains(playerSocialManager.getFriends(), name)) {
@@ -112,7 +112,7 @@ class AddFriendWidget extends AbstractContainerWidget {
             this.addButton.active = false;
             break;
          case READY:
-            RemoteFriendListUpdateHandler.State friendListState = PlayerSocialManager.instance(this.minecraft).getFriendListState();
+            RemoteFriendListUpdateHandler.State friendListState = this.minecraft.getPlayerSocialManager().getFriendListState();
             boolean listReady = friendListState == RemoteFriendListUpdateHandler.State.SUCCESS;
             this.editBox.setEditable(true);
             this.editBox.active = true;

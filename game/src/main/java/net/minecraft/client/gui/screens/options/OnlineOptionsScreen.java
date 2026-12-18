@@ -7,6 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.PrivacyConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.friends.FriendsListConfirmScreen;
@@ -15,6 +17,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
+import org.jspecify.annotations.Nullable;
 
 public class OnlineOptionsScreen extends OptionsSubScreen {
    private static final Component TITLE = Component.translatable("options.online.title");
@@ -43,6 +46,40 @@ public class OnlineOptionsScreen extends OptionsSubScreen {
 
    public OnlineOptionsScreen(final Screen lastScreen, final Options options) {
       super(lastScreen, options, TITLE);
+   }
+
+   public static void confirmFriendsListEnabled(final Minecraft minecraft, final Runnable onEnabled, final @Nullable Screen lastScreen) {
+      PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
+      if (playerSocialManager.isFriendListEnabled()) {
+         onEnabled.run();
+      } else {
+         minecraft.gui.setScreen(new FriendsListConfirmScreen(accepted -> {
+            if (accepted) {
+               applyFriendSettings(minecraft, true, true, successful -> {
+                  if (successful) {
+                     onEnabled.run();
+                  }
+               });
+            } else {
+               minecraft.gui.setScreen(lastScreen);
+            }
+         }, FRIENDS_CONFIRM_TITLE, FRIENDS_CONFIRM_MESSAGE, FRIENDS_CONFIRM_TURN_ON, FRIENDS_CONFIRM_TURN_OFF));
+      }
+   }
+
+   private static void applyFriendSettings(
+      final Minecraft minecraft, final boolean friendsListEnabled, final boolean allowFriendRequests, final Consumer<Boolean> onResult
+   ) {
+      PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
+      playerSocialManager.updateFriendSettings(friendsListEnabled, allowFriendRequests).whenCompleteAsync((result, var5) -> {
+         boolean success = result == ResultCode.SUCCESS;
+         if (success) {
+            playerSocialManager.setFriendListEnabled(friendsListEnabled);
+            playerSocialManager.setAllowFriendRequests(allowFriendRequests);
+         }
+
+         onResult.accept(success);
+      }, minecraft);
    }
 
    @Override

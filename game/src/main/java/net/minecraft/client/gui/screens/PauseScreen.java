@@ -3,13 +3,13 @@ package net.minecraft.client.gui.screens;
 import com.google.common.util.concurrent.Runnables;
 import java.util.Optional;
 import java.util.function.Supplier;
-import net.lax1dude.eaglercraft.v1_8.sp.gui.RelaySettingsLink;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CommonButtons;
+import net.minecraft.client.gui.components.FriendsButton;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -33,6 +33,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.Dialogs;
@@ -93,9 +94,6 @@ public class PauseScreen extends Screen {
 
       int textWidth = this.font.width(this.title);
       this.addRenderableWidget(new StringWidget(this.width / 2 - textWidth / 2, this.showPauseMenu ? 40 : 10, textWidth, 9, this.title, this.font));
-      if (this.showPauseMenu && net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
-         this.addRenderableWidget(new RelaySettingsLink(this));
-      }
    }
 
    private void createPauseMenu() {
@@ -224,11 +222,7 @@ public class PauseScreen extends Screen {
    @Override
    public void extractBackground(final GuiGraphicsExtractor graphics) {
       if (this.showPauseMenu) {
-         // The full-screen box blur is disproportionately expensive on browser
-         // GPUs (and especially SwiftShader/Chromebook-class devices). The
-         // existing textured dim background keeps the menu readable and matches
-         // the lighter Eaglercraft 1.8 presentation. Desktop retains vanilla.
-         if (this.isTopmostScreen() && !net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
+         if (this.isTopmostScreen()) {
             this.extractBlurredBackground(graphics);
          }
 
@@ -254,5 +248,11 @@ public class PauseScreen extends Screen {
 
    private Button openScreenButton(final Component message, final Supplier<Screen> newScreen) {
       return Button.builder(message, var2 -> this.minecraft.gui.setScreen(newScreen.get())).width(98).build();
+   }
+
+   private void onFriendListUpdate() {
+      if (this.friends != null) {
+         this.friends.refreshIncomingRequestCount();
+      }
    }
 }
