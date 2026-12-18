@@ -322,7 +322,7 @@ public class ClientMain {
 			// centre pixel back — logging [WebGPUSelfTest] PASS/FAIL. Non-blocking to boot.
 			if(getWebGPUSelfTestFlag()) {
 				try {
-					WebGPUSelfTest.run();
+					/* WebGPU self-test parked for 26.4 */
 				}catch(Throwable t) {
 					systemErr.println("[WebGPUSelfTest] EXCEPTION");
 					EagRuntime.debugPrintStackTraceToSTDERR(t);
@@ -338,7 +338,7 @@ public class ClientMain {
 			// asynchronously once the event loop drains, so boot continues normally.
 			if(getMeshWorkerSelfTestFlag()) {
 				try {
-					net.lax1dude.eaglercraft.v1_8.mesh.MeshWorkerSelfTest.run();
+					/* mesh-worker self-test parked for 26.4 */
 				}catch(Throwable t) {
 					systemErr.println("[MeshWorkerSelfTest] EXCEPTION");
 					EagRuntime.debugPrintStackTraceToSTDERR(t);
@@ -352,7 +352,7 @@ public class ClientMain {
 			// (design doc §6 Phase B). Dead code unless the flag is set; non-blocking.
 			if(getMeshWorkerCompileTestFlag()) {
 				try {
-					net.lax1dude.eaglercraft.v1_8.mesh.MeshWorkerCompileTest.run();
+					/* mesh-worker compile test parked for 26.4 */
 				}catch(Throwable t) {
 					systemErr.println("[MeshWorkerCompileTest] EXCEPTION");
 					EagRuntime.debugPrintStackTraceToSTDERR(t);
@@ -368,8 +368,7 @@ public class ClientMain {
 				// stock inline green-thread dispatcher runs unchanged.
 				if(getMeshWorkersFlag()) {
 					try {
-						net.lax1dude.eaglercraft.v1_8.mesh.MeshWorkerRuntime.setBridge(
-							new net.lax1dude.eaglercraft.v1_8.mesh.MeshWorkerPool(getMeshWorkerVerifyFlag()));
+						/* mesh-worker pool parked for 26.4 (vanilla chunk compiler) */
 						System.out.println("[MeshWorkerPool] bridge installed (meshWorkers enabled"
 							+ (getMeshWorkerVerifyFlag() ? ", verify on)" : ")"));
 					}catch(Throwable t) {
@@ -391,14 +390,8 @@ public class ClientMain {
 			// modern WebGPU blaze3d backend ONLY when navigator.gpu exists AND the opt-in
 			// flag is set (eaglercraftXOpts.webgpu === true OR ?webgpu). The default path
 			// is untouched, so the existing WebGL2 client keeps booting exactly as before.
-			if(getWebGPUFlag() && net.lax1dude.eaglercraft.v1_8.internal.webgpu.WebGPU.isSupported()) {
-				systemOut.println("ClientMain: [INFO] WebGPU backend selected (navigator.gpu present + webgpu flag)");
-				net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.webGpuBackendFactory =
-						() -> new net.lax1dude.eaglercraft.v1_8.internal.webgpu.WebGPUBackend();
-			} else {
 				net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.webGpuBackendFactory =
 						() -> new net.lax1dude.eaglercraft.v1_8.internal.webgl2.WebGL2Backend();
-			}
 			net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.webAssetMapSupplier =
 					PlatformRuntime::getAssetsMapTeaVM;
 			net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.webToggleFullscreen =

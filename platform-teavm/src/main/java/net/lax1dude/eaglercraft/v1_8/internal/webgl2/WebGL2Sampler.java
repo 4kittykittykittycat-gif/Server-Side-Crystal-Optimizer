@@ -24,7 +24,7 @@ import org.teavm.jso.webgl.WebGLSampler;
  * port. Anisotropy is applied via EXT_texture_filter_anisotropic when the
  * extension is present (device enables it and clamps maxAnisotropy).
  */
-public class WebGL2Sampler extends GpuSampler {
+public class WebGL2Sampler implements GpuSampler {
 
 	private final WebGL2RenderingContextExt gl;
 	private final WebGLSampler id;

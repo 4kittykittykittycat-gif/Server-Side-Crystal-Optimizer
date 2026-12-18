@@ -23,7 +23,7 @@ import org.teavm.jso.webgl.WebGLTexture;
  * caching per-attachment FBOs (documented deviation). A view refcount keeps the
  * GL object alive while any GpuTextureView references it.
  */
-public class WebGL2Texture extends GpuTexture {
+public class WebGL2Texture extends com.mojang.renderpearl.backend.common.BaseGpuTexture {
 
 	private final WebGL2RenderingContextExt gl;
 	final WebGLTexture id;

@@ -27,7 +27,7 @@ import org.teavm.jso.webgl.WebGLBuffer;
  * getBufferSubData. persistentMapping is reported false so the command encoder
  * picks the host-buffer Fallback transient path (WebGL2TransientMemory).
  */
-public class WebGL2Buffer extends GpuBuffer {
+public class WebGL2Buffer extends com.mojang.renderpearl.backend.common.BaseGpuBuffer {
 
 	private final WebGL2RenderingContextExt gl;
 	private final WebGLBuffer handle;
@@ -76,7 +76,7 @@ public class WebGL2Buffer extends GpuBuffer {
 		return this.target;
 	}
 
-	void checkCanBeUsed() {
+	public void checkCanBeUsed() {
 		if (this.mappingRefCount != 0) {
 			throw new IllegalStateException("Attempt to use buffer while mapped (WebGL2 has no persistent mapping)");
 		}

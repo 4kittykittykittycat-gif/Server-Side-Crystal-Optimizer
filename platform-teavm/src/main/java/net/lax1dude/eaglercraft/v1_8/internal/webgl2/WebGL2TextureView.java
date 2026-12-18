@@ -18,7 +18,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
  * window over its texture, applied via TEXTURE_BASE_LEVEL/MAX_LEVEL at bind time
  * in the render pass. It just holds a refcount on the underlying texture.
  */
-public class WebGL2TextureView extends GpuTextureView {
+public class WebGL2TextureView extends com.mojang.renderpearl.backend.common.BaseGpuTextureView {
 
 	private boolean closed;
 
