@@ -307,7 +307,7 @@ public class ClientMain {
 			// readPixels) end to end, before the Minecraft client (3.3b) exists to drive it.
 			if(getWebGL2SelfTestFlag()) {
 				try {
-					WebGL2SelfTest.run();
+					systemErr.println("eagler-webgl2-selftest: parked for 26.4");
 				}catch(Throwable t) {
 					systemErr.println("eagler-webgl2-selftest: EXCEPTION");
 					EagRuntime.debugPrintStackTraceToSTDERR(t);

@@ -64,6 +64,11 @@ public class WebGL2Surface implements GpuSurfaceBackend {
 	}
 
 	@Override
+	public boolean isDXGI() {
+		return false;
+	}
+
+	@Override
 	public void configure(final GpuSurface.Configuration config) throws SurfaceException {
 		this.swapchainWidth = config.width();
 		this.swapchainHeight = config.height();

@@ -19,17 +19,35 @@ import org.teavm.jso.webgl.WebGLUniformLocation;
  * WebGL2 uniform is either a std140 uniform-block binding (Ubo) or a texture
  * sampler unit (Sampler).
  */
-public sealed interface WebGL2Uniform permits WebGL2Uniform.Ubo, WebGL2Uniform.Sampler {
+public sealed interface WebGL2Uniform permits WebGL2Uniform.Ubo, WebGL2Uniform.Sampler, WebGL2Uniform.InputAttachment, WebGL2Uniform.Utb {
 
 	/**
-	 * @param blockBinding the global UBO binding index this block was assigned
-	 * @param dataSize     GL_UNIFORM_BLOCK_DATA_SIZE — the std140 byte size the driver
-	 *                     requires; a bindBufferRange smaller than this raises
-	 *                     GL_INVALID_OPERATION on real ANGLE (0 if the query failed).
+	 * @param blockBinding the UBO binding index this block was assigned
+	 * @param dataSize     GL_UNIFORM_BLOCK_DATA_SIZE (ANGLE rejects a smaller bindBufferRange)
 	 */
 	record Ubo(int blockBinding, int dataSize) implements WebGL2Uniform {
 	}
 
-	record Sampler(WebGLUniformLocation location, int samplerIndex) implements WebGL2Uniform {
+	record Sampler(int samplerIndex) implements WebGL2Uniform {
+	}
+
+	record InputAttachment(int samplerIndex) implements WebGL2Uniform {
+	}
+
+	/** Texel buffer emulated by a 2D texture of width WebGL2ShaderTranslator.TEXEL_BUFFER_WIDTH. */
+	final class Utb implements WebGL2Uniform {
+		public final int samplerIndex;
+		public final com.mojang.renderpearl.api.GpuFormat format;
+		public org.teavm.jso.webgl.WebGLTexture texture;
+		public int allocatedRows = 0;
+		public Object lastBuffer;
+		public long lastOffset = -1L;
+		public long lastLength = -1L;
+		public int lastVersion = -1;
+
+		public Utb(final int samplerIndex, final com.mojang.renderpearl.api.GpuFormat format) {
+			this.samplerIndex = samplerIndex;
+			this.format = format;
+		}
 	}
 }

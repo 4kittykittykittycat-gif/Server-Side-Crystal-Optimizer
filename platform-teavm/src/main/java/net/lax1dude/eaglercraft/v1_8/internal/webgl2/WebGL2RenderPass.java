@@ -7,77 +7,64 @@
  * IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
  * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES.
  */
-
 package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
-import java.nio.IntBuffer;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.function.Supplier;
-
-import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.commands.GpuQueryPool;
-import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
+import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
 import com.mojang.renderpearl.backend.api.RenderPassBackend;
 import com.mojang.renderpearl.util.ScissorState;
-import com.mojang.renderpearl.api.textures.GpuSampler;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
-
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
 import org.lwjgl.PointerBuffer;
 
-/**
- * Phase 3.3a WebGL2 RenderPassBackend, ported from
- * com.mojang.renderpearl.backend.opengl.GlRenderPass. State tracking (pipeline / vertex+index
- * buffers / uniforms / samplers / scissor / dirty set) is identical; the actual
- * draw is handed to WebGL2CommandEncoder which folds baseVertex into the vertex
- * attribute offsets (recon work item 4).
- *
- * multiDraw* / drawIndirect / drawIndexedIndirect throw UnsupportedOperationException
- * (DeviceFeatures report those false, so the public RenderPass wrappers reject the
- * calls before they ever reach this backend). drawMultipleIndexed is NOT feature-
- * gated (the terrain renderer uses it), so it is implemented as a per-draw CPU
- * loop, exactly like GlCommandEncoder.executeDrawMultiple.
- */
+/** Eagler 26.4: WebGL2 render pass, ported from the 26.4 GlRenderPass. */
 public class WebGL2RenderPass implements RenderPassBackend {
 
 	private final WebGL2CommandEncoder encoder;
 	private final WebGL2Device device;
-	private final boolean hasDepthTexture;
 	private final ScissorState defaultScissorState;
+	private final RenderPassLayout layout;
+	private int currentSubpass = 0;
 
 	protected WebGL2RenderPipeline pipeline;
-	protected final GpuBufferSlice[] vertexBuffers = new GpuBufferSlice[16];
+	protected final GpuBufferSlice[] vertexBuffers = new GpuBufferSlice[CompiledRenderPipeline.CreateInfo.MAX_VERTEX_BUFFERS];
 	protected boolean vertexBufferDirty = true;
 	protected GpuBuffer indexBuffer;
 	protected IndexType indexType = IndexType.INT;
 	private final ScissorState scissorState = new ScissorState();
-	protected final HashMap<String, GpuBufferSlice> uniforms = new HashMap<>();
-	protected final HashMap<String, TextureViewAndSampler> samplers = new HashMap<>();
-	protected final Set<String> dirtyUniforms = new HashSet<>();
-	protected final int colorAttachmentCount;
+	protected boolean scissorStateDirty = true;
+	protected final List<Object> uniforms = new ArrayList<>();
+	protected boolean[] dirtyUniforms = new boolean[0];
+	protected boolean anyUniformDirty = false;
+	protected boolean pipelineDirty = true;
 
-	public WebGL2RenderPass(final WebGL2CommandEncoder encoder, final WebGL2Device device, final boolean hasDepthTexture,
-			final int colorAttachmentCount, final ScissorState defaultScissorState) {
+	public WebGL2RenderPass(final WebGL2CommandEncoder encoder, final WebGL2Device device, final ScissorState defaultScissorState,
+			final RenderPassLayout layout) {
 		this.encoder = encoder;
 		this.device = device;
-		this.hasDepthTexture = hasDepthTexture;
-		this.colorAttachmentCount = colorAttachmentCount;
 		this.defaultScissorState = defaultScissorState;
 		this.scissorState.setFrom(defaultScissorState);
+		this.layout = layout;
 	}
 
-	public boolean hasDepthTexture() {
-		return this.hasDepthTexture;
+	@Override
+	public void nextSubpass() {
+		this.currentSubpass++;
+		this.encoder.beginSubpass(this.layout, this.currentSubpass);
+		this.pipelineDirty = true;
+		this.scissorStateDirty = true;
 	}
 
 	@Override
 	public void pushDebugGroup(final Supplier<String> label) {
-		// KHR_debug is absent on WebGL2 (recon §3) — no-op.
 	}
 
 	@Override
@@ -85,44 +72,55 @@ public class WebGL2RenderPass implements RenderPassBackend {
 	}
 
 	@Override
-	public void setPipeline(final RenderPipeline pipeline) {
-		if (this.pipeline == null || this.pipeline.info() != pipeline) {
-			this.dirtyUniforms.addAll(this.uniforms.keySet());
-			this.dirtyUniforms.addAll(this.samplers.keySet());
+	public void setPipeline(final BackendRenderPipeline pipeline) {
+		if (!(pipeline instanceof WebGL2RenderPipeline webglPipeline)) {
+			throw new IllegalArgumentException("Pipeline must be instance of WebGL2RenderPipeline");
 		}
-		this.pipeline = this.device.getOrCompilePipeline(pipeline);
-	}
-
-	@Override
-	public void bindTexture(final String name, final GpuTextureView textureView, final GpuSampler sampler) {
-		if (sampler == null) {
-			this.samplers.remove(name);
-		} else {
-			this.samplers.put(name, new TextureViewAndSampler((WebGL2TextureView) textureView, (WebGL2Sampler) sampler));
+		if (this.pipeline != webglPipeline) {
+			int count = webglPipeline.program().maxUniformBinding() + 1;
+			this.uniforms.clear();
+			for (int i = 0; i < count; i++) {
+				this.uniforms.add(null);
+			}
+			this.dirtyUniforms = new boolean[count];
+			java.util.Arrays.fill(this.dirtyUniforms, true);
+			this.anyUniformDirty = true;
+			this.pipelineDirty = true;
 		}
-		this.dirtyUniforms.add(name);
+		this.pipeline = webglPipeline;
+		this.vertexBufferDirty = true;
 	}
 
 	@Override
-	public void setUniform(final String name, final GpuBuffer value) {
-		this.uniforms.put(name, value.slice());
-		this.dirtyUniforms.add(name);
+	public void setUniform(final int index, final Object value) {
+		if (index < 0 || index >= this.uniforms.size()) {
+			return;
+		}
+		this.uniforms.set(index, value);
+		this.dirtyUniforms[index] = true;
+		this.anyUniformDirty = true;
 	}
 
 	@Override
-	public void setUniform(final String name, final GpuBufferSlice value) {
-		this.uniforms.put(name, value);
-		this.dirtyUniforms.add(name);
+	public void pushConstants(final ByteBuffer value) {
+		// No 26.4 vanilla shader declares push constants; WebGL2 has none.
+	}
+
+	@Override
+	public void setViewport(final int x, final int y, final int width, final int height) {
+		this.device.gl().viewport(x, y, width, height);
 	}
 
 	@Override
 	public void enableScissor(final int x, final int y, final int width, final int height) {
 		this.scissorState.enable(x, y, width, height);
+		this.scissorStateDirty = true;
 	}
 
 	@Override
 	public void disableScissor() {
 		this.scissorState.setFrom(this.defaultScissorState);
+		this.scissorStateDirty = true;
 	}
 
 	public boolean isScissorEnabled() {
@@ -147,12 +145,8 @@ public class WebGL2RenderPass implements RenderPassBackend {
 
 	@Override
 	public void setVertexBuffer(final int slot, final GpuBufferSlice vertexBuffer) {
-		GpuBuffer inputBuffer = vertexBuffer != null ? vertexBuffer.buffer() : null;
-		GpuBuffer existingBuffer = this.vertexBuffers[slot] != null ? this.vertexBuffers[slot].buffer() : null;
-		long inputOffset = vertexBuffer != null ? vertexBuffer.offset() : 0L;
-		long existingOffset = this.vertexBuffers[slot] != null ? this.vertexBuffers[slot].offset() : 0L;
-		this.vertexBufferDirty |= inputBuffer != existingBuffer || inputOffset != existingOffset;
 		this.vertexBuffers[slot] = vertexBuffer;
+		this.vertexBufferDirty = true;
 	}
 
 	@Override
@@ -163,57 +157,62 @@ public class WebGL2RenderPass implements RenderPassBackend {
 
 	@Override
 	public void drawIndexed(final int indexCount, final int instanceCount, final int firstIndex, final int vertexOffset, final int firstInstance) {
-		this.encoder.executeDraw(this, vertexOffset, firstIndex, indexCount, this.indexType, instanceCount, firstInstance);
+		this.encoder.executeDraw(this, vertexOffset, firstIndex, indexCount, this.indexType, instanceCount);
 	}
-
-	@Override
-	public void draw(final int vertexCount, final int instanceCount, final int firstVertex, final int firstInstance) {
-		this.encoder.executeDraw(this, firstVertex, 0, vertexCount, null, instanceCount, firstInstance);
-	}
-
-	@Override
-	public <T> void drawMultipleIndexed(final Collection<RenderPass.Draw<T>> draws, final GpuBuffer defaultIndexBuffer,
-			final IndexType defaultIndexType, final Collection<String> dynamicUniforms, final T uniformArgument) {
-		this.encoder.executeDrawMultiple(this, draws, defaultIndexBuffer, defaultIndexType, uniformArgument);
-	}
-
-	// ==== unsupported GPU multi-draw / indirect paths (DeviceFeatures all false) ====
 
 	@Override
 	public void multiDrawIndexed(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount) {
-		throw new UnsupportedOperationException("eagler-webgl2: multiDrawDirectInterleaved is unsupported on WebGL2");
+		// interleaved {indexCount, firstIndex, vertexOffset} triples (feature disabled on WebGL2; emulated anyway)
+		for (int i = 0; i < drawCount; i++) {
+			int base = drawParameters.position() + i * 3;
+			this.encoder.executeDraw(this, drawParameters.get(base + 2), drawParameters.get(base + 1), drawParameters.get(base), this.indexType,
+					instanceCount);
+		}
 	}
 
 	@Override
-	public void multiDrawIndexed(final PointerBuffer firstIndexOffsets, final IntBuffer indexCounts, final IntBuffer vertexOffsets, final int drawCount) {
-		throw new UnsupportedOperationException("eagler-webgl2: multiDrawDirectSeparate is unsupported on WebGL2");
+	public void multiDrawIndexed(final PointerBuffer firstIndexOffsets, final IntBuffer indexCounts, final IntBuffer vertexOffsets,
+			final int drawCount) {
+		int bytes = this.indexType.bytes;
+		for (int i = 0; i < drawCount; i++) {
+			int firstIndex = (int) (firstIndexOffsets.get(firstIndexOffsets.position() + i) / bytes);
+			this.encoder.executeDraw(this, vertexOffsets.get(vertexOffsets.position() + i), firstIndex, indexCounts.get(indexCounts.position() + i),
+					this.indexType, 1);
+		}
 	}
 
 	@Override
 	public void drawIndexedIndirect(final GpuBufferSlice commands, final int drawCount) {
-		throw new UnsupportedOperationException("eagler-webgl2: drawIndexedIndirect is unsupported on WebGL2");
+		throw new UnsupportedOperationException("WebGL2 does not support indirect draws");
+	}
+
+	@Override
+	public void draw(final int vertexCount, final int instanceCount, final int firstVertex, final int firstInstance) {
+		this.encoder.executeDraw(this, firstVertex, 0, vertexCount, null, instanceCount);
 	}
 
 	@Override
 	public void multiDraw(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount) {
-		throw new UnsupportedOperationException("eagler-webgl2: multiDrawDirectInterleaved is unsupported on WebGL2");
+		for (int i = 0; i < drawCount; i++) {
+			int base = drawParameters.position() + i * 2;
+			this.encoder.executeDraw(this, drawParameters.get(base + 1), 0, drawParameters.get(base), null, instanceCount);
+		}
 	}
 
 	@Override
 	public void multiDraw(final IntBuffer firstVertices, final IntBuffer vertexCounts, final int drawCount) {
-		throw new UnsupportedOperationException("eagler-webgl2: multiDrawDirectSeparate is unsupported on WebGL2");
+		for (int i = 0; i < drawCount; i++) {
+			this.encoder.executeDraw(this, firstVertices.get(firstVertices.position() + i), 0, vertexCounts.get(vertexCounts.position() + i), null, 1);
+		}
 	}
 
 	@Override
 	public void drawIndirect(final GpuBufferSlice commands, final int drawCount) {
-		throw new UnsupportedOperationException("eagler-webgl2: drawIndirect is unsupported on WebGL2");
+		throw new UnsupportedOperationException("WebGL2 does not support indirect draws");
 	}
 
 	@Override
 	public void writeTimestamp(final GpuQueryPool pool, final int index) {
 		((WebGL2QueryPool) pool).writeTimestamp(index);
-	}
-
-	protected record TextureViewAndSampler(WebGL2TextureView view, WebGL2Sampler sampler) {
 	}
 }

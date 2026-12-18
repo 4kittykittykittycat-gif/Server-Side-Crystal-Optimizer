@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
@@ -149,62 +148,59 @@ public class WebGL2Program implements AutoCloseable {
 		}
 	}
 
-	/** Ported from GlProgram.setupBindGroupLayouts, minus the TEXEL_BUFFER branch. */
-	public void setupBindGroupLayouts(final List<BindGroupLayout> bindGroupLayouts) {
-		BindGroupLayout.ensureCompatible(bindGroupLayouts);
-		List<BindGroupLayout.UniformDescription> uniforms = BindGroupLayout.flattenUniforms(bindGroupLayouts);
-		List<String> samplers = BindGroupLayout.flattenSamplers(bindGroupLayouts);
+	private WebGL2Uniform[] uniformsByBinding = new WebGL2Uniform[0];
+
+	public WebGL2Uniform getUniform(final int binding) {
+		return binding >= 0 && binding < this.uniformsByBinding.length ? this.uniformsByBinding[binding] : null;
+	}
+
+	public int maxUniformBinding() {
+		return this.uniformsByBinding.length - 1;
+	}
+
+	/**
+	 * Ported from 26.4 GlProgram.setupBindGroupLayouts. Desktop renames every uniform to
+	 * _uniform_00_NN via spvc; the browser keeps the original GLSL names, so lookups are by name.
+	 */
+	public void setupUniforms(final List<com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline.CreateInfo.Uniform> uniforms) {
 		int nextUboBinding = 0;
 		int nextSamplerIndex = 0;
-
-		for (BindGroupLayout.UniformDescription uniformDescription : uniforms) {
-			String uniformName = uniformDescription.name();
-			switch (uniformDescription.type()) {
+		int maxBinding = -1;
+		for (com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline.CreateInfo.Uniform u : uniforms) {
+			maxBinding = Math.max(maxBinding, u.binding());
+		}
+		this.uniformsByBinding = new WebGL2Uniform[maxBinding + 1];
+		this.gl.useProgram(this.programId);
+		for (com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline.CreateInfo.Uniform desc : uniforms) {
+			String uniformName = desc.name();
+			WebGL2Uniform uniform = null;
+			switch (desc.type()) {
 				case UNIFORM_BUFFER -> {
 					int index = this.gl.getUniformBlockIndex(this.programId, uniformName);
-					// getUniformBlockIndex returns GL_INVALID_INDEX (0xFFFFFFFF) for a
-					// block the linker dropped. On desktop LWJGL that's a signed int
-					// (-1); the browser hands back the *unsigned* 4294967295, so the
-					// upstream `index != -1` guard let an invalid index through to
-					// uniformBlockBinding -> INVALID_VALUE (GL 1281), which then sat
-					// sticky and got misattributed to the next getError() (a texture
-					// upload). Mask to unsigned so both encodings are rejected.
+					// GL_INVALID_INDEX arrives unsigned (4294967295) in browsers.
 					if ((index & 0xFFFFFFFFL) != 0xFFFFFFFFL) {
 						int uboBinding = nextUboBinding++;
 						this.gl.uniformBlockBinding(this.programId, index, uboBinding);
-						int dataSize = this.gl.getActiveUniformBlockParameteri(this.programId, index,
-								WebGL2Const.GL_UNIFORM_BLOCK_DATA_SIZE);
-						this.uniformsByName.put(uniformName, new WebGL2Uniform.Ubo(uboBinding, dataSize));
+						int dataSize = this.gl.getActiveUniformBlockParameteri(this.programId, index, WebGL2Const.GL_UNIFORM_BLOCK_DATA_SIZE);
+						uniform = new WebGL2Uniform.Ubo(uboBinding, dataSize);
 					}
 				}
-				case TEXEL_BUFFER -> {
-					// WebGL2 has no texel buffers; the recon rewrites the only consumer
-					// (clouds isamplerBuffer) out of the web shader set.
-					System.err.println("eagler-webgl2: TEXEL_BUFFER uniform '" + uniformName
-							+ "' is unsupported on WebGL2 (TODO 3.3b: clouds rewrite)");
+				case TEXEL_BUFFER, COMBINED_IMAGE_SAMPLER, INPUT_ATTACHMENT -> {
+					WebGLUniformLocation location = this.gl.getUniformLocation(this.programId, uniformName);
+					if (location != null) {
+						int samplerIndex = nextSamplerIndex++;
+						this.gl.uniform1i(location, samplerIndex);
+						uniform = switch (desc.type()) {
+							case TEXEL_BUFFER -> new WebGL2Uniform.Utb(samplerIndex, desc.gpuFormat());
+							case INPUT_ATTACHMENT -> new WebGL2Uniform.InputAttachment(samplerIndex);
+							default -> new WebGL2Uniform.Sampler(samplerIndex);
+						};
+					}
 				}
 			}
+			this.uniformsByBinding[desc.binding()] = uniform;
 		}
-
-		for (String sampler : samplers) {
-			WebGLUniformLocation location = this.gl.getUniformLocation(this.programId, sampler);
-			if (location != null) {
-				int samplerIndex = nextSamplerIndex++;
-				this.uniformsByName.put(sampler, new WebGL2Uniform.Sampler(location, samplerIndex));
-			}
-		}
-
-		int totalDefinedBlocks = this.gl.getProgramParameteri(this.programId, WebGL2Const.GL_ACTIVE_UNIFORM_BLOCKS);
-		for (int i = 0; i < totalDefinedBlocks; i++) {
-			String name = this.gl.getActiveUniformBlockName(this.programId, i);
-			if (!this.uniformsByName.containsKey(name) && !samplers.contains(name) && BUILT_IN_UNIFORMS.contains(name)) {
-				int uboBinding = nextUboBinding++;
-				this.gl.uniformBlockBinding(this.programId, i, uboBinding);
-				int dataSize = this.gl.getActiveUniformBlockParameteri(this.programId, i,
-						WebGL2Const.GL_UNIFORM_BLOCK_DATA_SIZE);
-				this.uniformsByName.put(name, new WebGL2Uniform.Ubo(uboBinding, dataSize));
-			}
-		}
+		this.gl.useProgram(null);
 	}
 
 	@Override

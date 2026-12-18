@@ -10,24 +10,18 @@
 
 package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
-import com.mojang.blaze3d.GLFWErrorCapture;
-import com.mojang.renderpearl.api.device.GpuDebugOptions;
-import com.mojang.blaze3d.pipeline.ShaderSource;
 import com.mojang.renderpearl.api.device.BackendCreationException;
 import com.mojang.renderpearl.api.device.GpuBackend;
+import com.mojang.renderpearl.api.device.GpuDebugOptions;
 import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.frontend.FrontendGpuDevice;
 
 import net.lax1dude.eaglercraft.v1_8.internal.PlatformRuntime;
 
-/**
- * Phase 3.3a WebGL2 GpuBackend factory, ported from
- * com.mojang.renderpearl.backend.opengl.GlBackend. This is the entry point the game-side
- * selection seam (PreferredGraphicsApi.getBackendsToTry, under the web flag) will
- * choose in Phase 3.3b. setWindowHints / handleWindowCreationErrors are the GLFW
- * coupling points that the browser build stubs (TODO 3.3b). createDevice acquires
- * the WebGL2 context from PlatformRuntime and wraps a WebGL2Device.
- */
+/** Eagler 26.4: the browser's only GPU backend. The "window" is the page canvas (handle 1). */
 public class WebGL2Backend implements GpuBackend {
+
+	public static final long CANVAS_WINDOW_HANDLE = 1L;
 
 	@Override
 	public String getName() {
@@ -35,22 +29,28 @@ public class WebGL2Backend implements GpuBackend {
 	}
 
 	@Override
-	public void setWindowHints() {
-		// No GLFW window hints in the browser. TODO(3.3b): GLFW window/hint stubs.
+	public void loadLibrary() throws BackendCreationException {
+		if (PlatformRuntime.getWebGL2Context() == null) {
+			throw new BackendCreationException("WebGL 2.0 is not supported by this browser", BackendCreationException.Reason.OPENGL_MISSING);
+		}
 	}
 
 	@Override
-	public void handleWindowCreationErrors(final GLFWErrorCapture.Error error) throws BackendCreationException {
-		throw new BackendCreationException("Failed to create WebGL2 context", BackendCreationException.Reason.OTHER);
+	public void unloadLibrary() {
 	}
 
 	@Override
-	public GpuDevice createDevice(final long window, final ShaderSource defaultShaderSource, final GpuDebugOptions debugOptions,
-			final Runnable criticalShaderLoader) throws BackendCreationException {
+	public long createWindow(final String title, final int width, final int height, final long flags) {
+		return CANVAS_WINDOW_HANDLE;
+	}
+
+	@Override
+	public GpuDevice createDevice(final String applicationName, final int applicationVersion, final GpuDebugOptions debugOptions)
+			throws BackendCreationException {
 		WebGL2RenderingContextExt gl = PlatformRuntime.getWebGL2Context();
 		if (gl == null) {
 			throw new BackendCreationException("WebGL 2.0 is not supported by this browser", BackendCreationException.Reason.OPENGL_MISSING);
 		}
-		return new GpuDevice(new WebGL2Device(gl, defaultShaderSource, debugOptions), criticalShaderLoader);
+		return new FrontendGpuDevice(new WebGL2Device(gl, debugOptions), debugOptions);
 	}
 }

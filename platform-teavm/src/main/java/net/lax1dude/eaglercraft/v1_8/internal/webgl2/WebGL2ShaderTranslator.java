@@ -44,34 +44,133 @@ public final class WebGL2ShaderTranslator {
 	 * @param type   VERTEX or FRAGMENT (controls the precision block injected).
 	 * @return GLSL ES 3.00 source ready for glShaderSource.
 	 */
-	public static String translate(final String source, final ShaderType type) {
-		validateCompatible(source);
-		String precision = type == ShaderType.FRAGMENT ? FRAGMENT_PRECISION : VERTEX_PRECISION;
-		int versionIdx = source.indexOf("#version");
+	private static final String SAMPLER_PRECISION =
+			"precision highp sampler2D;\nprecision highp isampler2D;\nprecision highp usampler2D;\nprecision highp samplerCube;\n"
+			+ "precision highp sampler3D;\nprecision highp sampler2DArray;\nprecision highp sampler2DShadow;\n";
+
+	/** Width (in texels) of the 2D textures that emulate texel buffers. Must match WebGL2CommandEncoder. */
+	public static final int TEXEL_BUFFER_WIDTH = 4096;
+
+	private static final String TEXEL_BUFFER_HELPERS =
+			"vec4 _eagler_tbFetch(highp sampler2D s, int i) { return texelFetch(s, ivec2(i & 4095, i >> 12), 0); }\n"
+			+ "ivec4 _eagler_tbFetch(highp isampler2D s, int i) { return texelFetch(s, ivec2(i & 4095, i >> 12), 0); }\n"
+			+ "uvec4 _eagler_tbFetch(highp usampler2D s, int i) { return texelFetch(s, ivec2(i & 4095, i >> 12), 0); }\n";
+
+	private static final java.util.regex.Pattern VARYING = java.util.regex.Pattern.compile(
+			"layout\\s*\\(\\s*location\\s*=\\s*(\\d+)\\s*\\)\\s*((?:(?:flat|smooth|noperspective|centroid|highp|mediump|lowp)\\s+)*)(in|out)\\s+(\\w+)\\s+(\\w+)");
+	private static final java.util.regex.Pattern SUBPASS_DECL = java.util.regex.Pattern.compile(
+			"layout\\s*\\(\\s*input_attachment_index\\s*=\\s*\\d+\\s*\\)\\s*uniform\\s+subpassInput\\s+(\\w+)\\s*;");
+	private static final java.util.regex.Pattern SUBPASS_LOAD = java.util.regex.Pattern.compile("subpassLoad\\s*\\(\\s*(\\w+)\\s*\\)");
+	private static final java.util.regex.Pattern BUFFER_SAMPLER_VAR = java.util.regex.Pattern.compile("\\b([iu]?)samplerBuffer\\s+(\\w+)");
+
+	/**
+	 * Rewrites the 26.4 Vulkan-flavoured GLSL 330 dialect (written for shaderc) into GLSL ES 3.00:
+	 * varyings are matched by location (renamed to _eagler_vN since WebGL matches by name),
+	 * gl_VertexIndex/gl_InstanceIndex map to their GL names, subpass inputs become sampler2D
+	 * texelFetch at gl_FragCoord, and texel buffers become 2D textures of fixed width.
+	 */
+	public static String rewriteDialect(final String source, final ShaderType type) {
+		String code = stripComments(source);
+		StringBuilder kept = new StringBuilder(code.length());
+		for (String line : code.split("\n", -1)) {
+			String t = line.trim();
+			if (t.startsWith("#extension") && (t.contains("GL_ARB_") || t.contains("GL_EXT_") || t.contains("GL_GOOGLE_"))) {
+				continue;
+			}
+			kept.append(line).append('\n');
+		}
+		code = kept.toString();
+		code = code.replaceAll("\\bgl_VertexIndex\\b", "gl_VertexID").replaceAll("\\bgl_InstanceIndex\\b", "gl_InstanceID");
+
+		// varyings: vertex outputs and fragment inputs. Vertex inputs and fragment outputs keep layout(location).
+		String varyingQualifier = type == ShaderType.VERTEX ? "out" : type == ShaderType.FRAGMENT ? "in" : null;
+		java.util.Map<String, String> renames = new java.util.LinkedHashMap<>();
+		if (varyingQualifier != null) {
+			java.util.regex.Matcher m = VARYING.matcher(code);
+			StringBuilder sb = new StringBuilder();
+			while (m.find()) {
+				if (m.group(3).equals(varyingQualifier)) {
+					String newName = "_eagler_v" + m.group(1);
+					renames.put(m.group(5), newName);
+					m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(m.group(2) + m.group(3) + " " + m.group(4) + " " + newName));
+				} else {
+					m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(m.group(0)));
+				}
+			}
+			m.appendTail(sb);
+			code = sb.toString();
+			for (java.util.Map.Entry<String, String> e : renames.entrySet()) {
+				code = code.replaceAll("(?<![.\\w])" + java.util.regex.Pattern.quote(e.getKey()) + "\\b",
+						java.util.regex.Matcher.quoteReplacement(e.getValue()));
+			}
+		}
+
+		// subpass inputs
+		code = SUBPASS_DECL.matcher(code).replaceAll("uniform highp sampler2D $1;");
+		code = SUBPASS_LOAD.matcher(code).replaceAll("texelFetch($1, ivec2(gl_FragCoord.xy), 0)");
+
+		// texel buffers
+		boolean usesTexelBuffers = false;
+		java.util.Set<String> bufferNames = new java.util.HashSet<>();
+		java.util.regex.Matcher bm = BUFFER_SAMPLER_VAR.matcher(code);
+		while (bm.find()) {
+			bufferNames.add(bm.group(2));
+			usesTexelBuffers = true;
+		}
+		if (usesTexelBuffers) {
+			code = code.replaceAll("\\busamplerBuffer\\b", "usampler2D").replaceAll("\\bisamplerBuffer\\b", "isampler2D")
+					.replaceAll("\\bsamplerBuffer\\b", "sampler2D");
+			for (String name : bufferNames) {
+				code = code.replaceAll("\\btexelFetch\\s*\\(\\s*" + java.util.regex.Pattern.quote(name) + "\\s*,", "_eagler_tbFetch(" + name + ",");
+			}
+		}
+
+		int versionIdx = code.indexOf("#version");
+		String header;
+		String body;
 		if (versionIdx < 0) {
-			// no version directive at all — prepend a full ES header
-			return ES_HEADER + EAGLER_PACK_HEADER + precision + source;
+			header = "";
+			body = code;
+		} else {
+			int lineEnd = code.indexOf('\n', versionIdx);
+			header = code.substring(0, versionIdx);
+			body = lineEnd < 0 ? "" : code.substring(lineEnd + 1);
 		}
-
-		// find the end of the #version line
-		int lineEnd = source.indexOf('\n', versionIdx);
-		if (lineEnd < 0) {
-			lineEnd = source.length();
+		String precision = type == ShaderType.FRAGMENT ? FRAGMENT_PRECISION : VERTEX_PRECISION;
+		StringBuilder out = new StringBuilder(body.length() + 1024);
+		out.append(ES_HEADER).append(EAGLER_PACK_HEADER).append(header);
+		out.append("precision highp float;\nprecision highp int;\n").append(SAMPLER_PRECISION);
+		// helpers must come after any #define lines but before first use; a #version-relative
+		// position is safe because functions may be declared anywhere at global scope before use.
+		if (usesTexelBuffers) {
+			// insert after the last leading preprocessor line block
+			int insertAt = 0;
+			String[] lines = body.split("\n", -1);
+			int offset = 0;
+			for (String line : lines) {
+				String t = line.trim();
+				if (t.isEmpty() || t.startsWith("#")) {
+					offset += line.length() + 1;
+					continue;
+				}
+				break;
+			}
+			insertAt = Math.min(offset, body.length());
+			out.append(body, 0, insertAt).append(TEXEL_BUFFER_HELPERS).append(body.substring(insertAt));
+		} else {
+			out.append(body);
 		}
+		return out.toString();
+	}
 
-		String before = source.substring(0, versionIdx);
-		String after = lineEnd < source.length() ? source.substring(lineEnd + 1) : "";
-
-		StringBuilder sb = new StringBuilder(source.length() + 128);
-		sb.append(before);
-		sb.append(ES_HEADER);
-		sb.append(EAGLER_PACK_HEADER);
-		// only inject default precision if the shader doesn't set its own first
-		if (!after.contains("precision ")) {
-			sb.append(precision);
+	public static String translate(final String source, final ShaderType type) {
+		if (source == null) {
+			throw new IllegalArgumentException("shader source is null");
 		}
-		sb.append(after);
-		return sb.toString();
+		if (source.length() > MAX_SHADER_SOURCE_CHARS) {
+			throw new IllegalArgumentException("shader source exceeds the 2 MiB WebGL2 safety limit");
+		}
+		return rewriteDialect(source, type);
 	}
 
 	/**

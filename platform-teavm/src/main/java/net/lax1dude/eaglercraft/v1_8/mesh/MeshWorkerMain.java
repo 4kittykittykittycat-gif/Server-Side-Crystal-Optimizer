@@ -61,7 +61,6 @@ public class MeshWorkerMain {
 	private static final int KIND_TABLE_DELTA = 2;
 	private static boolean compileMode = false;
 	private static int pendingBinaryKind = KIND_JOB; // set by the preceding control message
-	private static MeshWorkerCompiler compiler = null;
 	// Pool results carry the job id beside the transferable payload.
 	private static boolean poolFraming = false;
 
@@ -112,15 +111,9 @@ public class MeshWorkerMain {
 		if (compileMode) {
 			return;
 		}
-		try {
-			// Bootstrap registries before resolving model ids.
-			MeshWorkerCompiler.bootstrapRegistries();
-			compiler = new MeshWorkerCompiler();
-			compileMode = true;
-			postSelfMeta("mesh-worker:compile-booted");
-		} catch (Throwable t) {
-			postSelfMeta("mesh-worker:compile-boot-error:" + t);
-		}
+		// Eagler 26.4: the off-thread mesh compiler is parked until it is ported; the
+		// client keeps compiling sections on the main thread.
+		postSelfMeta("mesh-worker:compile-boot-error:parked-for-26.4");
 	}
 
 	private static void onBinary(ArrayBuffer buf) {
@@ -140,45 +133,8 @@ public class MeshWorkerMain {
 			return;
 		}
 
-		// Compile mode.
-		if (pendingBinaryKind == KIND_MODEL_TABLE) {
-			pendingBinaryKind = KIND_JOB;
-			try {
-				compiler.setModelTable(in);
-				// Include the worker registry verification report.
-				postSelfMeta("mesh-worker:table-ready:" + in.length + "|" + ModelTableCodec.lastVerifyReport);
-			} catch (Throwable t) {
-				postSelfMeta("mesh-worker:table-error:" + t);
-			}
-			return;
-		}
-
-		if (pendingBinaryKind == KIND_TABLE_DELTA) {
-			pendingBinaryKind = KIND_JOB;
-			try {
-				// Message order applies the delta before dependent jobs.
-				compiler.mergeModelTable(in);
-				postSelfMeta("mesh-worker:delta-ready:" + in.length);
-			} catch (Throwable t) {
-				postSelfMeta("mesh-worker:table-error:delta:" + t);
-			}
-			return;
-		}
-
-		// A compile job.
-		try {
-			byte[] out = compiler.compile(in);
-			if (poolFraming) {
-				// Keep metadata outside the payload. Prefixing used to allocate a second
-				// result array and copy every vertex byte before the transferable copy.
-				postSelfJobTransfer(compiler.lastJobId, Int8Array.fromJavaArray(out).getBuffer());
-				return;
-			}
-			// Transfer detaches this fresh backing array.
-			postSelfBinaryTransfer(Int8Array.fromJavaArray(out).getBuffer());
-		} catch (Throwable t) {
-			postSelfMeta("mesh-worker:compile-error:" + t);
-		}
+		// Compile mode is unavailable in the 26.4 port (see enterCompileMode).
+		postSelfMeta("mesh-worker:compile-error:parked-for-26.4");
 	}
 
 }

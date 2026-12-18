@@ -135,6 +135,21 @@ public final class WebGL2Const {
 	public static final int GL_NO_ERROR = 0;
 	public static final int GL_OUT_OF_MEMORY = 1285;
 
+	public static int toGl(final com.mojang.renderpearl.api.pipeline.StencilTest.Op op) {
+		return switch (op) {
+			case KEEP -> 7680;
+			case ZERO -> 0;
+			case REPLACE -> 7681;
+			case INCREMENT_CLAMP -> 7682;
+			case DECREEMENT_CLAMP -> 7683;
+			case INVERT -> 5386;
+			case INCREMENT_WRAP -> 34055;
+			case DECREMENT_WRAP -> 34056;
+		};
+	}
+
+	public static final int GL_DEPTH_STENCIL_ATTACHMENT = 33306;
+	public static final int GL_STENCIL_BUFFER_BIT = 1024;
 	public static int toGl(final CompareOp compareOp) {
 		return switch (compareOp) {
 			case ALWAYS_PASS -> 519;

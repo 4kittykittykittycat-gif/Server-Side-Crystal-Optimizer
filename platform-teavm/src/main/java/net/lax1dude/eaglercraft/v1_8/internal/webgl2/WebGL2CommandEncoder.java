@@ -32,6 +32,9 @@ import com.mojang.renderpearl.backend.api.RenderPassBackend;
 import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.util.ScissorState;
+import com.mojang.renderpearl.util.TextureViewAndSampler;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.renderpearl.api.buffers.TransientMemory;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
@@ -66,10 +69,13 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 	private final WebGLFramebuffer readFbo;
 	private final WebGLFramebuffer drawFbo;
 
-	private RenderPipeline lastPipeline;
-	private WebGL2Program lastProgram;
-	private WebGL2VertexArray.Entry lastVertexArray;
+	private WebGL2RenderPipeline lastPipeline;
+	private Object lastProgram;
+	private Object lastVertexArray;
 	private int lastDrawBufferCount = -1;
+	private final List<WebGL2TextureView> renderPassAttachments = new ArrayList<>();
+	private int boundColorCount = 0;
+	private boolean boundDepthStencil = false;
 
 	protected WebGL2CommandEncoder(final WebGL2Device device) {
 		this.device = device;
@@ -134,82 +140,128 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 
 	private void bindColorDepthFbo(final WebGLFramebuffer fbo, final int target, final List<WebGL2Texture> colors, final int colorMipLevel,
 			final WebGL2Texture depth, final int depthMipLevel) {
-		// A new pass, copy or texture clear owns a new framebuffer state epoch.
-		// This also covers clearDepthTexture's temporary NONE draw-buffer list.
 		this.lastDrawBufferCount = -1;
 		this.gl.bindFramebuffer(target, fbo);
-		for (int i = 0; i < colors.size(); i++) {
-			WebGL2Texture c = colors.get(i);
-			this.gl.framebufferTexture2D(target, WebGL2Const.GL_COLOR_ATTACHMENT0 + i, WebGL2Const.GL_TEXTURE_2D, c == null ? null : c.id, colorMipLevel);
+		int n = Math.max(colors.size(), fbo == this.drawFbo ? this.boundColorCount : 8);
+		for (int i = 0; i < n; i++) {
+			WebGL2Texture c = i < colors.size() ? colors.get(i) : null;
+			this.gl.framebufferTexture2D(target, WebGL2Const.GL_COLOR_ATTACHMENT0 + i, WebGL2Const.GL_TEXTURE_2D, c == null ? null : c.id,
+					colorMipLevel);
 		}
-		this.gl.framebufferTexture2D(target, WebGL2Const.GL_DEPTH_ATTACHMENT, WebGL2Const.GL_TEXTURE_2D, depth == null ? null : depth.id, depthMipLevel);
+		if (fbo == this.drawFbo) {
+			this.boundColorCount = colors.size();
+		}
+		boolean stencil = depth != null && depth.getFormat().hasStencilAspect();
+		if (stencil) {
+			this.gl.framebufferTexture2D(target, WebGL2Const.GL_DEPTH_STENCIL_ATTACHMENT, WebGL2Const.GL_TEXTURE_2D, depth.id, depthMipLevel);
+		} else {
+			// clearing DEPTH_STENCIL detaches both points
+			this.gl.framebufferTexture2D(target, WebGL2Const.GL_DEPTH_STENCIL_ATTACHMENT, WebGL2Const.GL_TEXTURE_2D, null, 0);
+			this.gl.framebufferTexture2D(target, WebGL2Const.GL_DEPTH_ATTACHMENT, WebGL2Const.GL_TEXTURE_2D, depth == null ? null : depth.id,
+					depthMipLevel);
+		}
 	}
 
 	@Override
 	public RenderPassBackend createRenderPass(final RenderPassDescriptor descriptor) {
-		List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colorAttachments = descriptor.colorAttachments();
-		List<WebGL2Texture> colorTextures = new ArrayList<>();
-		for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> a : colorAttachments) {
-			colorTextures.add(a != null ? ((WebGL2TextureView) a.textureView()).texture() : null);
-		}
-		RenderPassDescriptor.Attachment<OptionalDouble> depthAttachment = descriptor.depthAttachment();
-		WebGL2Texture depthTex = depthAttachment == null ? null : ((WebGL2TextureView) depthAttachment.textureView()).texture();
-
-		// Honor the color view's baseMipLevel: TextureAtlas.uploadInitialContents GPU-blits
-		// each sprite mip into a single-mip view (baseMipLevel=level). Hard-coding level 0
-		// here rendered EVERY mip blit into atlas mip 0 — mips 1-3 stayed transparent-black
-		// (gray-cyan leaves at minification) and the smaller levels stamped into mip 0's
-		// top-left corner (neighbor-sprite bleed specks). Scene passes use baseMipLevel=0.
-		int colorMipLevel = 0;
-		for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> a : colorAttachments) {
-			if (a != null) {
-				colorMipLevel = ((WebGL2TextureView) a.textureView()).baseMipLevel();
-				break;
-			}
-		}
-		this.bindColorDepthFbo(this.drawFbo, WebGL2Const.GL_FRAMEBUFFER, colorTextures, colorMipLevel, depthTex, 0);
-
-		this.gl.enable(WebGL2Const.GL_SCISSOR_TEST);
-		this.gl.scissor(descriptor.renderArea.x(), descriptor.renderArea.y(), descriptor.renderArea.width(), descriptor.renderArea.height());
-
-		for (int i = 0; i < colorAttachments.size(); i++) {
-			RenderPassDescriptor.Attachment<Optional<Vector4fc>> a = colorAttachments.get(i);
-			if (a != null && a.clearValue().isPresent()) {
-				Vector4fc cv = a.clearValue().get();
-				this.gl.colorMask(true, true, true, true);
-				this.gl.clearColor(cv.x(), cv.y(), cv.z(), cv.w());
-				this.gl.clear(WebGL2Const.GL_COLOR_BUFFER_BIT);
-			}
-		}
-		if (depthAttachment != null && depthAttachment.clearValue().isPresent()) {
-			this.gl.depthMask(true);
-			this.gl.clearDepth((float) depthAttachment.clearValue().getAsDouble());
-			this.gl.clear(WebGL2Const.GL_DEPTH_BUFFER_BIT);
-		}
-
-		int width = 0;
-		int height = 0;
-		for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> a : colorAttachments) {
-			if (a != null) {
-				width = a.textureView().getWidth(0);
-				height = a.textureView().getHeight(0);
-			}
-		}
-		if (width == 0 && depthAttachment != null) {
-			width = depthAttachment.textureView().getWidth(0);
-			height = depthAttachment.textureView().getHeight(0);
-		}
+		this.gl.depthMask(true);
+		this.gl.colorMask(true, true, true, true);
+		this.gl.stencilMask(-1);
+		RenderPassDescriptor.Attachment firstAttachment = descriptor.attachments().getFirst();
+		int width = firstAttachment.textureView().getWidth(0);
+		int height = firstAttachment.textureView().getHeight(0);
 		this.gl.viewport(0, 0, width, height);
-		this.lastPipeline = null;
-
+		RenderPass.RenderArea renderArea = descriptor.renderArea();
+		this.gl.enable(WebGL2Const.GL_SCISSOR_TEST);
+		this.gl.scissor(renderArea.x(), renderArea.y(), renderArea.width(), renderArea.height());
+		this.renderPassAttachments.clear();
+		for (RenderPassDescriptor.Attachment attachment : descriptor.attachments()) {
+			WebGL2TextureView view = (WebGL2TextureView) attachment.textureView();
+			this.renderPassAttachments.add(view);
+			RenderPassDescriptor.Attachment.ClearValue clear = attachment.clearValue();
+			if (clear != null) {
+				GpuFormat format = view.texture().getFormat();
+				if (format.hasColorAspect()) {
+					this.bindColorDepthFbo(this.drawFbo, WebGL2Const.GL_FRAMEBUFFER, List.of(view.texture()), view.baseMipLevel(), null, 0);
+					this.gl.drawBuffers(new int[] { WebGL2Const.GL_COLOR_ATTACHMENT0 });
+					Vector4fc c = clear.color();
+					this.gl.clearColor(c.x(), c.y(), c.z(), c.w());
+					this.gl.clear(WebGL2Const.GL_COLOR_BUFFER_BIT);
+				} else {
+					this.bindColorDepthFbo(this.drawFbo, WebGL2Const.GL_FRAMEBUFFER, List.of(), 0, view.texture(), view.baseMipLevel());
+					this.gl.drawBuffers(new int[] { 0 });
+					int bits = 0;
+					if (format.hasDepthAspect()) {
+						this.gl.clearDepth(clear.depth());
+						bits |= WebGL2Const.GL_DEPTH_BUFFER_BIT;
+					}
+					if (format.hasStencilAspect()) {
+						this.gl.clearStencil(clear.stencil());
+						bits |= WebGL2Const.GL_STENCIL_BUFFER_BIT;
+					}
+					if (bits != 0) {
+						this.gl.clear(bits);
+					}
+				}
+			}
+		}
+		this.beginSubpass(descriptor.layout(), 0);
 		ScissorState scissorState = new ScissorState();
-		scissorState.enable(descriptor.renderArea.x(), descriptor.renderArea.y(), descriptor.renderArea.width(), descriptor.renderArea.height());
-		return new WebGL2RenderPass(this, this.device, depthAttachment != null, colorTextures.size(), scissorState);
+		scissorState.enable(renderArea.x(), renderArea.y(), renderArea.width(), renderArea.height());
+		return new WebGL2RenderPass(this, this.device, scissorState, descriptor.layout());
+	}
+
+	/** Currently bound subpass attachments, used to avoid sampling a texture we are rendering into. */
+	private final List<WebGL2Texture> subpassTargets = new ArrayList<>();
+
+	void beginSubpass(final RenderPassLayout layout, final int subpassIndex) {
+		RenderPassLayout.Subpass subpass = layout.subpass(subpassIndex);
+		int count = subpass.colorAttachments().size();
+		int[] drawBuffers = new int[count];
+		List<WebGL2Texture> colors = new ArrayList<>(count);
+		int colorMip = 0;
+		this.subpassTargets.clear();
+		for (int i = 0; i < count; i++) {
+			int attachment = subpass.colorAttachments().getByte(i);
+			if (attachment != -1) {
+				WebGL2TextureView view = this.renderPassAttachments.get(attachment);
+				colors.add(view.texture());
+				colorMip = view.baseMipLevel();
+				drawBuffers[i] = WebGL2Const.GL_COLOR_ATTACHMENT0 + i;
+				this.subpassTargets.add(view.texture());
+			} else {
+				colors.add(null);
+				drawBuffers[i] = 0;
+			}
+		}
+		WebGL2Texture depth = null;
+		int depthMip = 0;
+		if (subpass.depthStencilAttachment() != -1) {
+			WebGL2TextureView view = this.renderPassAttachments.get(subpass.depthStencilAttachment());
+			depth = view.texture();
+			depthMip = view.baseMipLevel();
+			this.subpassTargets.add(depth);
+		}
+		this.bindColorDepthFbo(this.drawFbo, WebGL2Const.GL_FRAMEBUFFER, colors, colorMip, depth, depthMip);
+		this.gl.drawBuffers(drawBuffers);
+		this.lastDrawBufferCount = count;
+		this.lastPipeline = null;
 	}
 
 	@Override
 	public void submitRenderPass() {
 		this.lastDrawBufferCount = -1;
+		this.gl.bindFramebuffer(WebGL2Const.GL_FRAMEBUFFER, null);
+	}
+
+	@Override
+	public void clearStencilTexture(final GpuTexture stencilTexture, final byte clearStencil) {
+		this.bindColorDepthFbo(this.drawFbo, WebGL2Const.GL_FRAMEBUFFER, new ArrayList<>(), (WebGL2Texture) stencilTexture, 0);
+		this.gl.drawBuffers(new int[] { 0 });
+		this.gl.stencilMask(-1);
+		this.gl.clearStencil(clearStencil);
+		this.gl.disable(WebGL2Const.GL_SCISSOR_TEST);
+		this.gl.clear(WebGL2Const.GL_STENCIL_BUFFER_BIT);
 		this.gl.bindFramebuffer(WebGL2Const.GL_FRAMEBUFFER, null);
 	}
 
@@ -227,20 +279,6 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 	public void clearColorAndDepthTextures(final GpuTexture colorTexture, final Vector4fc clearColor, final GpuTexture depthTexture, final double clearDepth) {
 		this.bindColorDepthFbo(this.drawFbo, WebGL2Const.GL_FRAMEBUFFER, List.of((WebGL2Texture) colorTexture), (WebGL2Texture) depthTexture, 0);
 		this.gl.disable(WebGL2Const.GL_SCISSOR_TEST);
-		this.gl.clearDepth((float) clearDepth);
-		this.gl.clearColor(clearColor.x(), clearColor.y(), clearColor.z(), clearColor.w());
-		this.gl.depthMask(true);
-		this.gl.colorMask(true, true, true, true);
-		this.gl.clear(WebGL2Const.GL_COLOR_BUFFER_BIT | WebGL2Const.GL_DEPTH_BUFFER_BIT);
-		this.gl.bindFramebuffer(WebGL2Const.GL_FRAMEBUFFER, null);
-	}
-
-	@Override
-	public void clearColorAndDepthTextures(final GpuTexture colorTexture, final Vector4fc clearColor, final GpuTexture depthTexture,
-			final double clearDepth, final int regionX, final int regionY, final int regionWidth, final int regionHeight) {
-		this.bindColorDepthFbo(this.drawFbo, WebGL2Const.GL_FRAMEBUFFER, List.of((WebGL2Texture) colorTexture), (WebGL2Texture) depthTexture, 0);
-		this.gl.scissor(regionX, regionY, regionWidth, regionHeight);
-		this.gl.enable(WebGL2Const.GL_SCISSOR_TEST);
 		this.gl.clearDepth((float) clearDepth);
 		this.gl.clearColor(clearColor.x(), clearColor.y(), clearColor.z(), clearColor.w());
 		this.gl.depthMask(true);
@@ -354,21 +392,17 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 	}
 
 	@Override
-	public void copyTextureToBuffer(final GpuTexture source, final GpuBuffer destination, final long offset, final Runnable callback, final int mipLevel) {
-		this.copyTextureToBuffer(source, destination, offset, callback, mipLevel, 0, 0, source.getWidth(mipLevel), source.getHeight(mipLevel));
-	}
-
-	@Override
-	public void copyTextureToBuffer(final GpuTexture source, final GpuBuffer destination, final long offset, final Runnable callback, final int mipLevel,
-			final int x, final int y, final int width, final int height) {
+	public void copyTextureToBuffer(final GpuTexture source, final GpuBuffer destination, final long offset, final int mipLevel, final int x,
+			final int y, final int width, final int height) {
 		WebGL2Buffer dst = (WebGL2Buffer) destination;
 		dst.checkCanBeUsed();
-		this.bindColorDepthFbo(this.readFbo, WebGL2Const.GL_READ_FRAMEBUFFER, List.of((WebGL2Texture) source), null, mipLevel);
+		boolean depth = source.getFormat().hasDepthAspect();
+		this.bindColorDepthFbo(this.readFbo, WebGL2Const.GL_READ_FRAMEBUFFER, depth ? List.of() : List.of((WebGL2Texture) source), mipLevel,
+				depth ? (WebGL2Texture) source : null, mipLevel);
 		this.gl.bindBuffer(WebGL2Const.GL_PIXEL_PACK_BUFFER, dst.handle());
 		this.gl.pixelStorei(WebGL2Const.GL_PACK_ROW_LENGTH, width);
 		this.gl.readPixels(x, y, width, height, WebGL2Const.toGlExternalId(source.getFormat()), WebGL2Const.toGlType(source.getFormat()), (int) offset);
-		// async completion: schedule the callback behind a fence (like GL)
-		RenderSystem.queueFencedTask(callback);
+		this.gl.pixelStorei(WebGL2Const.GL_PACK_ROW_LENGTH, 0);
 		this.gl.bindBuffer(WebGL2Const.GL_PIXEL_PACK_BUFFER, null);
 		this.gl.bindFramebuffer(WebGL2Const.GL_READ_FRAMEBUFFER, null);
 	}
@@ -543,68 +577,18 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 	// ==== draw path ====
 
 	protected void executeDraw(final WebGL2RenderPass renderPass, final int baseVertex, final int firstIndex, final int drawCount,
-			final IndexType indexType, final int instanceCount, final int firstInstance) {
-		if (!this.trySetup(renderPass)) {
+			final IndexType indexType, final int instanceCount) {
+		if (!this.setupDraw(renderPass, indexType != null ? baseVertex : 0)) {
 			return;
 		}
-		this.lastVertexArray = this.device.vertexArrayCache().bindVertexArray(renderPass.pipeline.info().getVertexFormatBindings(),
-				renderPass.vertexBuffers, indexType != null ? baseVertex : 0,
-				renderPass.vertexBufferDirty ? null : this.lastVertexArray);
-		renderPass.vertexBufferDirty = false;
-		this.drawFromBuffers(renderPass, baseVertex, firstIndex, drawCount, indexType, renderPass.pipeline, instanceCount);
-	}
-
-	/**
-	 * Ported from GlCommandEncoder.executeDrawMultiple — a per-draw CPU loop (NOT a
-	 * GPU multi-draw). drawMultipleIndexed is not feature-gated, so it must work on
-	 * WebGL2; each element's baseVertex is folded via the VAO path.
-	 */
-	protected <T> void executeDrawMultiple(final WebGL2RenderPass renderPass, final java.util.Collection<com.mojang.renderpearl.api.commands.RenderPass.Draw<T>> draws,
-			final GpuBuffer defaultIndexBuffer, IndexType defaultIndexType, final T uniformArgument) {
-		if (!this.trySetup(renderPass)) {
-			return;
-		}
-		if (defaultIndexType == null) {
-			defaultIndexType = IndexType.SHORT;
-		}
-		for (com.mojang.renderpearl.api.commands.RenderPass.Draw<T> draw : draws) {
-			IndexType indexType = draw.indexType() == null ? defaultIndexType : draw.indexType();
-			renderPass.setIndexBuffer(draw.indexBuffer() == null ? defaultIndexBuffer : draw.indexBuffer(), indexType);
-			renderPass.setVertexBuffer(draw.slot(), draw.vertexBuffer().slice());
-			java.util.function.BiConsumer<T, com.mojang.renderpearl.api.commands.RenderPass.UniformUploader> uploader = draw.uniformUploaderConsumer();
-			if (uploader != null) {
-				uploader.accept(uniformArgument, (name, buffer) -> {
-					WebGL2Uniform u = renderPass.pipeline.program().getUniform(name);
-					if (u instanceof WebGL2Uniform.Ubo ubo) {
-						bindUbo(ubo, buffer);
-					}
-				});
-			}
-			if (renderPass.vertexBufferDirty) {
-				this.lastVertexArray = this.device.vertexArrayCache().bindVertexArray(renderPass.pipeline.info().getVertexFormatBindings(),
-						renderPass.vertexBuffers, draw.baseVertex(), null);
-				renderPass.vertexBufferDirty = false;
-			} else {
-				this.lastVertexArray = this.device.vertexArrayCache().bindVertexArray(renderPass.pipeline.info().getVertexFormatBindings(),
-						renderPass.vertexBuffers, draw.baseVertex(), this.lastVertexArray);
-			}
-			this.drawFromBuffers(renderPass, draw.baseVertex(), draw.firstIndex(), draw.indexCount(), indexType, renderPass.pipeline, 1);
-		}
-	}
-
-	private void drawFromBuffers(final WebGL2RenderPass renderPass, final int baseVertex, final int firstIndex, final int drawCount,
-			final IndexType indexType, final WebGL2RenderPipeline pipeline, final int instanceCount) {
 		++this.drawCallsTotal;
-		int mode = WebGL2Const.toGl(pipeline.info().getPrimitiveTopology());
+		int mode = renderPass.pipeline.primitiveMode;
 		if (indexType != null) {
+			// baseVertex is folded into the VAO attribute offsets (WebGL2 has no drawElementsBaseVertex).
 			this.gl.bindBuffer(WebGL2Const.GL_ELEMENT_ARRAY_BUFFER, ((WebGL2Buffer) renderPass.indexBuffer).handle());
-			// baseVertex is folded into the VAO attribute offsets, so a plain
-			// drawElementsInstanced (no baseVertex arg — WebGL2 has none) is correct.
 			this.gl.drawElementsInstanced(mode, drawCount, WebGL2Const.toGl(indexType), firstIndex * indexType.bytes, instanceCount);
 		} else {
-			// Non-indexed draws support firstVertex directly. Folding it into attribute
-			// offsets would discard gl_VertexID (sprite interpolation encodes progress
-			// there); leave those offsets unshifted and preserve the shader-visible ID.
+			// first vertex stays in gl_VertexID (several shaders decode it)
 			this.gl.drawArraysInstanced(mode, baseVertex, drawCount, instanceCount);
 		}
 	}
@@ -616,7 +600,6 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		final WebGL2Buffer buf = (WebGL2Buffer) slice.buffer();
 		final int offset = (int) slice.offset();
 		final int sliceLen = (int) slice.length();
-		// GL_UNIFORM_BLOCK_DATA_SIZE; fall back to the 16-rounded slice if the query gave 0.
 		final int need = ubo.dataSize() > 0 ? ubo.dataSize() : ((sliceLen + 15) & ~15);
 		int bindSize = sliceLen;
 		if (need > sliceLen) {
@@ -624,136 +607,141 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 			bindSize = Math.min(need, room);
 			final long key = (((long) ubo.blockBinding()) << 40) ^ (((long) sliceLen) << 20) ^ (need & 0xFFFFFL);
 			if (bindSize < need && loggedShortUboBinds.size() < 32 && loggedShortUboBinds.add(key)) {
-				System.err.println("eagler-webgl2: UBO range too short: binding=" + ubo.blockBinding()
-						+ " required=" + need + " available=" + room);
+				System.err.println("eagler-webgl2: UBO range too short: binding=" + ubo.blockBinding() + " required=" + need + " available=" + room);
 			}
 		}
 		this.gl.bindBufferRange(WebGL2Const.GL_UNIFORM_BUFFER, ubo.blockBinding(), buf.handle(), offset, bindSize);
 	}
 
-	private boolean trySetup(final WebGL2RenderPass renderPass) {
-		if (renderPass.pipeline == null || renderPass.pipeline.program() == WebGL2Program.INVALID_PROGRAM) {
+	private void bindTextureUnit(final int unit, final WebGL2TextureView view, final WebGL2Sampler sampler) {
+		this.gl.activeTexture(WebGL2Const.GL_TEXTURE0 + unit);
+		WebGL2Texture texture = view.texture();
+		int target = texture.cubemap ? WebGL2Const.GL_TEXTURE_CUBE_MAP : WebGL2Const.GL_TEXTURE_2D;
+		this.gl.bindTexture(target, texture.id);
+		this.gl.bindSampler(unit, sampler == null ? null : sampler.getId());
+		this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_BASE_LEVEL, view.baseMipLevel());
+		this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_MAX_LEVEL, view.baseMipLevel() + view.mipLevels() - 1);
+		if (sampler == null) {
+			this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_MIN_FILTER, WebGL2Const.GL_NEAREST);
+			this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_MAG_FILTER, WebGL2Const.GL_NEAREST);
+		}
+	}
+
+	/** Uploads a texel-buffer slice into the emulation texture via PIXEL_UNPACK_BUFFER (GPU-side copy). */
+	private void uploadTexelBuffer(final WebGL2Uniform.Utb utb, final GpuBufferSlice slice) {
+		final int width = WebGL2ShaderTranslator.TEXEL_BUFFER_WIDTH;
+		final GpuFormat format = utb.format;
+		final int texelSize = format.blockSize();
+		final int texels = (int) (slice.length() / texelSize);
+		final int rows = Math.max(1, (texels + width - 1) / width);
+		this.gl.activeTexture(WebGL2Const.GL_TEXTURE0 + utb.samplerIndex);
+		if (utb.texture == null || utb.allocatedRows < rows) {
+			if (utb.texture != null) {
+				this.gl.deleteTexture(utb.texture);
+			}
+			utb.texture = this.gl.createTexture();
+			utb.allocatedRows = Math.max(rows, utb.allocatedRows * 2);
+			this.gl.bindTexture(WebGL2Const.GL_TEXTURE_2D, utb.texture);
+			this.gl.texParameteri(WebGL2Const.GL_TEXTURE_2D, WebGL2Const.GL_TEXTURE_MIN_FILTER, WebGL2Const.GL_NEAREST);
+			this.gl.texParameteri(WebGL2Const.GL_TEXTURE_2D, WebGL2Const.GL_TEXTURE_MAG_FILTER, WebGL2Const.GL_NEAREST);
+			this.gl.texParameteri(WebGL2Const.GL_TEXTURE_2D, WebGL2Const.GL_TEXTURE_MAX_LEVEL, 0);
+			this.gl.texStorage2D(WebGL2Const.GL_TEXTURE_2D, 1, WebGL2Const.toGlInternalId(format), width, utb.allocatedRows);
+		} else {
+			this.gl.bindTexture(WebGL2Const.GL_TEXTURE_2D, utb.texture);
+		}
+		this.gl.bindSampler(utb.samplerIndex, null);
+		if (texels > 0) {
+			WebGL2Buffer buffer = (WebGL2Buffer) slice.buffer();
+			this.gl.bindBuffer(WebGL2Const.GL_PIXEL_UNPACK_BUFFER, buffer.handle());
+			this.gl.pixelStorei(WebGL2Const.GL_UNPACK_ROW_LENGTH, 0);
+			this.gl.pixelStorei(WebGL2Const.GL_UNPACK_SKIP_PIXELS, 0);
+			this.gl.pixelStorei(WebGL2Const.GL_UNPACK_SKIP_ROWS, 0);
+			this.gl.pixelStorei(WebGL2Const.GL_UNPACK_ALIGNMENT, 1);
+			int fullRows = texels / width;
+			int rem = texels % width;
+			int ext = WebGL2Const.toGlExternalId(format);
+			int type = WebGL2Const.toGlType(format);
+			if (fullRows > 0) {
+				this.gl.texSubImage2D(WebGL2Const.GL_TEXTURE_2D, 0, 0, 0, width, fullRows, ext, type, (int) slice.offset());
+			}
+			if (rem > 0) {
+				this.gl.texSubImage2D(WebGL2Const.GL_TEXTURE_2D, 0, 0, fullRows, rem, 1, ext, type,
+						(int) (slice.offset() + (long) fullRows * width * texelSize));
+			}
+			this.gl.bindBuffer(WebGL2Const.GL_PIXEL_UNPACK_BUFFER, null);
+		}
+	}
+
+	private boolean setupDraw(final WebGL2RenderPass renderPass, final int baseVertex) {
+		WebGL2RenderPipeline pipeline = renderPass.pipeline;
+		if (pipeline == null || pipeline.isClosed()) {
 			return false;
 		}
-		RenderPipeline pipeline = renderPass.pipeline.info();
-		WebGL2Program glProgram = renderPass.pipeline.program();
-		this.applyPipelineState(pipeline);
-		boolean differentProgram = this.lastProgram != glProgram;
-		if (differentProgram) {
-			this.gl.useProgram(glProgram.getProgramId());
-			this.lastProgram = glProgram;
+		WebGL2Program program = pipeline.program();
+		boolean differentProgram = this.lastProgram != program;
+		if (this.lastPipeline != pipeline || renderPass.pipelineDirty) {
+			pipeline.applyState();
+			this.lastPipeline = pipeline;
+			renderPass.pipelineDirty = false;
 		}
+		if (differentProgram) {
+			this.gl.useProgram(program.getProgramId());
+			this.lastProgram = program;
+		}
+		Object vao = pipeline.bindVertexArray(renderPass.vertexBuffers, baseVertex, false);
+		this.lastVertexArray = pipeline;
+		renderPass.vertexBufferDirty = false;
 
-		for (Map.Entry<String, WebGL2Uniform> entry : glProgram.getUniforms().entrySet()) {
-			String name = entry.getKey();
-			boolean isDirty = renderPass.dirtyUniforms.contains(name);
-			switch (entry.getValue()) {
-				case WebGL2Uniform.Ubo ubo -> {
-					// Rebind on program switch too (not just when dirty): UBO binding
-					// indices are per-program, so a reused index can otherwise keep a
-					// previous program's (smaller) buffer bound.
-					if (differentProgram || isDirty) {
-						GpuBufferSlice bufferView = renderPass.uniforms.get(name);
-						if (bufferView != null) {
-							bindUbo(ubo, bufferView);
+		if (renderPass.anyUniformDirty || differentProgram) {
+			renderPass.anyUniformDirty = false;
+			for (int i = 0; i < renderPass.dirtyUniforms.length; i++) {
+				if (!renderPass.dirtyUniforms[i] && !differentProgram) {
+					continue;
+				}
+				renderPass.dirtyUniforms[i] = false;
+				WebGL2Uniform uniform = program.getUniform(i);
+				Object value = renderPass.uniforms.get(i);
+				if (uniform == null || value == null) {
+					continue;
+				}
+				if (uniform instanceof WebGL2Uniform.Ubo ubo) {
+					if (value instanceof GpuBufferSlice slice) {
+						this.bindUbo(ubo, slice);
+					} else if (value instanceof GpuBuffer buffer) {
+						this.bindUbo(ubo, buffer.slice());
+					}
+				} else if (uniform instanceof WebGL2Uniform.Sampler sampler) {
+					if (value instanceof TextureViewAndSampler vs) {
+						this.bindTextureUnit(sampler.samplerIndex(), (WebGL2TextureView) vs.view(), (WebGL2Sampler) vs.sampler());
+					}
+				} else if (uniform instanceof WebGL2Uniform.InputAttachment ia) {
+					if (value instanceof WebGL2TextureView view) {
+						// Reading a texture that is attached to the bound framebuffer is a feedback loop in
+						// WebGL; such passes (OIT) render incorrectly rather than erroring the context.
+						if (!this.subpassTargets.contains(view.texture())) {
+							this.bindTextureUnit(ia.samplerIndex(), view, null);
 						}
 					}
-				}
-				case WebGL2Uniform.Sampler sampler -> {
-					WebGL2RenderPass.TextureViewAndSampler vs = renderPass.samplers.get(name);
-					if (vs != null) {
-						if (differentProgram || isDirty) {
-							this.gl.uniform1i(sampler.location(), sampler.samplerIndex());
-						}
-						this.gl.activeTexture(33984 + sampler.samplerIndex());
-						WebGL2Texture texture = vs.view().texture();
-						int target = texture.cubemap ? WebGL2Const.GL_TEXTURE_CUBE_MAP : WebGL2Const.GL_TEXTURE_2D;
-						this.gl.bindTexture(target, texture.id);
-						this.gl.bindSampler(sampler.samplerIndex(), vs.sampler().getId());
-						this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_BASE_LEVEL, vs.view().baseMipLevel());
-						this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_MAX_LEVEL, vs.view().baseMipLevel() + vs.view().mipLevels() - 1);
+				} else if (uniform instanceof WebGL2Uniform.Utb utb) {
+					if (value instanceof GpuBufferSlice slice) {
+						this.uploadTexelBuffer(utb, slice);
+					} else if (value instanceof GpuBuffer buffer) {
+						this.uploadTexelBuffer(utb, buffer.slice());
 					}
 				}
 			}
 		}
 
-		renderPass.dirtyUniforms.clear();
-		this.setupDrawBuffers(renderPass.colorAttachmentCount);
-		if (renderPass.isScissorEnabled()) {
-			this.gl.enable(WebGL2Const.GL_SCISSOR_TEST);
-			this.gl.scissor(renderPass.getScissorX(), renderPass.getScissorY(), renderPass.getScissorWidth(), renderPass.getScissorHeight());
-		} else {
-			this.gl.disable(WebGL2Const.GL_SCISSOR_TEST);
+		if (renderPass.scissorStateDirty) {
+			renderPass.scissorStateDirty = false;
+			if (renderPass.isScissorEnabled()) {
+				this.gl.enable(WebGL2Const.GL_SCISSOR_TEST);
+				this.gl.scissor(renderPass.getScissorX(), renderPass.getScissorY(), renderPass.getScissorWidth(), renderPass.getScissorHeight());
+			} else {
+				this.gl.disable(WebGL2Const.GL_SCISSOR_TEST);
+			}
 		}
 		return true;
-	}
-
-	private void setupDrawBuffers(final int colorAttachmentCount) {
-		// The attachment list stays fixed within a pass. Preserve the first setup
-		// at its original point, but avoid allocating/marshalling the same list
-		// again for each sprite, GUI element and draw batch in that pass.
-		if (this.lastDrawBufferCount == colorAttachmentCount) {
-			return;
-		}
-		int[] drawBuffers = new int[colorAttachmentCount];
-		for (int i = 0; i < colorAttachmentCount; i++) {
-			drawBuffers[i] = WebGL2Const.GL_COLOR_ATTACHMENT0 + i;
-		}
-		this.gl.drawBuffers(drawBuffers);
-		this.lastDrawBufferCount = colorAttachmentCount;
-	}
-
-	private void applyPipelineState(final RenderPipeline pipeline) {
-		if (this.lastPipeline == pipeline) {
-			return;
-		}
-		this.lastPipeline = pipeline;
-		DepthStencilState depthStencilState = pipeline.getDepthStencilState();
-		if (depthStencilState != null) {
-			this.gl.enable(WebGL2Const.GL_DEPTH_TEST);
-			this.gl.depthFunc(WebGL2Const.toGl(depthStencilState.depthTest()));
-			this.gl.depthMask(depthStencilState.writeDepth());
-			if (depthStencilState.depthBiasConstant() == 0.0F && depthStencilState.depthBiasScaleFactor() == 0.0F) {
-				this.gl.disable(WebGL2Const.GL_POLYGON_OFFSET_FILL);
-			} else {
-				this.gl.polygonOffset(depthStencilState.depthBiasScaleFactor(), depthStencilState.depthBiasConstant());
-				this.gl.enable(WebGL2Const.GL_POLYGON_OFFSET_FILL);
-			}
-		} else {
-			this.gl.disable(WebGL2Const.GL_DEPTH_TEST);
-			this.gl.depthMask(false);
-			this.gl.disable(WebGL2Const.GL_POLYGON_OFFSET_FILL);
-		}
-
-		if (pipeline.isCull()) {
-			this.gl.enable(WebGL2Const.GL_CULL_FACE);
-		} else {
-			this.gl.disable(WebGL2Const.GL_CULL_FACE);
-		}
-
-		ColorTargetState[] colorTargetStates = pipeline.getColorTargetStates();
-		// WebGL2 blend state is global (no per-attachment glEnablei); apply the
-		// first active target's blend, matching the pipeline's single-blend rule.
-		boolean blendApplied = false;
-		for (ColorTargetState state : colorTargetStates) {
-			if (state != null && !blendApplied) {
-				if (state.blendFunction().isPresent()) {
-					this.gl.enable(WebGL2Const.GL_BLEND);
-					BlendFunction bf = state.blendFunction().get();
-					this.gl.blendFuncSeparate(WebGL2Const.toGl(bf.color().sourceFactor()), WebGL2Const.toGl(bf.color().destFactor()),
-							WebGL2Const.toGl(bf.alpha().sourceFactor()), WebGL2Const.toGl(bf.alpha().destFactor()));
-					this.gl.blendEquationSeparate(WebGL2Const.toGl(bf.color().op()), WebGL2Const.toGl(bf.alpha().op()));
-				} else {
-					this.gl.disable(WebGL2Const.GL_BLEND);
-				}
-				blendApplied = true;
-			}
-		}
-		// glPolygonMode: WebGL2 has none — wireframe is a no-op (recon §3).
-		ColorTargetState first = colorTargetStates.length > 0 ? colorTargetStates[0] : null;
-		if (first != null) {
-			this.gl.colorMask(first.writeRed(), first.writeGreen(), first.writeBlue(), first.writeAlpha());
-		}
 	}
 
 	@Override

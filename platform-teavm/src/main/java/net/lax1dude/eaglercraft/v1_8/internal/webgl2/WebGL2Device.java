@@ -11,6 +11,9 @@
 package net.lax1dude.eaglercraft.v1_8.internal.webgl2;
 
 import java.nio.ByteBuffer;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.SpvModule;
+import com.mojang.renderpearl.backend.api.BackendRenderPipeline;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -25,7 +28,6 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.device.GpuOutOfMemoryException;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
 import com.mojang.renderpearl.api.device.GpuDebugOptions;
 import com.mojang.blaze3d.pipeline.ShaderSource;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
@@ -67,19 +69,14 @@ import org.teavm.jso.webgl.WebGLTexture;
 public class WebGL2Device implements GpuDeviceBackend {
 
 	private final WebGL2RenderingContextExt gl;
-	private final ShaderSource defaultShaderSource;
 	private final DeviceInfo deviceInfo;
 	private final boolean anisotropySupported;
 	private final WebGL2VertexArray vertexArrayCache;
 
 	private WebGL2CommandEncoder encoder;
 
-	private final Map<RenderPipeline, WebGL2RenderPipeline> pipelineCache = new IdentityHashMap<>();
-	private final Map<ShaderKey, WebGL2ShaderModule> shaderCache = new HashMap<>();
-
-	public WebGL2Device(final WebGL2RenderingContextExt gl, final ShaderSource defaultShaderSource, final GpuDebugOptions debugOptions) {
+	public WebGL2Device(final WebGL2RenderingContextExt gl, final GpuDebugOptions debugOptions) {
 		this.gl = gl;
-		this.defaultShaderSource = defaultShaderSource;
 		this.vertexArrayCache = new WebGL2VertexArray(gl);
 
 		Set<String> enabledExtensions = new HashSet<>();
@@ -109,12 +106,13 @@ public class WebGL2Device implements GpuDeviceBackend {
 			uboAlign = 256;
 		}
 
-		DeviceLimits limits = new DeviceLimits(maxAnisotropy, uboAlign, maxTextureSize, Long.MAX_VALUE, 0, maxColorAttachments);
-		// ALL device features false (recon §3): no multiDraw*, no drawIndirect, no
-		// baseInstance (nonZeroFirstInstance), no persistent mapping.
-		DeviceFeatures features = new DeviceFeatures(false, false, false, false, false, false, false);
+		// maxTexelBufferElements: texel buffers are emulated by 4096-wide 2D textures.
+		DeviceLimits limits = new DeviceLimits(maxAnisotropy, uboAlign, maxTextureSize, 1L << 31, 0, 0,
+				WebGL2ShaderTranslator.TEXEL_BUFFER_WIDTH * Math.min(maxTextureSize, 16384));
+		// ALL device features false: no multiDraw*, no drawIndirect, no baseInstance, no persistent mapping.
+		DeviceFeatures features = new DeviceFeatures(false, false, false, false, false, false, false, false, false);
 		this.deviceInfo = new DeviceInfo(renderer, vendor, version, /* isZZeroToOne */ false, "WebGL2", 0.0F, limits, features,
-				Collections.unmodifiableSet(enabledExtensions), new HintsAndWorkarounds(false, false), DeviceType.OTHER);
+				Collections.unmodifiableSet(enabledExtensions), new HintsAndWorkarounds(false, false, false, false), DeviceType.OTHER);
 	}
 
 	private static String safeStr(final String s, final String fallback) {
@@ -130,7 +128,7 @@ public class WebGL2Device implements GpuDeviceBackend {
 	}
 
 	@Override
-	public GpuSurfaceBackend createSurface(final long windowHandle) {
+	public GpuSurfaceBackend createSurface(final long windowHandle, final java.util.function.BooleanSupplier isIconified, final boolean dxgi) {
 		return new WebGL2Surface(this.gl);
 	}
 
@@ -146,12 +144,6 @@ public class WebGL2Device implements GpuDeviceBackend {
 	public GpuSampler createSampler(final AddressMode addressModeU, final AddressMode addressModeV, final FilterMode minFilter,
 			final FilterMode magFilter, final int maxAnisotropy, final OptionalDouble maxLod) {
 		return new WebGL2Sampler(this.gl, addressModeU, addressModeV, minFilter, magFilter, maxAnisotropy, maxLod, this.anisotropySupported);
-	}
-
-	@Override
-	public GpuTexture createTexture(final Supplier<String> label, final @GpuTexture.Usage int usage, final GpuFormat format, final int width,
-			final int height, final int depthOrLayers, final int mipLevels) {
-		return this.createTexture(label != null ? label.get() : null, usage, format, width, height, depthOrLayers, mipLevels);
 	}
 
 	@Override
@@ -230,11 +222,6 @@ public class WebGL2Device implements GpuDeviceBackend {
 	}
 
 	@Override
-	public GpuTextureView createTextureView(final GpuTexture texture) {
-		return this.createTextureView(texture, 0, texture.getMipLevels());
-	}
-
-	@Override
 	public GpuTextureView createTextureView(final GpuTexture texture, final int baseMipLevel, final int mipLevels) {
 		return new WebGL2TextureView((WebGL2Texture) texture, baseMipLevel, mipLevels);
 	}
@@ -260,66 +247,68 @@ public class WebGL2Device implements GpuDeviceBackend {
 	}
 
 	@Override
-	public com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline precompilePipeline(final RenderPipeline pipeline, final ShaderSource shaderSource) {
-		ShaderSource src = shaderSource == null ? this.defaultShaderSource : shaderSource;
-		return this.pipelineCache.computeIfAbsent(pipeline, p -> this.compilePipeline(p, src));
-	}
-
-	public WebGL2RenderPipeline getOrCompilePipeline(final RenderPipeline pipeline) {
-		return this.pipelineCache.computeIfAbsent(pipeline, p -> this.compilePipeline(p, this.defaultShaderSource));
-	}
-
-	private WebGL2RenderPipeline compilePipeline(final RenderPipeline pipeline, final ShaderSource shaderSource) {
-		WebGL2ShaderModule vsh = this.getOrCompileShader(pipeline.getVertexShader(), ShaderType.VERTEX, pipeline.getShaderDefines(), shaderSource);
-		WebGL2ShaderModule fsh = this.getOrCompileShader(pipeline.getFragmentShader(), ShaderType.FRAGMENT, pipeline.getShaderDefines(), shaderSource);
-		if (vsh == WebGL2ShaderModule.INVALID_SHADER || fsh == WebGL2ShaderModule.INVALID_SHADER) {
-			return new WebGL2RenderPipeline(pipeline, WebGL2Program.INVALID_PROGRAM);
-		}
-		try {
-			WebGL2Program program = WebGL2Program.link(this.gl, vsh, fsh, pipeline.getVertexFormatBindings(), pipeline.getLocation().toString());
-			program.setupBindGroupLayouts(pipeline.getBindGroupLayouts());
-			return new WebGL2RenderPipeline(pipeline, program);
-		} catch (WebGL2ShaderException | IllegalArgumentException e) {
-			System.err.println("eagler-webgl2: couldn't compile pipeline " + pipeline.getLocation() + ": " + e.getMessage());
-			return new WebGL2RenderPipeline(pipeline, WebGL2Program.INVALID_PROGRAM);
-		}
-	}
-
-	private WebGL2ShaderModule getOrCompileShader(final Identifier id, final ShaderType type, final ShaderDefines defines, final ShaderSource shaderSource) {
-		ShaderKey key = new ShaderKey(id, type, defines);
-		return this.shaderCache.computeIfAbsent(key, k -> {
-			if (shaderSource == null) {
-				return WebGL2ShaderModule.INVALID_SHADER;
-			}
-			String source = shaderSource.get(id, type);
-			if (source == null) {
-				System.err.println("eagler-webgl2: no source for " + type + " shader (" + id + ")");
-				return WebGL2ShaderModule.INVALID_SHADER;
-			}
-			String withDefines = GlslPreprocessor.injectDefines(source, defines);
-			return WebGL2Program.compileShaderModule(this.gl, withDefines, id.toString(), type);
-		});
-	}
-
-	@Override
-	public void clearPipelineCache() {
-		for (WebGL2RenderPipeline pipeline : this.pipelineCache.values()) {
-			if (pipeline.program() != WebGL2Program.INVALID_PROGRAM) {
-				pipeline.program().close();
+	public BackendRenderPipeline.Pending compilePipeline(final CompiledRenderPipeline.CreateInfo createInfo) {
+		// The SpvModules carry preprocessed GLSL (see the browser GlslCompiler shadow) and are closed
+		// by the caller right after this returns, so grab the text now.
+		String vertexSource = null;
+		String fragmentSource = null;
+		String vertexName = createInfo.name();
+		String fragmentName = createInfo.name();
+		for (SpvModule module : createInfo.shaders()) {
+			String text = moduleText(module);
+			if (module.type() == ShaderType.VERTEX) {
+				vertexSource = text;
+				vertexName = module.name();
+			} else if (module.type() == ShaderType.FRAGMENT) {
+				fragmentSource = text;
+				fragmentName = module.name();
 			}
 		}
-		this.pipelineCache.clear();
-		for (WebGL2ShaderModule shader : this.shaderCache.values()) {
-			if (shader != WebGL2ShaderModule.INVALID_SHADER) {
-				shader.close();
-			}
+		if (vertexSource == null || fragmentSource == null) {
+			System.err.println("eagler-webgl2: pipeline " + createInfo.name() + " lacks a vertex or fragment stage");
+			return BackendRenderPipeline.Pending.NULL;
 		}
-		this.shaderCache.clear();
+		final String vsh = vertexSource;
+		final String fsh = fragmentSource;
+		final String vshName = vertexName;
+		final String fshName = fragmentName;
+		return () -> {
+			WebGL2ShaderModule vs = WebGL2Program.compileShaderModule(this.gl, vsh, vshName, ShaderType.VERTEX);
+			WebGL2ShaderModule fs = WebGL2Program.compileShaderModule(this.gl, fsh, fshName, ShaderType.FRAGMENT);
+			try {
+				if (vs == WebGL2ShaderModule.INVALID_SHADER || fs == WebGL2ShaderModule.INVALID_SHADER) {
+					System.err.println("eagler-webgl2: couldn't compile pipeline " + createInfo.name());
+					return null;
+				}
+				WebGL2Program program = WebGL2Program.link(this.gl, vs, fs, null, createInfo.name());
+				program.setupUniforms(createInfo.uniforms());
+				return new WebGL2RenderPipeline(this, createInfo, program);
+			} catch (WebGL2ShaderException | IllegalArgumentException e) {
+				System.err.println("eagler-webgl2: couldn't link pipeline " + createInfo.name() + ": " + e.getMessage());
+				return null;
+			} finally {
+				if (vs != WebGL2ShaderModule.INVALID_SHADER) {
+					vs.close();
+				}
+				if (fs != WebGL2ShaderModule.INVALID_SHADER) {
+					fs.close();
+				}
+			}
+		};
+	}
+
+	private static String moduleText(final SpvModule module) {
+		if (module instanceof com.mojang.renderpearl.frontend.shaders.SPIRVModule spirv) {
+			return spirv.glslSource();
+		}
+		java.nio.ByteBuffer dup = module.spv().duplicate();
+		byte[] bytes = new byte[dup.remaining()];
+		dup.get(bytes);
+		return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
 	}
 
 	@Override
 	public void close() {
-		this.clearPipelineCache();
 		if (this.encoder != null) {
 			this.encoder.close();
 		}
@@ -331,7 +320,7 @@ public class WebGL2Device implements GpuDeviceBackend {
 	}
 
 	@Override
-	public long getTimestampNow() {
+	public long getTimestampCalibrationOffset() {
 		return 0L; // timestamp queries unsupported on WebGL2
 	}
 
@@ -340,6 +329,5 @@ public class WebGL2Device implements GpuDeviceBackend {
 		return this.deviceInfo;
 	}
 
-	private record ShaderKey(Identifier id, ShaderType type, ShaderDefines defines) {
-	}
+
 }
