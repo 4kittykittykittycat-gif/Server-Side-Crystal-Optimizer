@@ -94,6 +94,12 @@ public class WebGL2Surface implements GpuSurfaceBackend {
 
 	@Override
 	public void present() {
+		// Graphics stability: once the context is gone every GL object is dead; stop on the friendly
+		// "WebGL context lost" page instead of crashing on null handles deeper in the frame.
+		if (PlatformInput.contextLost()) {
+			net.lax1dude.eaglercraft.v1_8.internal.PlatformRuntime.showContextLostScreen("The browser reset the graphics device (WebGL context lost).");
+			throw new net.lax1dude.eaglercraft.v1_8.internal.ContextLostError();
+		}
 		++this.frameCounter;
 		// Eagler boot splash handoff (Phase 3.3d): the index.html "Click to Play"
 		// overlay stays up through the black parse/EPK-load/model-bake window and

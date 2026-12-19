@@ -155,10 +155,20 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
       this.setAllStarts(protoChunk.getAllStarts());
       this.setAllReferences(protoChunk.getAllReferences());
 
+      // MC-313856 / MC-313913 / MC-314020: chunks upgraded from older versions are retro-generated and can skip the
+      // terrain step that primes the final heightmaps. Prime any final heightmap the proto-chunk did not provide instead
+      // of leaving it at the world bottom (rain in caves, no hostile spawns, gray map colours).
+      java.util.EnumSet<Heightmap.Types> missingHeightmaps = java.util.EnumSet.copyOf(ChunkStatus.FULL.heightmapsAfter());
+
       for (Entry<Heightmap.Types, Heightmap> entry : protoChunk.getHeightmaps()) {
          if (ChunkStatus.FULL.heightmapsAfter().contains(entry.getKey())) {
             this.setHeightmap(entry.getKey(), entry.getValue().getRawData());
+            missingHeightmaps.remove(entry.getKey());
          }
+      }
+
+      if (!missingHeightmaps.isEmpty()) {
+         Heightmap.primeHeightmaps(this, missingHeightmaps);
       }
 
       this.skyLightSources = protoChunk.skyLightSources;

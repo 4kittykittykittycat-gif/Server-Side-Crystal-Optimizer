@@ -65,7 +65,8 @@ public class DebugScreenEntryList {
             this.resetStatuses(serializedOptions.custom().orElse(Map.of()));
             this.profile = null;
          }
-      } catch (IOException | RuntimeException e) {
+      } catch (IOException | RuntimeException | LinkageError | StackOverflowError e) {
+         // Eagler: a debug-profile.json from 26.2 (or a half-written one) must never stop the game from starting.
          LOGGER.error("Couldn't read debug profile file {}, resetting to default", this.debugProfileFile, e);
          this.resetToProfile(DebugScreenProfile.DEFAULT);
          this.save();
@@ -185,7 +186,7 @@ public class DebugScreenEntryList {
          FileUtils.writeStringToFile(
             this.debugProfileFile, ((JsonElement)this.codec.encodeStart(JsonOps.INSTANCE, serializedOptions).getOrThrow()).toString(), StandardCharsets.UTF_8
          );
-      } catch (IOException e) {
+      } catch (IOException | RuntimeException e) {
          LOGGER.error("Failed to save debug profile file {}", this.debugProfileFile, e);
       }
    }

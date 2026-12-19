@@ -1984,8 +1984,7 @@ public class PlatformInput {
 	}
 
 	public static boolean contextLost() {
-		// TODO(3.3): PlatformRuntime.webgl.isContextLost() once the WebGL2 context is wired
-		return false;
+		return PlatformRuntime.isWebGL2ContextLost();
 	}
 
 	public static void setFunctionKeyModifier(int key) {

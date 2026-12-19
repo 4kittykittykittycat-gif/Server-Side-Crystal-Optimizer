@@ -90,9 +90,21 @@ public class WebGL2Program implements AutoCloseable {
 			return WebGL2ShaderModule.INVALID_SHADER;
 		}
 		WebGLShader shaderId = gl.createShader(WebGL2Const.toGl(type));
-		gl.shaderSource(shaderId, esSource);
-		gl.compileShader(shaderId);
-		if (!gl.getShaderParameterb(shaderId, WebGL2Const.GL_COMPILE_STATUS)) {
+		if (shaderId == null) {
+			// createShader returns null once the context is lost; never pass that on.
+			recordShaderCompile(id, false, "createShader returned null (WebGL context lost?)");
+			System.err.println("eagler-webgl2: couldn't create " + type.getName() + " shader (" + id + "), context lost?");
+			return WebGL2ShaderModule.INVALID_SHADER;
+		}
+		boolean compiled;
+		try {
+			gl.shaderSource(shaderId, esSource);
+			gl.compileShader(shaderId);
+			compiled = gl.getShaderParameterb(shaderId, WebGL2Const.GL_COMPILE_STATUS);
+		} catch (RuntimeException ex) {
+			compiled = false;
+		}
+		if (!compiled) {
 			String logInfo = gl.getShaderInfoLog(shaderId);
 			gl.deleteShader(shaderId);
 			recordShaderCompile(id, false, logInfo);
@@ -113,9 +125,12 @@ public class WebGL2Program implements AutoCloseable {
 
 	public static WebGL2Program link(final WebGL2RenderingContextExt gl, final WebGL2ShaderModule vertexShader, final WebGL2ShaderModule fragmentShader,
 			final VertexFormat[] vertexBindings, final String debugLabel) {
+		if (vertexShader == null || fragmentShader == null || vertexShader.getShader() == null || fragmentShader.getShader() == null) {
+			throw new WebGL2ShaderException("Missing shader stage for program " + debugLabel);
+		}
 		WebGLProgram programId = gl.createProgram();
 		if (programId == null) {
-			throw new WebGL2ShaderException("Could not create shader program");
+			throw new WebGL2ShaderException("Could not create shader program (WebGL context lost?)");
 		}
 
 		int attributeLocation = 0;
@@ -149,6 +164,11 @@ public class WebGL2Program implements AutoCloseable {
 	}
 
 	private WebGL2Uniform[] uniformsByBinding = new WebGL2Uniform[0];
+	private boolean hasTexelBuffers;
+
+	public boolean hasTexelBuffers() {
+		return this.hasTexelBuffers;
+	}
 
 	public WebGL2Uniform getUniform(final int binding) {
 		return binding >= 0 && binding < this.uniformsByBinding.length ? this.uniformsByBinding[binding] : null;
@@ -191,7 +211,10 @@ public class WebGL2Program implements AutoCloseable {
 						int samplerIndex = nextSamplerIndex++;
 						this.gl.uniform1i(location, samplerIndex);
 						uniform = switch (desc.type()) {
-							case TEXEL_BUFFER -> new WebGL2Uniform.Utb(samplerIndex, desc.gpuFormat());
+							case TEXEL_BUFFER -> {
+								this.hasTexelBuffers = true;
+								yield new WebGL2Uniform.Utb(samplerIndex, desc.gpuFormat());
+							}
 							case INPUT_ATTACHMENT -> new WebGL2Uniform.InputAttachment(samplerIndex);
 							default -> new WebGL2Uniform.Sampler(samplerIndex);
 						};

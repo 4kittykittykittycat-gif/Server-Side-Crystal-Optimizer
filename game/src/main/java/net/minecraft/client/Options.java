@@ -1827,7 +1827,9 @@ public class Options {
                   } else if (tag instanceof StringTag(String var7)) {
                      return var7;
                   } else {
-                     throw new IllegalStateException("Cannot read field of wrong type, expected string: " + tag);
+                     // Eagler: skip a field of the wrong type instead of dropping every option after it.
+                     Options.LOGGER.warn("Ignoring option {} of wrong type, expected string: {}", name, tag);
+                     return null;
                   }
                }
 
@@ -1835,7 +1837,13 @@ public class Options {
                public <T> void process(final String name, final OptionInstance<T> option) {
                   String result = this.getValue(name);
                   if (result != null) {
-                     JsonElement element = LenientJsonParser.parse(result.isEmpty() ? "\"\"" : result);
+                     JsonElement element;
+                     try {
+                        element = LenientJsonParser.parse(result.isEmpty() ? "\"\"" : result);
+                     } catch (RuntimeException e) {
+                        Options.LOGGER.warn("Ignoring unreadable option {} = {}", name, result);
+                        return;
+                     }
                      option.codec()
                         .parse(JsonOps.INSTANCE, element)
                         .ifError(
@@ -1896,7 +1904,17 @@ public class Options {
                @Override
                public <T> T process(final String name, final T current, final Function<String, T> reader, final Function<T, String> writer) {
                   String rawResult = this.getValue(name);
-                  return rawResult == null ? current : reader.apply(rawResult);
+                  if (rawResult == null) {
+                     return current;
+                  }
+
+                  try {
+                     T value = reader.apply(rawResult);
+                     return value == null ? current : value;
+                  } catch (RuntimeException e) {
+                     Options.LOGGER.warn("Ignoring unreadable option {} = {}", name, rawResult);
+                     return current;
+                  }
                }
             }
          );
@@ -1904,7 +1922,7 @@ public class Options {
          KeyMapping.resetMapping();
          net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.setRemoteDesktopMouseMode(this.rdpMouseMode.get());
          net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.setTouchControlsEnabled(this.touchControls.get());
-      } catch (Exception e) {
+      } catch (Exception | LinkageError | StackOverflowError e) {
          LOGGER.error("Failed to load options", e);
       }
 
@@ -1978,7 +1996,13 @@ public class Options {
       } catch (RuntimeException var4) {
       }
 
-      return DataFixTypes.OPTIONS.updateToCurrentVersion(this.minecraft.getFixerUpper(), tag, version);
+      try {
+         return DataFixTypes.OPTIONS.updateToCurrentVersion(this.minecraft.getFixerUpper(), tag, version);
+      } catch (RuntimeException | LinkageError | StackOverflowError e) {
+         // Eagler: options written by 26.2 builds must still load; keep the raw values if the fixer chokes.
+         LOGGER.warn("Couldn't upgrade options from data version {}, using them as-is", version, e);
+         return tag;
+      }
    }
 
    public void save() {

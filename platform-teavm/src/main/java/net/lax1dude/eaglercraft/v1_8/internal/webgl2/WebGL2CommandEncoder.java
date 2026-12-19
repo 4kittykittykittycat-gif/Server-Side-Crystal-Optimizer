@@ -88,6 +88,27 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		return this.device;
 	}
 
+	/**
+	 * Forget the cached program / VAO / pipeline-state bindings. Must be called after any GL call
+	 * outside the draw path changes them (pipeline creation binds a null VAO and program, closing a
+	 * pipeline deletes its VAO). Skipping a rebind against a stale cache draws with no VAO or the
+	 * wrong program: invisible entities (MC-313891) and flickering geometry (MC-313926).
+	 */
+	void invalidateCachedBindings() {
+		this.lastProgram = null;
+		this.lastVertexArray = null;
+		this.lastPipeline = null;
+	}
+
+	/** True when the texel-buffer emulation texture for this slice no longer matches the buffer. */
+	private static boolean texelBufferStale(final GpuBufferSlice slice) {
+		if (!(slice.buffer() instanceof WebGL2Buffer buffer) || !(buffer.eaglerTexelCache instanceof TexelCache cache)) {
+			return true;
+		}
+		return cache.texture == null || cache.version != buffer.eaglerVersion || cache.offset != slice.offset()
+				|| cache.length != slice.length();
+	}
+
 	WebGL2RenderingContextExt gl() {
 		return this.gl;
 	}
@@ -662,6 +683,9 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		final int texels = (int) (slice.length() / texelSize);
 		final int rows = Math.max(1, (texels + width - 1) / width);
 		final WebGL2Buffer buffer = (WebGL2Buffer) slice.buffer();
+		if (buffer.isClosed()) {
+			return;
+		}
 		TexelCache cache = buffer.eaglerTexelCache instanceof TexelCache c ? c : null;
 		if (cache == null) {
 			cache = new TexelCache();
@@ -674,6 +698,10 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 				this.gl.deleteTexture(cache.texture);
 			}
 			cache.texture = this.gl.createTexture();
+			if (cache.texture == null) {
+				cache.rows = 0;
+				return; // context lost
+			}
 			cache.rows = rows;
 			this.gl.bindTexture(WebGL2Const.GL_TEXTURE_2D, cache.texture);
 			this.gl.texParameteri(WebGL2Const.GL_TEXTURE_2D, WebGL2Const.GL_TEXTURE_MIN_FILTER, WebGL2Const.GL_NEAREST);
@@ -756,14 +784,24 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		this.lastVertexArray = pipeline;
 		renderPass.vertexBufferDirty = false;
 
-		if (renderPass.anyUniformDirty || differentProgram) {
+		if (renderPass.anyUniformDirty || differentProgram || program.hasTexelBuffers()) {
 			renderPass.anyUniformDirty = false;
 			for (int i = 0; i < renderPass.dirtyUniforms.length; i++) {
+				WebGL2Uniform uniform = program.getUniform(i);
 				if (!renderPass.dirtyUniforms[i] && !differentProgram) {
-					continue;
+					// Texel buffers can be rewritten in place without the uniform being set again;
+					// re-check their contents so terrain never draws from a stale emulation texture.
+					if (!(uniform instanceof WebGL2Uniform.Utb)) {
+						continue;
+					}
+					Object current = renderPass.uniforms.get(i);
+					GpuBufferSlice currentSlice = current instanceof GpuBufferSlice s ? s
+							: current instanceof GpuBuffer b ? b.slice() : null;
+					if (currentSlice == null || !texelBufferStale(currentSlice)) {
+						continue;
+					}
 				}
 				renderPass.dirtyUniforms[i] = false;
-				WebGL2Uniform uniform = program.getUniform(i);
 				Object value = renderPass.uniforms.get(i);
 				if (uniform == null || value == null) {
 					continue;

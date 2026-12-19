@@ -273,20 +273,34 @@ public class WebGL2Device implements GpuDeviceBackend {
 		final String vshName = vertexName;
 		final String fshName = fragmentName;
 		return () -> {
-			WebGL2ShaderModule vs = WebGL2Program.compileShaderModule(this.gl, vsh, vshName, ShaderType.VERTEX);
-			WebGL2ShaderModule fs = WebGL2Program.compileShaderModule(this.gl, fsh, fshName, ShaderType.FRAGMENT);
+			WebGL2ShaderModule vs = WebGL2ShaderModule.INVALID_SHADER;
+			WebGL2ShaderModule fs = WebGL2ShaderModule.INVALID_SHADER;
+			WebGL2Program program = null;
 			try {
+				vs = WebGL2Program.compileShaderModule(this.gl, vsh, vshName, ShaderType.VERTEX);
+				fs = WebGL2Program.compileShaderModule(this.gl, fsh, fshName, ShaderType.FRAGMENT);
 				if (vs == WebGL2ShaderModule.INVALID_SHADER || fs == WebGL2ShaderModule.INVALID_SHADER) {
 					System.err.println("eagler-webgl2: couldn't compile pipeline " + createInfo.name());
 					return null;
 				}
-				WebGL2Program program = WebGL2Program.link(this.gl, vs, fs, null, createInfo.name());
+				program = WebGL2Program.link(this.gl, vs, fs, null, createInfo.name());
 				program.setupUniforms(createInfo.uniforms());
-				return new WebGL2RenderPipeline(this, createInfo, program);
-			} catch (WebGL2ShaderException | IllegalArgumentException e) {
-				System.err.println("eagler-webgl2: couldn't link pipeline " + createInfo.name() + ": " + e.getMessage());
+				WebGL2RenderPipeline pipeline = new WebGL2RenderPipeline(this, createInfo, program);
+				program = null;
+				return pipeline;
+			} catch (RuntimeException e) {
+				// A broken driver/shader must cost one pipeline (that draw is skipped), never the game.
+				System.err.println("eagler-webgl2: couldn't link pipeline " + createInfo.name() + ": " + e);
+				if (program != null) {
+					try {
+						program.close();
+					} catch (RuntimeException ignored) {
+					}
+				}
 				return null;
 			} finally {
+				// setupUniforms and the pipeline constructor bind a null program / VAO behind the encoder.
+				this.invalidateCachedBindings();
 				if (vs != WebGL2ShaderModule.INVALID_SHADER) {
 					vs.close();
 				}
@@ -305,6 +319,13 @@ public class WebGL2Device implements GpuDeviceBackend {
 		byte[] bytes = new byte[dup.remaining()];
 		dup.get(bytes);
 		return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+	}
+
+	/** See WebGL2CommandEncoder#invalidateCachedBindings. */
+	void invalidateCachedBindings() {
+		if (this.encoder != null) {
+			this.encoder.invalidateCachedBindings();
+		}
 	}
 
 	@Override

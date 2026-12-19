@@ -333,10 +333,26 @@ public class PlatformRuntime {
 	 * browser cannot provide a WebGL2 context. This is the ONLY GL piece wired in
 	 * 3.3a; backend selection + WebGLBackBuffer are 3.3b.
 	 */
-	@JSBody(params = { "canvas" }, script = "try { return canvas.getContext(\"webgl2\", { antialias: false, depth: true, "
+	@JSBody(params = { "canvas" }, script = "try { var gl = canvas.getContext(\"webgl2\", { antialias: false, depth: true, "
 			+ "alpha: false, powerPreference: \"high-performance\", premultipliedAlpha: false, "
-			+ "preserveDrawingBuffer: false, stencil: false }); } catch(e) { return null; }")
+			+ "preserveDrawingBuffer: false, stencil: false });"
+			+ " if (gl && !canvas.__eaglerLostHook) { canvas.__eaglerLostHook = true;"
+			+ " canvas.addEventListener(\"webglcontextlost\", function(e) { try { e.preventDefault(); } catch(x) {}"
+			+ " globalThis.__eaglerGLContextLost = true; }, false); }"
+			+ " return gl; } catch(e) { return null; }")
 	private static native JSObject getWebGL2Context0(HTMLCanvasElement canvas);
+
+	@JSBody(params = { "canvas" }, script = "try { if (globalThis.__eaglerGLContextLost) return true;"
+			+ " var gl = canvas && canvas.__eaglerGL; return !!(gl && gl.isContextLost && gl.isContextLost()); } catch(e) { return false; }")
+	private static native boolean isWebGL2ContextLost0(HTMLCanvasElement canvas);
+
+	@JSBody(params = { "canvas", "gl" }, script = "try { canvas.__eaglerGL = gl; } catch(e) {}")
+	private static native void rememberWebGL2Context0(HTMLCanvasElement canvas, JSObject gl);
+
+	/** Graphics stability: true once the browser has dropped the WebGL2 context (GPU reset, driver crash, tab eviction). */
+	public static boolean isWebGL2ContextLost() {
+		return canvas != null && isWebGL2ContextLost0(canvas);
+	}
 
 	public static net.lax1dude.eaglercraft.v1_8.internal.webgl2.WebGL2RenderingContextExt getWebGL2Context() {
 		if (canvas == null) {
@@ -346,6 +362,7 @@ public class PlatformRuntime {
 		if (ctx == null || !TeaVMUtils.isTruthy(ctx)) {
 			return null;
 		}
+		rememberWebGL2Context0(canvas, ctx);
 		return (net.lax1dude.eaglercraft.v1_8.internal.webgl2.WebGL2RenderingContextExt) ctx;
 	}
 

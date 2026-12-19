@@ -125,6 +125,26 @@ public record SerializableChunkData(
    private static final String STRUCTURES_TAG = "structures";
    private static final String STRUCTURE_STARTS_TAG = "starts";
 
+   private static boolean isBlankHeightmap(final long[] data) {
+      for (long word : data) {
+         if (word != 0L) {
+            return false;
+         }
+      }
+
+      return true;
+   }
+
+   private static boolean hasBlocks(final LevelChunkSection[] sections) {
+      for (LevelChunkSection section : sections) {
+         if (section != null && !section.hasOnlyAir()) {
+            return true;
+         }
+      }
+
+      return false;
+   }
+
    public static SerializableChunkData parse(
       final LevelHeightAccessor levelHeight, final PalettedContainerFactory containerFactory, final CompoundTag chunkData
    ) {
@@ -318,8 +338,20 @@ public record SerializableChunkData(
 
       chunk.setLightCorrect(this.lightCorrect);
       Set<Heightmap.Types> toPrime = EnumSet.copyOf(chunk.getPersistedStatus().heightmapsAfter());
+      if (this.retroGen != null) {
+         // MC-313856: upgraded chunks carry a lower persisted status while retro-generating; keep the heightmaps their
+         // target status needs primed so the skipped terrain step does not leave them empty.
+         toPrime.addAll(this.retroGen.targetStatus().heightmapsAfter());
+      }
+
+      boolean repairBlankHeightmaps = chunkType == ChunkType.LEVELCHUNK && hasBlocks(sections);
 
       for (Entry<Heightmap.Types, long[]> entry : this.heightmaps.entrySet()) {
+         if (repairBlankHeightmaps && ChunkStatus.FINAL_HEIGHTMAPS.contains(entry.getKey()) && isBlankHeightmap(entry.getValue())) {
+            // Chunks saved by 26.4 before the hotfix may already hold blank final heightmaps; rebuild them.
+            continue;
+         }
+
          chunk.setHeightmap(entry.getKey(), entry.getValue());
          toPrime.remove(entry.getKey());
       }

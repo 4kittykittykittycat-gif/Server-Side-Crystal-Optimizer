@@ -41,6 +41,7 @@ public class Camera implements TrackedWaypoint.Camera {
    private static final Vector3fc UP = new Vector3f(0.0F, 1.0F, 0.0F);
    private static final Vector3fc LEFT = new Vector3f(-1.0F, 0.0F, 0.0F);
    public static final float BASE_HUD_FOV = 70.0F;
+   public static final float MAX_FOV = 135.0F;
    private boolean initialized;
    private @Nullable Level level;
    private @Nullable Entity entity;
@@ -196,7 +197,7 @@ public class Camera implements TrackedWaypoint.Camera {
 
    private Frustum createCullFrustum() {
       Matrix4fc modelViewMatrix = this.getViewRotationMatrix(this.cachedViewRotMatrix);
-      float fovForCulling = Math.max(this.fov, this.minecraft.options.fov().get().intValue());
+      float fovForCulling = Math.min(Math.max(this.fov, this.minecraft.options.fov().get().intValue()), MAX_FOV);
       Matrix4f projectionMatrixForCulling = new Matrix4f()
          .perspective(
             fovForCulling * (float) (Math.PI / 180.0),
@@ -228,7 +229,8 @@ public class Camera implements TrackedWaypoint.Camera {
       }
 
       float fov = this.minecraft.options.fov().get().intValue() * Mth.lerp(partialTicks, this.oldFovModifier, this.fovModifier);
-      return this.modifyFovBasedOnDeathOrFluid(partialTicks, fov);
+      // 26.4 hotfix: cap the final FOV after status effects so extreme speed boosts cannot stretch the projection.
+      return Math.min(this.modifyFovBasedOnDeathOrFluid(partialTicks, fov), MAX_FOV);
    }
 
    private float calculateHudFov(final float partialTicks) {
@@ -300,7 +302,7 @@ public class Camera implements TrackedWaypoint.Camera {
    }
 
    private float getMaxZoom(float cameraDist) {
-      float collisionFov = Math.max(this.fov, this.minecraft.options.fov().get().intValue());
+      float collisionFov = Math.min(Math.max(this.fov, this.minecraft.options.fov().get().intValue()), MAX_FOV);
       float jitterScale = Math.max(0.1F, (float)this.getNearPlane(collisionFov).getTopLeft().length());
 
       for (int i = 0; i < 8; i++) {

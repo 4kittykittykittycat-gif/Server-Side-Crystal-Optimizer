@@ -72,7 +72,7 @@ public class EPKPackagerMain {
 		// "Decompressing: assets.epk" path) handles the 'G' gzip flag, so this is a
 		// self-validating win. world=true/comment left exactly as the known-good
 		// format so ONLY the compression changes.
-		EPKCompiler compiler = new EPKCompiler(name, "eagler-26.2", "epk/resources", true, true, null);
+		EPKCompiler compiler = new EPKCompiler(name, "eagler-26.4", "epk/resources", true, true, null);
 		long totalBytes = 0;
 		for(Path f : files) {
 			String rel = input.relativize(f).toString().replace('\\', '/');

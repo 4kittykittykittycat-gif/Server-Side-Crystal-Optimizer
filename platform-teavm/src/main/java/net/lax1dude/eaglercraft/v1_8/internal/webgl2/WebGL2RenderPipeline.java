@@ -39,6 +39,9 @@ public final class WebGL2RenderPipeline implements BackendRenderPipeline {
 		this.program = program;
 		this.createInfo = createInfo;
 		this.vao = device.gl().createVertexArray();
+		if (this.vao == null) {
+			throw new WebGL2ShaderException("Could not create vertex array for " + createInfo.name() + " (WebGL context lost?)");
+		}
 		for (CompiledRenderPipeline.CreateInfo.VertexBuffer vb : createInfo.vertexBuffers()) {
 			this.slotStrides[vb.bufferSlot()] = vb.stride();
 			this.slotStepRates[vb.bufferSlot()] = vb.stepRate();
@@ -194,6 +197,7 @@ public final class WebGL2RenderPipeline implements BackendRenderPipeline {
 			this.closed = true;
 			this.program.close();
 			this.device.gl().deleteVertexArray(this.vao);
+			this.device.invalidateCachedBindings();
 		}
 	}
 }

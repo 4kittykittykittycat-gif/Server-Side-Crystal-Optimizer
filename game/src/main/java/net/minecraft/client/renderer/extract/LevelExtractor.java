@@ -488,6 +488,18 @@ public class LevelExtractor implements ResourceManagerReloadListener {
       }
 
       AABB nearPlaneBB = frustum.getNearPlaneBounds().move(frustum.getCamX(), frustum.getCamY(), frustum.getCamZ());
+      // MC-313903: at high FOV the near plane can be wider than the player; never test beyond the player's own width,
+      // otherwise sprinting along a wall (e.g. Soul Speed on soul soil) shows the suffocation overlay.
+      double halfWidth = player.getBbWidth() * 0.4;
+      double eyeX = frustum.getCamX();
+      double eyeY = frustum.getCamY();
+      double eyeZ = frustum.getCamZ();
+      AABB eyeBB = new AABB(eyeX - halfWidth, eyeY - halfWidth, eyeZ - halfWidth, eyeX + halfWidth, eyeY + halfWidth, eyeZ + halfWidth);
+      if (!nearPlaneBB.intersects(eyeBB)) {
+         return null;
+      }
+
+      nearPlaneBB = nearPlaneBB.intersect(eyeBB);
       MutableObject<BlockState> outState = new MutableObject();
       player.level().findBlocksIn(nearPlaneBB).filterState(state -> state.getRenderShape() != RenderShape.INVISIBLE).forEachUntil((pos, state) -> {
          if (state.isViewBlocking(player.level(), pos, nearPlaneBB)) {
