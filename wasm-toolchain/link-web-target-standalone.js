@@ -62,7 +62,7 @@ if (fastAnalysis && diagnostic) {
   console.error("--fast-analysis cannot be combined with --diagnostic");
   process.exit(2);
 }
-if (!Number.isFinite(linkerHeapMiB) || linkerHeapMiB < (fastAnalysis ? 3072 : 8192) || linkerHeapMiB > 12544) {
+if (!Number.isFinite(linkerHeapMiB) || linkerHeapMiB < (fastAnalysis || process.env.EAGLER_ALLOW_SMALL_HEAP === "1" ? 3072 : 8192) || linkerHeapMiB > 12544) {
   console.error("EAGLER_LINK_HEAP_MIB must be between 8192 and 12544");
   process.exit(2);
 }
@@ -233,6 +233,9 @@ withOperationLock(path.join(generated, "standalone-link-cache"), cacheOwner => {
           "-XX:MaxMetaspaceSize=256m",
           "-XX:+UseParallelGC",
           "-XX:ParallelGCThreads=4",
+          // Constrained hosts: extra JVM flags (e.g. a small fixed young generation so the
+          // long-lived dependency graph gets nearly the whole heap).
+          ...(process.env.EAGLER_LINK_EXTRA_JVM ? process.env.EAGLER_LINK_EXTRA_JVM.split(/\s+/).filter(Boolean) : []),
         "-cp", [linkerClasses, ...toolClasspath].join(path.delimiter),
         "StandaloneTeaVMLinker",
         classpathFile,

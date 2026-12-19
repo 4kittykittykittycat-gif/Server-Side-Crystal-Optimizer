@@ -11,7 +11,7 @@ const { withVerifiedCache, withOperationLock, toolchainInputs, environmentIdenti
 
 const repo = path.resolve(__dirname, "..");
 const diagnostic = process.env.EAGLER_SERVER_DIAGNOSTIC === "1";
-const SERVER_LINK_HEAP_MIN_MIB = process.env.EAGLER_SERVER_FAST === "1" ? 3072 : 8192;
+const SERVER_LINK_HEAP_MIN_MIB = process.env.EAGLER_SERVER_FAST === "1" || process.env.EAGLER_ALLOW_SMALL_HEAP === "1" ? 3072 : 8192;
 const SERVER_LINK_HEAP_MAX_MIB = 12544;
 const SERVER_LINK_HEAP_DEFAULT_MIB = 12544;
 // Keep this literal as the source-current prepare-client anchor. Isolated
@@ -216,6 +216,9 @@ withOperationLock(path.join(generated, "standalone-link-cache"), cacheOwner => {
           // no longer serializes a 12 GiB exact dependency graph on one core.
           "-XX:+UseParallelGC",
           "-XX:ParallelGCThreads=4",
+          // Constrained hosts: extra JVM flags (e.g. a small fixed young generation so the
+          // long-lived dependency graph gets nearly the whole heap).
+          ...(process.env.EAGLER_LINK_EXTRA_JVM ? process.env.EAGLER_LINK_EXTRA_JVM.split(/\s+/).filter(Boolean) : []),
         "-cp", [linkerClasses, ...toolClasspath].join(path.delimiter),
         "StandaloneTeaVMLinker",
         classpathFile,
