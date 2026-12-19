@@ -499,10 +499,10 @@ public class LevelExtractor implements ResourceManagerReloadListener {
          return null;
       }
 
-      nearPlaneBB = nearPlaneBB.intersect(eyeBB);
+      final AABB testBB = nearPlaneBB.intersect(eyeBB);
       MutableObject<BlockState> outState = new MutableObject();
-      player.level().findBlocksIn(nearPlaneBB).filterState(state -> state.getRenderShape() != RenderShape.INVISIBLE).forEachUntil((pos, state) -> {
-         if (state.isViewBlocking(player.level(), pos, nearPlaneBB)) {
+      player.level().findBlocksIn(testBB).filterState(state -> state.getRenderShape() != RenderShape.INVISIBLE).forEachUntil((pos, state) -> {
+         if (state.isViewBlocking(player.level(), pos, testBB)) {
             outState.setValue(state);
             return Continuation.ABORT;
          } else {
