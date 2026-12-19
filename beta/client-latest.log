@@ -1,4 +1,4 @@
-commit 501272880e9bc7dc07c0c72620011ba1036fdf77
+commit 52aa8d68cc34ec696dee1eb86d489d321ce6dd32
 status success
 
 == /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/client-fast-analysis-link.log
@@ -35,7 +35,7 @@ EAGLER_WASMGC_PHANTOM_ROOT java.security.SignatureException classReader=false pa
 EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.SignatureException
 EAGLER_WASMGC_PHANTOM_ROOT java.security.spec.InvalidKeySpecException classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.spec.InvalidKeySpecException
-EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=2215650 stmts=55664 -> 220 sub-functions
+EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=2215796 stmts=55682 -> 219 sub-functions
 EAGLER_SPLIT: SKIP net.minecraft.world.item.Items::<clinit> nodes=81261 stmts=4 (has 18 locals)
 EAGLER_SPLIT: SKIP net.minecraft.world.level.block.Blocks::<clinit> nodes=111011 stmts=4 (has 11 locals)
 EAGLER_SPLIT: SKIP net.minecraft.sounds.SoundEvents::<clinit> nodes=27654 stmts=4 (has 17 locals)
@@ -49,10 +49,10 @@ EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap6 n
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap8 nodes=46900 stmts=4 (has 10 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapA nodes=38500 stmts=4 (has 9 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapC nodes=25499 stmts=4 (has 9 locals)
-EAGLER_SPLIT: SPLIT teavm@initializer nodes=1956523 stmts=586223 -> 196 sub-functions
+EAGLER_SPLIT: SPLIT teavm@initializer nodes=1957038 stmts=586378 -> 196 sub-functions
 INFO: Output file successfully built
-INFO: Classes compiled: 39656
-INFO: Methods compiled: 227848
+INFO: Classes compiled: 39663
+INFO: Methods compiled: 227855
 == console
 [standalone-client-link] ./gradlew :game:jar :platform:jar :platform-teavm:jar :teavm-compat:jar :target_teavm_wasm_gc:jar :target_teavm_wasm_gc:printStandaloneClasspaths --console=plain --no-daemon --max-workers=2
 Downloading https://services.gradle.org/distributions/gradle-9.6.1-bin.zip
@@ -100,7 +100,7 @@ EAGLER_STANDALONE_CLASSPATHS={"tool":["/home/runner/work/Server-Side-Crystal-Opt
 
 [Incubating] Problems report is available at: file:///home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 3m 14s
+BUILD SUCCESSFUL in 3m 13s
 13 actionable tasks: 13 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
 WARNING: A restricted method in java.lang.System has been called
@@ -183,7 +183,7 @@ EAGLER_WASMGC_PHANTOM_ROOT java.security.SignatureException classReader=false pa
 EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.SignatureException
 EAGLER_WASMGC_PHANTOM_ROOT java.security.spec.InvalidKeySpecException classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.spec.InvalidKeySpecException
-EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=2215650 stmts=55664 -> 220 sub-functions
+EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=2215796 stmts=55682 -> 219 sub-functions
 EAGLER_SPLIT: SKIP net.minecraft.world.item.Items::<clinit> nodes=81261 stmts=4 (has 18 locals)
 EAGLER_SPLIT: SKIP net.minecraft.world.level.block.Blocks::<clinit> nodes=111011 stmts=4 (has 11 locals)
 EAGLER_SPLIT: SKIP net.minecraft.sounds.SoundEvents::<clinit> nodes=27654 stmts=4 (has 17 locals)
@@ -197,14 +197,14 @@ EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap6 n
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap8 nodes=46900 stmts=4 (has 10 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapA nodes=38500 stmts=4 (has 9 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapC nodes=25499 stmts=4 (has 9 locals)
-EAGLER_SPLIT: SPLIT teavm@initializer nodes=1956523 stmts=586223 -> 196 sub-functions
+EAGLER_SPLIT: SPLIT teavm@initializer nodes=1957038 stmts=586378 -> 196 sub-functions
 INFO: Output file successfully built
-INFO: Classes compiled: 39656
-INFO: Methods compiled: 227848
-[memory-cap] peak child-tree RSS=6809 MiB
-[memory-cap] wall time=118.9 s
-[standalone-client-fast-analysis-link] verified content receipt written key=1de263ada141827adb529affa81f45436fa8197ae0ae72de04cddf7b8a3dc923
+INFO: Classes compiled: 39663
+INFO: Methods compiled: 227855
+[memory-cap] peak child-tree RSS=6144 MiB
+[memory-cap] wall time=128.7 s
+[standalone-client-fast-analysis-link] verified content receipt written key=f5c4f3ad640d44583fccbb3e0252230fde8cd076d21c616f113ee89557f29a22
 [standalone-client-link] runtime=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc-fast-analysis/classes.wasm-runtime.js bytes=13984 sha256=1e80092312d7bfe6efa74f8bb372d5521bc0549dcfbf384f25a145261a80d124 source=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/teavm-eagler-patch/teavm-core-0.13.1-eagler.jar
 [standalone-client-link] artifact=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc-standalone-fast-analysis/classes.wasm
-[standalone-client-link] bytes=101760419 sha256=1d7d079e5b4327cf295e5206975474acaa466a01a0acb24db1daac437f3e423f
+[standalone-client-link] bytes=101769413 sha256=1ddc47d7f76dcac1421bc515b8caf9bb36c6ea6710eb90b2d7d9630a6763f017
 [standalone-client-link] installed=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc-fast-analysis/classes.wasm
