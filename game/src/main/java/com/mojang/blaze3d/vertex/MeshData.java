@@ -57,12 +57,13 @@ public class MeshData implements AutoCloseable {
       int bakedFaceVertexSize = bakedFaceSize / 4;
       int quadCount = vertexCount / 4;
       int bakedFaceStartOffset = quadCount * faceSize + positionOffset;
-      long vertexBufferPointer = MemoryUtil.memAddress(vertexBuffer);
+      // Eagler 26.4: read through the ByteBuffer (browser heap buffers have no native address).
+      java.nio.ByteBuffer le = vertexBuffer.duplicate().order(java.nio.ByteOrder.LITTLE_ENDIAN);
 
       for (int i = 0; i < quadCount; i++) {
          int faceOffset = i * faceSize + positionOffset;
-         int packedFacePos = MemoryUtil.memGetInt(vertexBufferPointer + faceOffset + 0L);
-         int bakedQuadIndex = MemoryUtil.memGetInt(vertexBufferPointer + faceOffset + 20L);
+         int packedFacePos = le.getInt(faceOffset);
+         int bakedQuadIndex = le.getInt(faceOffset + 20);
          float fx = SectionBufferBuilder.unpackPositionChannel(packedFacePos >> 0);
          float fy = SectionBufferBuilder.unpackPositionChannel(packedFacePos >> 8);
          float fz = SectionBufferBuilder.unpackPositionChannel(packedFacePos >> 16);
