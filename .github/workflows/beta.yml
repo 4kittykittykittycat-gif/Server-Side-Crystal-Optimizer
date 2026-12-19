@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ["PORTING.md", "README.md", "ci/**"]
+    paths-ignore: ["PORTING.md", "README.md", "ci/**", ".github/workflows/beta-package.yml", ".github/workflows/beta.yml"]
 
 permissions:
   contents: write
@@ -179,6 +179,7 @@ jobs:
           tail -500 /tmp/pkg.log > beta/package-latest.log 2>/dev/null || echo "no log" > beta/package-latest.log
           git add -A && git commit -qm "beta package ${sha}: ${{ steps.pkg.outcome }}" && git push -q origin ci-logs || true
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: eaglercraft-26.4-beta
           path: out/
