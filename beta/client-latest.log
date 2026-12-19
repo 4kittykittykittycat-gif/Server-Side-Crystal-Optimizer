@@ -1,4 +1,4 @@
-commit 3422f50277b1e04c42fea528ee969886cfe39a25
+commit b16b5b1bf1907bd861c569c7f6fdd0b70ac583ed
 status failure
 
 == /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/client-fast-analysis-link.log
@@ -6,47 +6,53 @@ status failure
 INFO: Running TeaVM
 [standalone-teavm] phase=DEPENDENCY_ANALYSIS workItems=0
 EAGLER_UNSUPPORTED_STRIP java.util.Date.toString (removed @UnsupportedOn)
-[standalone-teavm] progress=7422/0
+[standalone-teavm] progress=7423/0
 EAGLER_WASMGC_STUB: com.mojang.authlib.services.signaling.SignalingJsonRpcClient -> MISSING interface java.net.http.WebSocket$Listener (submitting synthetic interface)
-INFO: Output file built with errors
-ERROR: Method java.net.http.HttpClient.shutdownNow()V was not found
-    at com.mojang.authlib.services.signaling.MinecraftServicesSignalingService.lambda$close$0(MinecraftServicesSignalingService.java:374)
-    at com.mojang.authlib.services.signaling.MinecraftServicesSignalingService$close$lambda$_22_0.run
-    at net.lax1dude.eaglercraft.v1_8.sp.internal.ClientPlatformSingleplayer.killWorker
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain.showCrashScreen
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain.showCrashScreen
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain._main
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.clientMain
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main
-    at org.teavm.runtime.Fiber.runMain
-    at org.teavm.runtime.Fiber.lambda$startMain$0
-    at org.teavm.runtime.Fiber$startMain$lambda$_41_0.run
-    at org.teavm.runtime.Fiber.start
-    at org.teavm.runtime.Fiber.start
-    at org.teavm.runtime.Fiber.startMain
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main_$caller
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main_$caller$exported$0
-ERROR: Class java.net.http.WebSocket was not found
-    at com.mojang.authlib.services.signaling.SignalingJsonRpcClient.close(SignalingJsonRpcClient.java:282)
-    at com.mojang.authlib.services.signaling.SignalingJsonRpcClient.close
-    at com.mojang.authlib.services.signaling.MinecraftServicesSignalingService.lambda$close$0
-    at com.mojang.authlib.services.signaling.MinecraftServicesSignalingService$close$lambda$_22_0.run
-    at net.lax1dude.eaglercraft.v1_8.sp.internal.ClientPlatformSingleplayer.killWorker
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain.showCrashScreen
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain.showCrashScreen
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain._main
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.clientMain
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main
-    at org.teavm.runtime.Fiber.runMain
-    at org.teavm.runtime.Fiber.lambda$startMain$0
-    at org.teavm.runtime.Fiber$startMain$lambda$_41_0.run
-    at org.teavm.runtime.Fiber.start
-    at org.teavm.runtime.Fiber.start
-    at org.teavm.runtime.Fiber.startMain
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main_$caller
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main_$caller$exported$0
-Exception in thread "main" java.lang.IllegalStateException: TeaVM reported severe problems
-	at StandaloneTeaVMLinker.main(StandaloneTeaVMLinker.java:92)
+[standalone-teavm] phase=COMPILING workItems=1000
+EAGLER_WASMGC_PHANTOM_ROOT java.net.PasswordAuthentication classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.spi.SystemInfoProvider classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.hardware.VirtualMemory classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.hardware.GlobalMemory classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.hardware.CentralProcessor classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.software.os.OSProcess classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.software.os.OperatingSystem classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.hardware.HardwareAbstractionLayer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutput classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectInput classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutputStream classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.attribute.UserPrincipalLookupService classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.attribute.FileStoreAttributeView classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.WatchEvent$Modifier classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.channels.spi.AbstractSelector classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT javax.crypto.Mac classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.net.SocketTimeoutException classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.net.SocketTimeoutException
+EAGLER_WASMGC_PHANTOM_ROOT java.security.InvalidKeyException classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.InvalidKeyException
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.channels.ClosedByInterruptException classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.nio.channels.ClosedByInterruptException
+EAGLER_WASMGC_PHANTOM_ROOT java.security.SignatureException classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.SignatureException
+EAGLER_WASMGC_PHANTOM_ROOT java.security.spec.InvalidKeySpecException classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.spec.InvalidKeySpecException
+EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=2215642 stmts=55664 -> 220 sub-functions
+EAGLER_SPLIT: SKIP net.minecraft.world.item.Items::<clinit> nodes=81261 stmts=4 (has 18 locals)
+EAGLER_SPLIT: SKIP net.minecraft.world.level.block.Blocks::<clinit> nodes=111011 stmts=4 (has 11 locals)
+EAGLER_SPLIT: SKIP net.minecraft.sounds.SoundEvents::<clinit> nodes=27654 stmts=4 (has 17 locals)
+EAGLER_SPLIT: SKIP net.minecraft.world.entity.EntityTypes::<clinit> nodes=29872 stmts=4 (has 11 locals)
+EAGLER_SPLIT: SKIP net.minecraft.data.BlockFamilies::<clinit> nodes=20421 stmts=4 (has 8 locals)
+EAGLER_SPLIT: SKIP net.minecraft.client.animation.definitions.CopperGolemAnimation::<clinit> nodes=27838 stmts=4 (has 15 locals)
+EAGLER_SPLIT: SKIP net.minecraft.client.animation.definitions.SnifferAnimation::<clinit> nodes=20175 stmts=4 (has 16 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap3_1 nodes=53457 stmts=4 (has 8 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap3_2 nodes=129345 stmts=4 (has 9 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap6 nodes=20635 stmts=4 (has 9 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap8 nodes=46900 stmts=4 (has 10 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapA nodes=38500 stmts=4 (has 9 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapC nodes=25499 stmts=4 (has 9 locals)
+EAGLER_SPLIT: SPLIT teavm@initializer nodes=1956522 stmts=586223 -> 196 sub-functions
+INFO: Output file successfully built
+INFO: Classes compiled: 39656
+INFO: Methods compiled: 227847
 == console
 [standalone-client-link] ./gradlew :game:jar :platform:jar :platform-teavm:jar :teavm-compat:jar :target_teavm_wasm_gc:jar :target_teavm_wasm_gc:printStandaloneClasspaths --console=plain --no-daemon --max-workers=2
 Downloading https://services.gradle.org/distributions/gradle-9.6.1-bin.zip
@@ -94,7 +100,7 @@ EAGLER_STANDALONE_CLASSPATHS={"tool":["/home/runner/work/Server-Side-Crystal-Opt
 
 [Incubating] Problems report is available at: file:///home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 3m 6s
+BUILD SUCCESSFUL in 2m 48s
 13 actionable tasks: 13 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
 WARNING: A restricted method in java.lang.System has been called
@@ -150,44 +156,67 @@ INFO: Running TeaVM
 [standalone-teavm] phase=DEPENDENCY_ANALYSIS workItems=0
 EAGLER_UNSUPPORTED_STRIP java.util.Date.toString (removed @UnsupportedOn)
 EAGLER_WASMGC_STUB: com.mojang.authlib.services.signaling.SignalingJsonRpcClient -> MISSING interface java.net.http.WebSocket$Listener (submitting synthetic interface)
-INFO: Output file built with errors
-ERROR: Method java.net.http.HttpClient.shutdownNow()V was not found
-    at com.mojang.authlib.services.signaling.MinecraftServicesSignalingService.lambda$close$0(MinecraftServicesSignalingService.java:374)
-    at com.mojang.authlib.services.signaling.MinecraftServicesSignalingService$close$lambda$_22_0.run
-    at net.lax1dude.eaglercraft.v1_8.sp.internal.ClientPlatformSingleplayer.killWorker
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain.showCrashScreen
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain.showCrashScreen
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain._main
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.clientMain
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main
-    at org.teavm.runtime.Fiber.runMain
-    at org.teavm.runtime.Fiber.lambda$startMain$0
-    at org.teavm.runtime.Fiber$startMain$lambda$_41_0.run
-    at org.teavm.runtime.Fiber.start
-    at org.teavm.runtime.Fiber.start
-    at org.teavm.runtime.Fiber.startMain
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main_$caller
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main_$caller$exported$0
-ERROR: Class java.net.http.WebSocket was not found
-    at com.mojang.authlib.services.signaling.SignalingJsonRpcClient.close(SignalingJsonRpcClient.java:282)
-    at com.mojang.authlib.services.signaling.SignalingJsonRpcClient.close
-    at com.mojang.authlib.services.signaling.MinecraftServicesSignalingService.lambda$close$0
-    at com.mojang.authlib.services.signaling.MinecraftServicesSignalingService$close$lambda$_22_0.run
-    at net.lax1dude.eaglercraft.v1_8.sp.internal.ClientPlatformSingleplayer.killWorker
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain.showCrashScreen
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain.showCrashScreen
-    at net.lax1dude.eaglercraft.v1_8.internal.teavm.ClientMain._main
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.clientMain
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main
-    at org.teavm.runtime.Fiber.runMain
-    at org.teavm.runtime.Fiber.lambda$startMain$0
-    at org.teavm.runtime.Fiber$startMain$lambda$_41_0.run
-    at org.teavm.runtime.Fiber.start
-    at org.teavm.runtime.Fiber.start
-    at org.teavm.runtime.Fiber.startMain
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main_$caller
-    at net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass.main_$caller$exported$0
-Exception in thread "main" java.lang.IllegalStateException: TeaVM reported severe problems
-	at StandaloneTeaVMLinker.main(StandaloneTeaVMLinker.java:92)
-[memory-cap] peak child-tree RSS=4835 MiB
-[memory-cap] wall time=43.0 s
+[standalone-teavm] phase=COMPILING workItems=1000
+EAGLER_WASMGC_PHANTOM_ROOT java.net.PasswordAuthentication classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.spi.SystemInfoProvider classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.hardware.VirtualMemory classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.hardware.GlobalMemory classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.hardware.CentralProcessor classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.software.os.OSProcess classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.software.os.OperatingSystem classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT oshi.hardware.HardwareAbstractionLayer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutput classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectInput classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutputStream classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.attribute.UserPrincipalLookupService classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.attribute.FileStoreAttributeView classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.WatchEvent$Modifier classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.channels.spi.AbstractSelector classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT javax.crypto.Mac classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.net.SocketTimeoutException classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.net.SocketTimeoutException
+EAGLER_WASMGC_PHANTOM_ROOT java.security.InvalidKeyException classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.InvalidKeyException
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.channels.ClosedByInterruptException classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.nio.channels.ClosedByInterruptException
+EAGLER_WASMGC_PHANTOM_ROOT java.security.SignatureException classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.SignatureException
+EAGLER_WASMGC_PHANTOM_ROOT java.security.spec.InvalidKeySpecException classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.spec.InvalidKeySpecException
+EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=2215642 stmts=55664 -> 220 sub-functions
+EAGLER_SPLIT: SKIP net.minecraft.world.item.Items::<clinit> nodes=81261 stmts=4 (has 18 locals)
+EAGLER_SPLIT: SKIP net.minecraft.world.level.block.Blocks::<clinit> nodes=111011 stmts=4 (has 11 locals)
+EAGLER_SPLIT: SKIP net.minecraft.sounds.SoundEvents::<clinit> nodes=27654 stmts=4 (has 17 locals)
+EAGLER_SPLIT: SKIP net.minecraft.world.entity.EntityTypes::<clinit> nodes=29872 stmts=4 (has 11 locals)
+EAGLER_SPLIT: SKIP net.minecraft.data.BlockFamilies::<clinit> nodes=20421 stmts=4 (has 8 locals)
+EAGLER_SPLIT: SKIP net.minecraft.client.animation.definitions.CopperGolemAnimation::<clinit> nodes=27838 stmts=4 (has 15 locals)
+EAGLER_SPLIT: SKIP net.minecraft.client.animation.definitions.SnifferAnimation::<clinit> nodes=20175 stmts=4 (has 16 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap3_1 nodes=53457 stmts=4 (has 8 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap3_2 nodes=129345 stmts=4 (has 9 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap6 nodes=20635 stmts=4 (has 9 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap8 nodes=46900 stmts=4 (has 10 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapA nodes=38500 stmts=4 (has 9 locals)
+EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapC nodes=25499 stmts=4 (has 9 locals)
+EAGLER_SPLIT: SPLIT teavm@initializer nodes=1956522 stmts=586223 -> 196 sub-functions
+INFO: Output file successfully built
+INFO: Classes compiled: 39656
+INFO: Methods compiled: 227847
+[memory-cap] peak child-tree RSS=6804 MiB
+[memory-cap] wall time=109.8 s
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/link-web-target-standalone.js:183
+        throw new Error(`Fast-analysis artifact failed Wasm validation: ${error.message}`);
+        ^
+
+Error: Fast-analysis artifact failed Wasm validation: WebAssembly.Module(): Unknown type code 0x5e, enable with --experimental-wasm-gc @+19
+    at validateArtifact (/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/link-web-target-standalone.js:183:15)
+    at withVerifiedCache (/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/standalone-link-cache.js:255:5)
+    at /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/link-web-target-standalone.js:187:3
+    at withOperationLock (/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/standalone-link-cache.js:207:12)
+    at Object.<anonymous> (/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/link-web-target-standalone.js:135:1)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Module._load (node:internal/modules/cjs/loader:1091:12)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+
+Node.js v20.20.2
