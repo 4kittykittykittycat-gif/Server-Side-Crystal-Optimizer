@@ -69,6 +69,23 @@ public final class WebGL2ShaderTranslator {
 	 * gl_VertexIndex/gl_InstanceIndex map to their GL names, subpass inputs become sampler2D
 	 * texelFetch at gl_FragCoord, and texel buffers become 2D textures of fixed width.
 	 */
+	/**
+	 * Desktop GLSL 330 converts int to float implicitly; GLSL ES 3.00 does not. These are the
+	 * places in the 26.4 vanilla shaders that rely on it (found by compiling every core shader
+	 * in a WebGL2 context), rewritten with explicit conversions.
+	 */
+	private static final String[][] IMPLICIT_CONVERSION_FIXUPS = {
+			{ "\\(gl_VertexID >> 3\\) / 1000\\.0", "float(gl_VertexID >> 3) / 1000.0" },
+			{ "textureLod\\(([^;]*?), MipMapLevel\\)", "textureLod($1, float(MipMapLevel))" },
+			{ "\\(uv / 255\\.0\\)", "(vec2(uv) / 255.0)" },
+			{ "linear_fog_value\\(([^,;]+), 0, ", "linear_fog_value($1, 0.0, " },
+			{ "floor\\(([^;]*?) \\* 16\\) / 15\\b", "floor($1 * 16.0) / 15.0" },
+			{ "clamp\\(-log\\(max\\(transmittance, 0\\.0001\\)\\), 0, 4\\.0\\)", "clamp(-log(max(transmittance, 0.0001)), 0.0, 4.0)" },
+			{ "1\\.0f / TextureSize\\b", "1.0f / vec2(TextureSize)" },
+			{ "= brightnessUint / 255\\.0", "= float(brightnessUint) / 255.0" },
+			{ "\\+ \\(ChunkPosition - CameraBlockPos\\)", "+ vec3(ChunkPosition - CameraBlockPos)" },
+	};
+
 	public static String rewriteDialect(final String source, final ShaderType type) {
 		String code = stripComments(source);
 		StringBuilder kept = new StringBuilder(code.length());
@@ -103,6 +120,10 @@ public final class WebGL2ShaderTranslator {
 				code = code.replaceAll("(?<![.\\w])" + java.util.regex.Pattern.quote(e.getKey()) + "\\b",
 						java.util.regex.Matcher.quoteReplacement(e.getValue()));
 			}
+		}
+
+		for (String[] fix : IMPLICIT_CONVERSION_FIXUPS) {
+			code = code.replaceAll(fix[0], fix[1]);
 		}
 
 		// subpass inputs

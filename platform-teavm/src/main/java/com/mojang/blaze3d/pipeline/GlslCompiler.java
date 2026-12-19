@@ -84,9 +84,9 @@ public class GlslCompiler implements UncheckedAutoCloseable {
 				if (include == null || include.error()) {
 					throw new ShaderCompileException("Missing include " + id + " in " + name);
 				}
-				if (seen.add(id.toString())) {
-					out.append(expandIncludes(include.content(), shaderSource, seen, depth + 1, name)).append('\n');
-				}
+				// Like shaderc, include every time; the vanilla includes carry #ifndef guards and
+				// includes may sit inside #if branches, so deduplicating textually would be wrong.
+				out.append(expandIncludes(include.content(), shaderSource, seen, depth + 1, name)).append('\n');
 				continue;
 			}
 			out.append(line).append('\n');
