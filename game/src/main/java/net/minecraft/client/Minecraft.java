@@ -749,14 +749,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             properties.put(TelemetryProperty.BACKEND_FAILURE_MISSING_CAPABILITIES, "");
          }
       });
-      if (this.offlineDeveloperMode) {
-         this.signalingClient = null;
-      } else {
-         this.signalingClient = discoveryService.createSignalingService(this.user.getAccessToken());
-         this.signalingClient.addPresenceListener(this.playerSocialManager.getPresenceHandler()::updatePresenceWith);
-         this.signalingClient.addFriendsListener(update -> this.remoteFriendListUpdateHandler.applyFriendUpdate(update.updateType(), update.friendDto()));
-         this.signalingClient.start();
-      }
+      // Eagler 26.4: Minecraft Services signaling (friends/presence) needs java.net.http and
+      // platform threads; the browser build has no Microsoft account session, so it is off.
+      this.signalingClient = null;
    }
 
    private void showWindow() {

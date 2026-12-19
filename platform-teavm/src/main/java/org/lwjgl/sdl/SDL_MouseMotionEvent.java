@@ -1,7 +1,7 @@
 package org.lwjgl.sdl;
 
 /** Eagler 26.4 browser emulation of LWJGL SDL3 (generated signatures; see SDLWeb for behaviour). */
-public class SDL_MouseMotionEvent {
+public class SDL_MouseMotionEvent extends org.lwjgl.system.Struct {
 	private final java.util.HashMap<String, Object> __f = new java.util.HashMap<>();
 	public static final int Y = 0;
 	public int type() { Object v = this.__f.get("type"); return v == null ? 0 : (Integer) v; }
@@ -32,19 +32,10 @@ public class SDL_MouseMotionEvent {
 	public static SDL_MouseMotionEvent calloc(org.lwjgl.system.MemoryStack p0) { return new SDL_MouseMotionEvent(); }
 	public static SDL_MouseMotionEvent.Buffer malloc(int p0, org.lwjgl.system.MemoryStack p1) { return new SDL_MouseMotionEvent.Buffer(); }
 	public static SDL_MouseMotionEvent.Buffer calloc(int p0, org.lwjgl.system.MemoryStack p1) { return new SDL_MouseMotionEvent.Buffer(); }
-	public void free() {}
-	public void close() {}
-	public long address() { return 0L; }
-	public static class Buffer implements java.lang.Iterable<SDL_MouseMotionEvent> {
-		private final java.util.ArrayList<SDL_MouseMotionEvent> items = new java.util.ArrayList<>();
+	public static class Buffer extends org.lwjgl.system.StructBuffer<SDL_MouseMotionEvent, SDL_MouseMotionEvent.Buffer> {
 		public Buffer() {}
-		public SDL_MouseMotionEvent get(int i) { while (items.size() <= i) items.add(new SDL_MouseMotionEvent()); return items.get(i); }
-		public int remaining() { return items.size(); }
-		public int limit() { return items.size(); }
-		public int capacity() { return items.size(); }
-		public java.util.Iterator<SDL_MouseMotionEvent> iterator() { return items.iterator(); }
-		public void free() {}
-		public void close() {}
+		@Override
+		protected SDL_MouseMotionEvent create() { return new SDL_MouseMotionEvent(); }
 		public int type() { return 0; }
 		public int which() { return 0; }
 		public int state() { return 0; }

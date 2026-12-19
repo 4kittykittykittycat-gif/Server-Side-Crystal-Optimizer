@@ -1,7 +1,7 @@
 package org.lwjgl.sdl;
 
 /** Eagler 26.4 browser emulation of LWJGL SDL3 (generated signatures; see SDLWeb for behaviour). */
-public class SDL_Surface {
+public class SDL_Surface extends org.lwjgl.system.Struct {
 	private final java.util.HashMap<String, Object> __f = new java.util.HashMap<>();
 	public int flags() { Object v = this.__f.get("flags"); return v == null ? 0 : (Integer) v; }
 	public int format() { Object v = this.__f.get("format"); return v == null ? 0 : (Integer) v; }
@@ -29,19 +29,10 @@ public class SDL_Surface {
 	public static SDL_Surface calloc(org.lwjgl.system.MemoryStack p0) { return new SDL_Surface(); }
 	public static SDL_Surface.Buffer malloc(int p0, org.lwjgl.system.MemoryStack p1) { return new SDL_Surface.Buffer(); }
 	public static SDL_Surface.Buffer calloc(int p0, org.lwjgl.system.MemoryStack p1) { return new SDL_Surface.Buffer(); }
-	public void free() {}
-	public void close() {}
-	public long address() { return 0L; }
-	public static class Buffer implements java.lang.Iterable<SDL_Surface> {
-		private final java.util.ArrayList<SDL_Surface> items = new java.util.ArrayList<>();
+	public static class Buffer extends org.lwjgl.system.StructBuffer<SDL_Surface, SDL_Surface.Buffer> {
 		public Buffer() {}
-		public SDL_Surface get(int i) { while (items.size() <= i) items.add(new SDL_Surface()); return items.get(i); }
-		public int remaining() { return items.size(); }
-		public int limit() { return items.size(); }
-		public int capacity() { return items.size(); }
-		public java.util.Iterator<SDL_Surface> iterator() { return items.iterator(); }
-		public void free() {}
-		public void close() {}
+		@Override
+		protected SDL_Surface create() { return new SDL_Surface(); }
 		public int flags() { return 0; }
 		public int format() { return 0; }
 		public int w() { return 0; }

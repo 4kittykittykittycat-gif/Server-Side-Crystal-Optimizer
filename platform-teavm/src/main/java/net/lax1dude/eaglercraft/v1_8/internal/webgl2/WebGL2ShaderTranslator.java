@@ -104,7 +104,7 @@ public final class WebGL2ShaderTranslator {
 		java.util.Map<String, String> renames = new java.util.LinkedHashMap<>();
 		if (varyingQualifier != null) {
 			java.util.regex.Matcher m = VARYING.matcher(code);
-			StringBuilder sb = new StringBuilder();
+			StringBuffer sb = new StringBuffer(); // TeaVM lacks the StringBuilder overloads
 			while (m.find()) {
 				if (m.group(3).equals(varyingQualifier)) {
 					String newName = "_eagler_v" + m.group(1);

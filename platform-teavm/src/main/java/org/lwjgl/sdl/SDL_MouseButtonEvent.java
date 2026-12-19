@@ -1,7 +1,7 @@
 package org.lwjgl.sdl;
 
 /** Eagler 26.4 browser emulation of LWJGL SDL3 (generated signatures; see SDLWeb for behaviour). */
-public class SDL_MouseButtonEvent {
+public class SDL_MouseButtonEvent extends org.lwjgl.system.Struct {
 	private final java.util.HashMap<String, Object> __f = new java.util.HashMap<>();
 	public static final int DOWN = 0;
 	public static final int Y = 0;
@@ -33,19 +33,10 @@ public class SDL_MouseButtonEvent {
 	public static SDL_MouseButtonEvent calloc(org.lwjgl.system.MemoryStack p0) { return new SDL_MouseButtonEvent(); }
 	public static SDL_MouseButtonEvent.Buffer malloc(int p0, org.lwjgl.system.MemoryStack p1) { return new SDL_MouseButtonEvent.Buffer(); }
 	public static SDL_MouseButtonEvent.Buffer calloc(int p0, org.lwjgl.system.MemoryStack p1) { return new SDL_MouseButtonEvent.Buffer(); }
-	public void free() {}
-	public void close() {}
-	public long address() { return 0L; }
-	public static class Buffer implements java.lang.Iterable<SDL_MouseButtonEvent> {
-		private final java.util.ArrayList<SDL_MouseButtonEvent> items = new java.util.ArrayList<>();
+	public static class Buffer extends org.lwjgl.system.StructBuffer<SDL_MouseButtonEvent, SDL_MouseButtonEvent.Buffer> {
 		public Buffer() {}
-		public SDL_MouseButtonEvent get(int i) { while (items.size() <= i) items.add(new SDL_MouseButtonEvent()); return items.get(i); }
-		public int remaining() { return items.size(); }
-		public int limit() { return items.size(); }
-		public int capacity() { return items.size(); }
-		public java.util.Iterator<SDL_MouseButtonEvent> iterator() { return items.iterator(); }
-		public void free() {}
-		public void close() {}
+		@Override
+		protected SDL_MouseButtonEvent create() { return new SDL_MouseButtonEvent(); }
 		public int type() { return 0; }
 		public int which() { return 0; }
 		public byte button() { return 0; }

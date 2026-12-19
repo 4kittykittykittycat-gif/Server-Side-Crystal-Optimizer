@@ -1,7 +1,7 @@
 package org.lwjgl.sdl;
 
 /** Eagler 26.4 browser emulation of LWJGL SDL3 (generated signatures; see SDLWeb for behaviour). */
-public class SDL_MessageBoxData {
+public class SDL_MessageBoxData extends org.lwjgl.system.Struct {
 	private final java.util.HashMap<String, Object> __f = new java.util.HashMap<>();
 	public int flags() { Object v = this.__f.get("flags"); return v == null ? 0 : (Integer) v; }
 	public long window() { Object v = this.__f.get("window"); return v == null ? 0 : (Long) v; }
@@ -27,19 +27,10 @@ public class SDL_MessageBoxData {
 	public static SDL_MessageBoxData calloc(org.lwjgl.system.MemoryStack p0) { return new SDL_MessageBoxData(); }
 	public static SDL_MessageBoxData.Buffer malloc(int p0, org.lwjgl.system.MemoryStack p1) { return new SDL_MessageBoxData.Buffer(); }
 	public static SDL_MessageBoxData.Buffer calloc(int p0, org.lwjgl.system.MemoryStack p1) { return new SDL_MessageBoxData.Buffer(); }
-	public void free() {}
-	public void close() {}
-	public long address() { return 0L; }
-	public static class Buffer implements java.lang.Iterable<SDL_MessageBoxData> {
-		private final java.util.ArrayList<SDL_MessageBoxData> items = new java.util.ArrayList<>();
+	public static class Buffer extends org.lwjgl.system.StructBuffer<SDL_MessageBoxData, SDL_MessageBoxData.Buffer> {
 		public Buffer() {}
-		public SDL_MessageBoxData get(int i) { while (items.size() <= i) items.add(new SDL_MessageBoxData()); return items.get(i); }
-		public int remaining() { return items.size(); }
-		public int limit() { return items.size(); }
-		public int capacity() { return items.size(); }
-		public java.util.Iterator<SDL_MessageBoxData> iterator() { return items.iterator(); }
-		public void free() {}
-		public void close() {}
+		@Override
+		protected SDL_MessageBoxData create() { return new SDL_MessageBoxData(); }
 		public int flags() { return 0; }
 		public long window() { return 0; }
 		public java.nio.ByteBuffer title() { return null; }

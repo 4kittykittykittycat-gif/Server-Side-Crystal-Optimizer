@@ -21,12 +21,8 @@ public class DebugEntrySystemSpecs implements DebugScreenEntry {
       if (cpuInfo == null) {
          cpuInfo = "<unknown>";
 
-         try {
-            CentralProcessor processor = SystemInfoFactory.create().getHardware().getProcessor();
-            cpuInfo = String.format(Locale.ROOT, "%dx %s", processor.getLogicalProcessorCount(), processor.getProcessorIdentifier().getName())
-               .replaceAll("\\s+", " ");
-         } catch (Throwable var1) {
-         }
+         // Eagler 26.4: no OSHI hardware probing in the browser.
+         cpuInfo = "Browser";
       }
 
       return cpuInfo;
