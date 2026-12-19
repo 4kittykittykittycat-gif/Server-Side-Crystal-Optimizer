@@ -1,4 +1,4 @@
-commit 501272880e9bc7dc07c0c72620011ba1036fdf77
+commit 52aa8d68cc34ec696dee1eb86d489d321ce6dd32
 status success
 
 /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/levelgen/Heightmap.java:54: warning: [removal] getHighestSectionPosition() in ChunkAccess has been deprecated and marked for removal
@@ -11,4 +11,4 @@ status success
 /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/levelgen/placement/NoiseBasedCountPlacement.java:26: warning: [removal] BIOME_INFO_NOISE in Biome has been deprecated and marked for removal
 /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/levelgen/placement/NoiseThresholdCountPlacement.java:26: warning: [removal] BIOME_INFO_NOISE in Biome has been deprecated and marked for removal
 /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/block/entity/TheEndGatewayBlockEntity.java:229: warning: [removal] getHighestSectionPosition() in ChunkAccess has been deprecated and marked for removal
-BUILD SUCCESSFUL in 3m 3s
+BUILD SUCCESSFUL in 2m 25s
