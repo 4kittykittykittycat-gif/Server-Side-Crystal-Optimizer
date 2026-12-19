@@ -84,6 +84,10 @@ public class ConcentricRingsStructurePlacement extends AbstractSpreadingStructur
 
    @Override
    protected boolean isPlacementChunk(final ChunkGeneratorStructureState generatorState, final int sourceX, final int sourceZ) {
+      Boolean lazy = generatorState.eaglerIsRingChunk(this, sourceX, sourceZ);
+      if (lazy != null) {
+         return lazy;
+      }
       List<ChunkPos> positions = generatorState.getRingPositionsFor(this);
       return positions == null ? false : positions.contains(new ChunkPos(sourceX, sourceZ));
    }

@@ -369,6 +369,20 @@ public class SpriteContents implements AutoCloseable, Stitcher.Entry {
          return this.animationInfo.interpolateFrames || this.isDirty;
       }
 
+      // Eagler: true while the smaller mip levels still show an older frame (see TextureAtlas).
+      public boolean eaglerMipStale;
+
+      /** Draws the current frame even if it did not change this tick (to refresh stale mips). */
+      public void eaglerDrawCurrentFrame(final RenderPass renderPass, final GpuBufferSlice ubo) {
+         boolean wasDirty = this.isDirty;
+         this.isDirty = true;
+         try {
+            this.drawToAtlas(renderPass, ubo);
+         } finally {
+            this.isDirty = wasDirty;
+         }
+      }
+
       public void drawToAtlas(final RenderPass renderPass, final GpuBufferSlice ubo) {
          GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true);
          List<SpriteContents.FrameInfo> frames = this.animationInfo.frames;

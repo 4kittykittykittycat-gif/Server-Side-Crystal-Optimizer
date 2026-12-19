@@ -68,6 +68,7 @@ javac --release 11 -nowarn -cp "$CP" -d "$HERE/classes" \
   "$HERE/src/WasmGCInitFunctionSplitter.java" \
   "$HERE/src/ActiveDataOffsetEncodingRepair.java" \
   "$HERE/src/WasmGCTarget.java" \
+  "$HERE/src/EaglerMathIntrinsic.java" \
   "$HERE/src/WasmGCVariableCategoryProvider.java" \
   "$HERE/src/WasmGCMethodGenerator.java" \
   "$HERE/src/WasmTypeInference.java" \

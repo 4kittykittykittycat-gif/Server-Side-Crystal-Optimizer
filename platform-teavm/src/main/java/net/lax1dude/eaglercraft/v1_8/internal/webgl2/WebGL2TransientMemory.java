@@ -65,6 +65,7 @@ public class WebGL2TransientMemory implements TransientMemory, AutoCloseable {
 			shadow.limit((int) size);
 			this.gl.bindBuffer(buffer.target(), buffer.handle());
 			this.gl.bufferSubData(buffer.target(), 0, org.teavm.jso.typedarrays.Int8Array.fromJavaBuffer(shadow));
+			buffer.markWritten(0L, size);
 			this.gl.bindBuffer(buffer.target(), null);
 		});
 	}
@@ -100,6 +101,7 @@ public class WebGL2TransientMemory implements TransientMemory, AutoCloseable {
 		long offset = 0L;
 		for (ByteBuffer buf : data) {
 			this.gl.bufferSubData(buffer.target(), (int) offset, org.teavm.jso.typedarrays.Int8Array.fromJavaBuffer(buf));
+			buffer.markWritten(offset, buf.remaining());
 			offset += buf.remaining();
 			offset = roundToward(offset, alignment);
 		}
@@ -134,6 +136,7 @@ public class WebGL2TransientMemory implements TransientMemory, AutoCloseable {
 			final int length = buf.remaining();
 			this.gl.bufferSubData(buffer.target(), (int) offset,
 					org.teavm.jso.typedarrays.Int8Array.fromJavaBuffer(buf));
+			buffer.markWritten(offset, length);
 			out.add(new GpuBufferSlice(buffer, offset, length));
 			offset += length;
 		}

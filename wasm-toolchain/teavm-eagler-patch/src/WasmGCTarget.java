@@ -303,6 +303,21 @@ public class WasmGCTarget implements TeaVMTarget, TeaVMWasmGCHost {
         var customGenerators = new WasmGCCustomGenerators(classes, controller.getServices(),
                 customGeneratorFactories, customCustomGenerators,
                 controller.getProperties());
+        // Eagler: inline exact Math ops as Wasm instructions instead of JS imports.
+        for (String cls : new String[] { "java.lang.Math", "java.lang.StrictMath" }) {
+            customIntrinsics.putIfAbsent(new MethodReference(cls, "floor", org.teavm.model.ValueType.DOUBLE,
+                    org.teavm.model.ValueType.DOUBLE), new org.teavm.backend.wasm.intrinsics.gc.EaglerMathIntrinsic(
+                    org.teavm.backend.wasm.model.expression.WasmFloatUnaryOperation.FLOOR));
+            customIntrinsics.putIfAbsent(new MethodReference(cls, "ceil", org.teavm.model.ValueType.DOUBLE,
+                    org.teavm.model.ValueType.DOUBLE), new org.teavm.backend.wasm.intrinsics.gc.EaglerMathIntrinsic(
+                    org.teavm.backend.wasm.model.expression.WasmFloatUnaryOperation.CEIL));
+            customIntrinsics.putIfAbsent(new MethodReference(cls, "sqrt", org.teavm.model.ValueType.DOUBLE,
+                    org.teavm.model.ValueType.DOUBLE), new org.teavm.backend.wasm.intrinsics.gc.EaglerMathIntrinsic(
+                    org.teavm.backend.wasm.model.expression.WasmFloatUnaryOperation.SQRT));
+            customIntrinsics.putIfAbsent(new MethodReference(cls, "rint", org.teavm.model.ValueType.DOUBLE,
+                    org.teavm.model.ValueType.DOUBLE), new org.teavm.backend.wasm.intrinsics.gc.EaglerMathIntrinsic(
+                    org.teavm.backend.wasm.model.expression.WasmFloatUnaryOperation.NEAREST));
+        }
         var intrinsics = new WasmGCIntrinsics(classes, controller.getServices(), intrinsicFactories, customIntrinsics);
         var debugInfoBuilder = new GCDebugInfoBuilder();
         var methodsOnCallSites = new LinkedHashSet<MethodReference>();

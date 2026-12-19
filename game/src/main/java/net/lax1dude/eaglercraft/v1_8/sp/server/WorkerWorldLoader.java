@@ -78,6 +78,48 @@ public class WorkerWorldLoader {
 		return () -> spinWorld(worldName, ownerName, demo);
 	}
 
+	private static volatile boolean warmUpStarted;
+
+	/**
+	 * Eagler: run one throw-away load of the vanilla data pack while the player is still in the
+	 * menus. The first load in a fresh worker pays for initialising thousands of classes, codecs
+	 * and registries; doing it early makes the real world load (create or open) much shorter.
+	 * The result is discarded. Runs on its own green thread so the supervisor stays responsive.
+	 */
+	public static void startWarmUp() {
+		if (warmUpStarted) {
+			return;
+		}
+		warmUpStarted = true;
+		Thread thread = new Thread(WorkerWorldLoader::warmUp, "Worker data warm-up");
+		thread.setDaemon(true);
+		thread.start();
+	}
+
+	private static void warmUp() {
+		long start = System.currentTimeMillis();
+		try {
+			PackRepository packRepository = ServerPacksSource.createVanillaTrustedRepository();
+			WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository,
+					net.minecraft.world.level.WorldDataConfiguration.DEFAULT, false, true);
+			WorldLoader.InitConfig config = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED,
+					LevelBasedPermissionSet.GAMEMASTER);
+			WorkerLoadExecutor exec = new WorkerLoadExecutor();
+			CompletableFuture<Boolean> load = WorldLoader.load(config,
+					context -> new WorldLoader.DataLoadOutput<>(Boolean.TRUE, context.datapackDimensions()),
+					(resources, managers, registries, cookie) -> {
+						resources.close();
+						return Boolean.TRUE;
+					}, Util.backgroundExecutor(), exec);
+			exec.managedBlock(load::isDone);
+			load.get();
+			logger.info("Data pack warm-up finished in {} ms", System.currentTimeMillis() - start);
+		} catch (Throwable t) {
+			logger.warn("Data pack warm-up failed after {} ms (the world load will do it instead): {}",
+					System.currentTimeMillis() - start, t.toString());
+		}
+	}
+
 	private static IntegratedServer spinWorld(final String worldName, final String ownerName, final boolean demo) {
 		logger.info("Building world '{}' in the integrated-server worker realm", worldName);
 		DataFixer fixer = DataFixers.getDataFixer();

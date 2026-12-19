@@ -333,7 +333,18 @@ if (iwaBundleURL) {
   html = html.replace(marker,
     `window.eaglercraftXIwaBundleURL = ${JSON.stringify(parsedIwaBundleURL.href)};`);
 }
-const runtimeJs = read("classes.wasm-runtime.js").toString("utf8");
+// Eagler: TeaVM schedules every green-thread wakeup with setTimeout(0), which browsers clamp to
+// >= 4 ms once nested; the integrated server makes thousands of such hand-offs while creating a
+// world. Inside a worker, zero-delay wakeups drain from a MessageChannel instead (no clamp).
+const TEAVM_ASYNC_STOCK = "function f(e){e.teavmAsync={offer(e,t,n){let r=Math.max(0,n-Date.now());return setTimeout(()=>{t(e)},r)},kill(e){clearTimeout(e)}}}";
+const TEAVM_ASYNC_FAST = "function f(e){let q=null,c=null,d=-1,L=new Set();"
+  + "if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope&&typeof MessageChannel!=='undefined'){"
+  + "q=[];c=new MessageChannel();c.port1.onmessage=()=>{let b=q;q=[];for(let i=0;i<b.length;++i){let w=b[i];if(L.delete(w[0]))w[1](w[2])}}}"
+  + "e.teavmAsync={offer(e,t,n){let r=Math.max(0,n-Date.now());if(q!==null&&r===0){let k=d--;L.add(k);q.push([k,t,e]);if(q.length===1)c.port2.postMessage(0);return k}"
+  + "return setTimeout(()=>{t(e)},r)},kill(e){if(e<0)L.delete(e);else clearTimeout(e)}}}";
+const runtimeJsStock = read("classes.wasm-runtime.js").toString("utf8");
+if (!runtimeJsStock.includes(TEAVM_ASYNC_STOCK)) fail("TeaVM runtime teavmAsync block changed; update TEAVM_ASYNC_FAST");
+const runtimeJs = runtimeJsStock.replace(TEAVM_ASYNC_STOCK, TEAVM_ASYNC_FAST);
 const workerJs = read("worker-bootstrap.js").toString("utf8");
 const wasm = read("classes.wasm");
 const meshWasm = read("mesh-worker.wasm");

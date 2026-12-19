@@ -305,6 +305,7 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		buffer.checkCanBeUsed();
 		this.gl.bindBuffer(buffer.target(), buffer.handle());
 		this.gl.bufferSubData(buffer.target(), (int) slice.offset(), asInt8(data));
+		buffer.markWritten(slice.offset(), slice.length());
 		this.gl.bindBuffer(buffer.target(), null);
 	}
 
@@ -334,6 +335,7 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 			this.gl.bindBuffer(src.target(), null);
 			this.gl.bindBuffer(dst.target(), dst.handle());
 			this.gl.bufferSubData(dst.target(), (int) target.offset(), view);
+			dst.markWritten(target.offset(), len);
 			this.gl.bindBuffer(dst.target(), null);
 			return;
 		}
@@ -341,6 +343,7 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		this.gl.bindBuffer(WebGL2Const.GL_COPY_WRITE_BUFFER, dst.handle());
 		this.gl.copyBufferSubData(WebGL2Const.GL_COPY_READ_BUFFER, WebGL2Const.GL_COPY_WRITE_BUFFER, (int) source.offset(), (int) target.offset(),
 				(int) source.length());
+		dst.markWritten(target.offset(), source.length());
 		this.gl.bindBuffer(WebGL2Const.GL_COPY_READ_BUFFER, null);
 		this.gl.bindBuffer(WebGL2Const.GL_COPY_WRITE_BUFFER, null);
 	}
@@ -402,6 +405,7 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		this.gl.bindBuffer(WebGL2Const.GL_PIXEL_PACK_BUFFER, dst.handle());
 		this.gl.pixelStorei(WebGL2Const.GL_PACK_ROW_LENGTH, width);
 		this.gl.readPixels(x, y, width, height, WebGL2Const.toGlExternalId(source.getFormat()), WebGL2Const.toGlType(source.getFormat()), (int) offset);
+		dst.markWritten(0L, dst.size());
 		this.gl.pixelStorei(WebGL2Const.GL_PACK_ROW_LENGTH, 0);
 		this.gl.bindBuffer(WebGL2Const.GL_PIXEL_PACK_BUFFER, null);
 		this.gl.bindFramebuffer(WebGL2Const.GL_READ_FRAMEBUFFER, null);
@@ -619,57 +623,117 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		int target = texture.cubemap ? WebGL2Const.GL_TEXTURE_CUBE_MAP : WebGL2Const.GL_TEXTURE_2D;
 		this.gl.bindTexture(target, texture.id);
 		this.gl.bindSampler(unit, sampler == null ? null : sampler.getId());
-		this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_BASE_LEVEL, view.baseMipLevel());
-		this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_MAX_LEVEL, view.baseMipLevel() + view.mipLevels() - 1);
-		if (sampler == null) {
+		final int base = view.baseMipLevel();
+		final int max = view.baseMipLevel() + view.mipLevels() - 1;
+		if (texture.eaglerBaseLevel != base) {
+			this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_BASE_LEVEL, base);
+			texture.eaglerBaseLevel = base;
+		}
+		if (texture.eaglerMaxLevel != max) {
+			this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_MAX_LEVEL, max);
+			texture.eaglerMaxLevel = max;
+		}
+		if (sampler == null && !texture.eaglerNearestSet) {
 			this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_MIN_FILTER, WebGL2Const.GL_NEAREST);
 			this.gl.texParameteri(target, WebGL2Const.GL_TEXTURE_MAG_FILTER, WebGL2Const.GL_NEAREST);
+			texture.eaglerNearestSet = true;
 		}
 	}
 
-	/** Uploads a texel-buffer slice into the emulation texture via PIXEL_UNPACK_BUFFER (GPU-side copy). */
+	/** Per-buffer emulation texture for a texel buffer (see WebGL2Buffer#markWritten). */
+	static final class TexelCache {
+		org.teavm.jso.webgl.WebGLTexture texture;
+		int rows;
+		long offset = -1L;
+		long length = -1L;
+		GpuFormat format;
+		int version = -1;
+	}
+
+	/**
+	 * Binds a texel-buffer slice as its emulation texture. The texture is cached on the buffer;
+	 * only rows touched since the last upload are copied (GPU-side via PIXEL_UNPACK_BUFFER), so
+	 * the terrain vertex heaps are not re-copied for every draw group, layer and frame.
+	 */
 	private void uploadTexelBuffer(final WebGL2Uniform.Utb utb, final GpuBufferSlice slice) {
 		final int width = WebGL2ShaderTranslator.TEXEL_BUFFER_WIDTH;
 		final GpuFormat format = utb.format;
 		final int texelSize = format.blockSize();
 		final int texels = (int) (slice.length() / texelSize);
 		final int rows = Math.max(1, (texels + width - 1) / width);
+		final WebGL2Buffer buffer = (WebGL2Buffer) slice.buffer();
+		TexelCache cache = buffer.eaglerTexelCache instanceof TexelCache c ? c : null;
+		if (cache == null) {
+			cache = new TexelCache();
+			buffer.eaglerTexelCache = cache;
+		}
 		this.gl.activeTexture(WebGL2Const.GL_TEXTURE0 + utb.samplerIndex);
-		if (utb.texture == null || utb.allocatedRows < rows) {
-			if (utb.texture != null) {
-				this.gl.deleteTexture(utb.texture);
+		boolean full = cache.texture == null || cache.offset != slice.offset() || cache.length != slice.length() || cache.format != format;
+		if (cache.texture == null || cache.rows < rows) {
+			if (cache.texture != null) {
+				this.gl.deleteTexture(cache.texture);
 			}
-			utb.texture = this.gl.createTexture();
-			utb.allocatedRows = Math.max(rows, utb.allocatedRows * 2);
-			this.gl.bindTexture(WebGL2Const.GL_TEXTURE_2D, utb.texture);
+			cache.texture = this.gl.createTexture();
+			cache.rows = rows;
+			this.gl.bindTexture(WebGL2Const.GL_TEXTURE_2D, cache.texture);
 			this.gl.texParameteri(WebGL2Const.GL_TEXTURE_2D, WebGL2Const.GL_TEXTURE_MIN_FILTER, WebGL2Const.GL_NEAREST);
 			this.gl.texParameteri(WebGL2Const.GL_TEXTURE_2D, WebGL2Const.GL_TEXTURE_MAG_FILTER, WebGL2Const.GL_NEAREST);
 			this.gl.texParameteri(WebGL2Const.GL_TEXTURE_2D, WebGL2Const.GL_TEXTURE_MAX_LEVEL, 0);
-			this.gl.texStorage2D(WebGL2Const.GL_TEXTURE_2D, 1, WebGL2Const.toGlInternalId(format), width, utb.allocatedRows);
+			this.gl.texStorage2D(WebGL2Const.GL_TEXTURE_2D, 1, WebGL2Const.toGlInternalId(format), width, rows);
+			full = true;
 		} else {
-			this.gl.bindTexture(WebGL2Const.GL_TEXTURE_2D, utb.texture);
+			this.gl.bindTexture(WebGL2Const.GL_TEXTURE_2D, cache.texture);
 		}
 		this.gl.bindSampler(utb.samplerIndex, null);
-		if (texels > 0) {
-			WebGL2Buffer buffer = (WebGL2Buffer) slice.buffer();
-			this.gl.bindBuffer(WebGL2Const.GL_PIXEL_UNPACK_BUFFER, buffer.handle());
-			this.gl.pixelStorei(WebGL2Const.GL_UNPACK_ROW_LENGTH, 0);
-			this.gl.pixelStorei(WebGL2Const.GL_UNPACK_SKIP_PIXELS, 0);
-			this.gl.pixelStorei(WebGL2Const.GL_UNPACK_SKIP_ROWS, 0);
-			this.gl.pixelStorei(WebGL2Const.GL_UNPACK_ALIGNMENT, 1);
-			int fullRows = texels / width;
-			int rem = texels % width;
-			int ext = WebGL2Const.toGlExternalId(format);
-			int type = WebGL2Const.toGlType(format);
-			if (fullRows > 0) {
-				this.gl.texSubImage2D(WebGL2Const.GL_TEXTURE_2D, 0, 0, 0, width, fullRows, ext, type, (int) slice.offset());
-			}
-			if (rem > 0) {
-				this.gl.texSubImage2D(WebGL2Const.GL_TEXTURE_2D, 0, 0, fullRows, rem, 1, ext, type,
-						(int) (slice.offset() + (long) fullRows * width * texelSize));
-			}
-			this.gl.bindBuffer(WebGL2Const.GL_PIXEL_UNPACK_BUFFER, null);
+		if (texels <= 0) {
+			cache.offset = slice.offset();
+			cache.length = slice.length();
+			cache.format = format;
+			cache.version = buffer.eaglerVersion;
+			return;
 		}
+		int firstTexel;
+		int endTexel;
+		if (full) {
+			firstTexel = 0;
+			endTexel = texels;
+		} else if (cache.version != buffer.eaglerVersion) {
+			long lo = Math.max(0L, buffer.eaglerDirtyLo - slice.offset());
+			long hi = Math.min(slice.length(), buffer.eaglerDirtyHi - slice.offset());
+			firstTexel = (int) Math.max(0L, lo / texelSize);
+			endTexel = (int) Math.min(texels, (hi + texelSize - 1) / texelSize);
+		} else {
+			return; // texture already matches the buffer
+		}
+		cache.offset = slice.offset();
+		cache.length = slice.length();
+		cache.format = format;
+		cache.version = buffer.eaglerVersion;
+		buffer.clearDirty();
+		if (endTexel <= firstTexel) {
+			return;
+		}
+		final int ext = WebGL2Const.toGlExternalId(format);
+		final int type = WebGL2Const.toGlType(format);
+		final int fullRows = texels / width;
+		final int rem = texels % width;
+		final int r0 = firstTexel / width;
+		final int r1 = (endTexel - 1) / width;
+		this.gl.bindBuffer(WebGL2Const.GL_PIXEL_UNPACK_BUFFER, buffer.handle());
+		this.gl.pixelStorei(WebGL2Const.GL_UNPACK_ROW_LENGTH, 0);
+		this.gl.pixelStorei(WebGL2Const.GL_UNPACK_SKIP_PIXELS, 0);
+		this.gl.pixelStorei(WebGL2Const.GL_UNPACK_SKIP_ROWS, 0);
+		this.gl.pixelStorei(WebGL2Const.GL_UNPACK_ALIGNMENT, 1);
+		final int lastFullRow = Math.min(r1, fullRows - 1);
+		if (lastFullRow >= r0) {
+			this.gl.texSubImage2D(WebGL2Const.GL_TEXTURE_2D, 0, 0, r0, width, lastFullRow - r0 + 1, ext, type,
+					(int) (slice.offset() + (long) r0 * width * texelSize));
+		}
+		if (rem > 0 && r1 >= fullRows) {
+			this.gl.texSubImage2D(WebGL2Const.GL_TEXTURE_2D, 0, 0, fullRows, rem, 1, ext, type,
+					(int) (slice.offset() + (long) fullRows * width * texelSize));
+		}
+		this.gl.bindBuffer(WebGL2Const.GL_PIXEL_UNPACK_BUFFER, null);
 	}
 
 	private boolean setupDraw(final WebGL2RenderPass renderPass, final int baseVertex) {
@@ -688,7 +752,7 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 			this.gl.useProgram(program.getProgramId());
 			this.lastProgram = program;
 		}
-		Object vao = pipeline.bindVertexArray(renderPass.vertexBuffers, baseVertex, false);
+		Object vao = pipeline.bindVertexArray(renderPass.vertexBuffers, baseVertex, false, this.lastVertexArray != pipeline);
 		this.lastVertexArray = pipeline;
 		renderPass.vertexBufferDirty = false;
 

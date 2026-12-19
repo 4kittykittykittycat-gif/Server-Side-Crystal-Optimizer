@@ -70,6 +70,7 @@ public class EaglerIntegratedServerWorker26 {
 			EaglerServerPerf.setEnabled(ServerPlatformSingleplayer.isPerfDebugEnabled());
 			logger.info("Eagler integrated server worker (26.4) has started");
 			sendIPCPacket(new IPCPacketFFProcessKeepAlive(0xFF));
+			WorkerWorldLoader.startWarmUp();
 			while(true) {
 				mainLoop();
 				EagUtils.sleep(1);

@@ -28,6 +28,10 @@ public class WebGL2Texture extends com.mojang.renderpearl.backend.common.BaseGpu
 	private final WebGL2RenderingContextExt gl;
 	final WebGLTexture id;
 	final boolean cubemap;
+	// Eagler: last BASE/MAX level and filter written to GL, so binds skip redundant texParameteri.
+	int eaglerBaseLevel = 0;
+	int eaglerMaxLevel = Integer.MIN_VALUE;
+	boolean eaglerNearestSet;
 	private boolean closed;
 	private int views;
 

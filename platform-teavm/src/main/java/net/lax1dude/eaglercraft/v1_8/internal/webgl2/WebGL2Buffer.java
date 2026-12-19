@@ -41,6 +41,29 @@ public class WebGL2Buffer extends com.mojang.renderpearl.backend.common.BaseGpuB
 	private boolean closed;
 	int mappingRefCount;
 
+	// Eagler texel-buffer cache: every GPU write bumps the version and widens the dirty byte
+	// range, so the 2D-texture emulation of a texel buffer (terrain vertex pulling) re-uploads
+	// only what changed instead of the whole buffer on every draw group, layer and frame.
+	int eaglerVersion;
+	long eaglerDirtyLo = Long.MAX_VALUE;
+	long eaglerDirtyHi = -1L;
+	Object eaglerTexelCache;
+
+	public void markWritten(final long offset, final long length) {
+		this.eaglerVersion++;
+		if (offset < this.eaglerDirtyLo) {
+			this.eaglerDirtyLo = offset;
+		}
+		if (offset + length > this.eaglerDirtyHi) {
+			this.eaglerDirtyHi = offset + length;
+		}
+	}
+
+	void clearDirty() {
+		this.eaglerDirtyLo = Long.MAX_VALUE;
+		this.eaglerDirtyHi = -1L;
+	}
+
 	public WebGL2Buffer(final WebGL2RenderingContextExt gl, final @GpuBuffer.Usage int usage, final long size, final ByteBuffer initialData) {
 		super(usage, initialData != null ? initialData.remaining() : size);
 		this.gl = gl;
@@ -95,6 +118,11 @@ public class WebGL2Buffer extends com.mojang.renderpearl.backend.common.BaseGpuB
 				throw new IllegalStateException("Attempt to close a mapped buffer");
 			}
 			this.gl.deleteBuffer(this.handle);
+			if (this.eaglerTexelCache instanceof WebGL2CommandEncoder.TexelCache cache && cache.texture != null) {
+				this.gl.deleteTexture(cache.texture);
+				cache.texture = null;
+			}
+			this.eaglerTexelCache = null;
 		}
 	}
 
@@ -150,6 +178,7 @@ public class WebGL2Buffer extends com.mojang.renderpearl.backend.common.BaseGpuB
 						shadow.limit((int) length);
 						WebGL2Buffer.this.gl.bindBuffer(WebGL2Buffer.this.target, WebGL2Buffer.this.handle);
 						WebGL2Buffer.this.gl.bufferSubData(WebGL2Buffer.this.target, (int) offset, Int8Array.fromJavaBuffer(shadow));
+						WebGL2Buffer.this.markWritten(offset, length);
 						WebGL2Buffer.this.gl.bindBuffer(WebGL2Buffer.this.target, null);
 					}
 					WebGL2Buffer.this.mappingRefCount--;

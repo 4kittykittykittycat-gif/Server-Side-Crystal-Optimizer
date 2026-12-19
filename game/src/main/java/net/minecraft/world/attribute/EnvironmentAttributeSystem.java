@@ -127,6 +127,50 @@ public class EnvironmentAttributeSystem implements EnvironmentAttributeReader {
       return sampler == null ? attribute.defaultValue() : sampler.getValue(pos, biomeInterpolator);
    }
 
+   /**
+    * Eagler: the value at a block, remembered per biome in {@code cache}. Only the biome layer reads
+    * the position, so within one tick every block in the same biome has the same value; ambient
+    * particles ask this for ~1,300 random blocks a tick. Falls back to the exact path if any other
+    * positional layer exists. The caller clears {@code cache} whenever time may have moved.
+    */
+   @SuppressWarnings("unchecked")
+   public <Value> Value eaglerGetValuePerBiome(
+      final EnvironmentAttribute<Value> attribute, final net.minecraft.core.BlockPos pos, final java.util.Map<Object, Object> cache
+   ) {
+      EnvironmentAttributeSystem.ValueSampler<Value> sampler = this.getValueSampler(attribute);
+      if (sampler == null) {
+         return attribute.defaultValue();
+      }
+
+      if (!sampler.isAffectedByPosition) {
+         return sampler.getDimensionValue();
+      }
+
+      EnvironmentAttributeSystem.BiomeLayer<Value> biomeLayer = null;
+      for (EnvironmentAttributeLayer<Value> layer : sampler.layers) {
+         if (layer instanceof EnvironmentAttributeLayer.Positional<Value>) {
+            if (biomeLayer == null && layer instanceof EnvironmentAttributeSystem.BiomeLayer<Value> biome) {
+               biomeLayer = biome;
+            } else {
+               return sampler.getValue(Vec3.atCenterOf(pos), null);
+            }
+         }
+      }
+
+      if (biomeLayer == null) {
+         return sampler.getValue(Vec3.atCenterOf(pos), null);
+      }
+
+      Object key = biomeLayer.biomeResolver().getBiome(pos.getX(), pos.getY(), pos.getZ());
+      Object value = cache.get(key);
+      if (value == null) {
+         value = sampler.getValue(Vec3.atCenterOf(pos), null);
+         cache.put(key, value);
+      }
+
+      return (Value)value;
+   }
+
    <Value> EnvironmentAttributeLayerValues getValuePerLayer(
       final EnvironmentAttribute<Value> attribute, final Vec3 pos, final @Nullable SpatialAttributeInterpolator biomeInterpolator
    ) {

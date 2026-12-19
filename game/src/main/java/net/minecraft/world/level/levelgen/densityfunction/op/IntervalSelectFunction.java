@@ -133,20 +133,11 @@ public record IntervalSelectFunction(DensityFunction input, FloatList thresholds
                   i++;
                }
             } finally {
-               DensityBuffer[] var14 = buffers;
-               int var15 = var14.length;
-               int var16 = 0;
-
-               while (true) {
-                  if (var16 >= var15) {
-                     ;
-                  } else {
-                     DensityBuffer buffer = var14[var16];
-                     if (buffer != outputBuffer && buffer instanceof ScopedDensityBuffer scoped) {
-                        scoped.close();
-                     }
-
-                     var16++;
+               // (decompiled as a `while (true)` with no exit: an endless loop whenever a volume
+               // spans more than one interval, which hung world generation on some seeds)
+               for (DensityBuffer buffer : buffers) {
+                  if (buffer != outputBuffer && buffer instanceof ScopedDensityBuffer scoped) {
+                     scoped.close();
                   }
                }
             }

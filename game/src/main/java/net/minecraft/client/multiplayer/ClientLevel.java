@@ -551,12 +551,15 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
       this.connection.getConnection().disconnect(message);
    }
 
+   private final java.util.Map<Object, Object> eaglerAmbientPerBiome = new java.util.IdentityHashMap<>();
+
    public void animateTick(final int xt, final int yt, final int zt) {
       int r = 32;
       RandomSource animateRandom = RandomSource.createThreadLocalInstance();
       Block markerParticleTarget = this.getMarkerParticleTarget();
       BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
+      this.eaglerAmbientPerBiome.clear();
       for (int i = 0; i < 667; i++) {
          this.doAnimateTick(xt, yt, zt, 16, animateRandom, markerParticleTarget, pos);
          this.doAnimateTick(xt, yt, zt, 32, animateRandom, markerParticleTarget, pos);
@@ -606,7 +609,10 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
       }
 
       if (!state.isCollisionShapeFullBlock(this, pos)) {
-         for (AmbientParticle particle : this.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, pos)) {
+         List<AmbientParticle> ambientParticles = this.environmentAttributes() instanceof net.minecraft.world.attribute.EnvironmentAttributeSystem system
+            ? system.eaglerGetValuePerBiome(EnvironmentAttributes.AMBIENT_PARTICLES, pos, this.eaglerAmbientPerBiome)
+            : this.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, pos);
+         for (AmbientParticle particle : ambientParticles) {
             if (particle.canSpawn(this.random)) {
                this.addParticle(
                   particle.particle(),

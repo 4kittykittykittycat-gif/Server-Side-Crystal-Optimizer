@@ -106,7 +106,11 @@ public class ChunkGeneratorStructureState {
          }
 
          if (hasAnyPlaceableStructures && set.placement() instanceof ConcentricRingsStructurePlacement ringsPlacement) {
-            this.ringPositions.put(ringsPlacement, this.generateRingPositions((Holder<StructureSet>)setHolder, ringsPlacement));
+            if (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isBrowserRuntime()) {
+               this.eaglerLazyRings.put(ringsPlacement, new EaglerLazyRings(ringsPlacement));
+            } else {
+               this.ringPositions.put(ringsPlacement, this.generateRingPositions((Holder<StructureSet>)setHolder, ringsPlacement));
+            }
          }
       });
    }
@@ -173,6 +177,102 @@ public class ChunkGeneratorStructureState {
       });
    }
 
+   /**
+    * Eagler: stronghold rings without searching all of them up front. Vanilla starts 128 biome
+    * searches when the overworld loads and every structure-start check joins them, so a one-thread
+    * browser server can't generate its first chunk until all are done. The initial positions and
+    * forked randoms are computed in exactly vanilla's order; each position's biome search runs the
+    * first time a chunk within its search reach is checked, so results are identical.
+    */
+   private final Map<ConcentricRingsStructurePlacement, EaglerLazyRings> eaglerLazyRings = new Object2ObjectArrayMap<>();
+
+   public @Nullable Boolean eaglerIsRingChunk(final ConcentricRingsStructurePlacement placement, final int chunkX, final int chunkZ) {
+      this.ensureStructuresGenerated();
+      EaglerLazyRings lazy = this.eaglerLazyRings.get(placement);
+      return lazy == null ? null : lazy.contains(chunkX, chunkZ);
+   }
+
+   private final class EaglerLazyRings {
+      private final int[] initialX;
+      private final int[] initialZ;
+      private final RandomSource[] searchRandoms;
+      private final ChunkPos[] resolved;
+      private final HolderSet<Biome> preferredBiomes;
+      private @Nullable List<ChunkPos> all;
+
+      EaglerLazyRings(final ConcentricRingsStructurePlacement placement) {
+         int count = placement.count();
+         this.initialX = new int[count];
+         this.initialZ = new int[count];
+         this.searchRandoms = new RandomSource[count];
+         this.resolved = new ChunkPos[count];
+         this.preferredBiomes = placement.preferredBiomes();
+         int distance = placement.distance();
+         int spread = placement.spread();
+         RandomSource random = RandomSource.create();
+         random.setSeed(ChunkGeneratorStructureState.this.concentricRingsSeed);
+         double angle = random.nextDouble() * Math.PI * 2.0;
+         int positionInCircle = 0;
+         int circle = 0;
+         for (int i = 0; i < count; i++) {
+            double dist = 4 * distance + distance * circle * 6 + (random.nextDouble() - 0.5) * (distance * 2.5);
+            this.initialX[i] = (int)Math.round(Math.cos(angle) * dist);
+            this.initialZ[i] = (int)Math.round(Math.sin(angle) * dist);
+            this.searchRandoms[i] = random.fork();
+            angle += (Math.PI * 2) / spread;
+            if (++positionInCircle == spread) {
+               circle++;
+               positionInCircle = 0;
+               spread += 2 * spread / (circle + 1);
+               spread = Math.min(spread, count - i);
+               angle += random.nextDouble() * Math.PI * 2.0;
+            }
+         }
+      }
+
+      private synchronized ChunkPos resolve(final int i) {
+         ChunkPos pos = this.resolved[i];
+         if (pos == null) {
+            int x = this.initialX[i];
+            int z = this.initialZ[i];
+            HolderSet<Biome> preferred = this.preferredBiomes;
+            Pair<BlockPos, Holder<Biome>> closestBiome = ChunkGeneratorStructureState.this.biomeSource.findBiomeHorizontal(
+               SectionPos.sectionToBlockCoord(x, 8), 0, SectionPos.sectionToBlockCoord(z, 8), 112, preferred::contains,
+               this.searchRandoms[i], ChunkGeneratorStructureState.this.randomState
+            );
+            pos = closestBiome != null
+               ? new ChunkPos(SectionPos.blockToSectionCoord(closestBiome.getFirst().getX()), SectionPos.blockToSectionCoord(closestBiome.getFirst().getZ()))
+               : new ChunkPos(x, z);
+            this.resolved[i] = pos;
+         }
+         return pos;
+      }
+
+      boolean contains(final int chunkX, final int chunkZ) {
+         // a search moves a position at most 112 blocks (7 chunks) from its initial chunk centre
+         for (int i = 0; i < this.initialX.length; i++) {
+            if (Math.abs(this.initialX[i] - chunkX) <= 8 && Math.abs(this.initialZ[i] - chunkZ) <= 8) {
+               ChunkPos pos = this.resolve(i);
+               if (pos.x() == chunkX && pos.z() == chunkZ) {
+                  return true;
+               }
+            }
+         }
+         return false;
+      }
+
+      synchronized List<ChunkPos> all() {
+         if (this.all == null) {
+            List<ChunkPos> list = new ArrayList<>(this.initialX.length);
+            for (int i = 0; i < this.initialX.length; i++) {
+               list.add(this.resolve(i));
+            }
+            this.all = List.copyOf(list);
+         }
+         return this.all;
+      }
+   }
+
    public ChunkPos getDimensionOrigin() {
       return this.origin;
    }
@@ -186,6 +286,10 @@ public class ChunkGeneratorStructureState {
 
    public @Nullable List<ChunkPos> getRingPositionsFor(final ConcentricRingsStructurePlacement placement) {
       this.ensureStructuresGenerated();
+      EaglerLazyRings lazy = this.eaglerLazyRings.get(placement);
+      if (lazy != null) {
+         return lazy.all();
+      }
       CompletableFuture<List<ChunkPos>> result = this.ringPositions.get(placement);
       return result != null ? result.join() : null;
    }

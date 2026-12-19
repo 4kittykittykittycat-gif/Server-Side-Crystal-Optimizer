@@ -249,30 +249,67 @@ public class TextureAtlas implements AutoCloseable {
       }
    }
 
+   // Eagler: animated sprites were redrawn into every mip level every tick, a quarter of the
+   // in-world GPU time on the browser backend. The full-resolution level still updates every
+   // tick; the smaller mip levels (only sampled for distant terrain) refresh every 4th tick.
+   private int eaglerAnimationTick;
+
    public void cycleAnimationFrames() {
       if (this.texture != null) {
          for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
             animationState.tick();
          }
 
-         this.uploadAnimationFrames();
+         this.eaglerAnimationTick++;
+         this.uploadAnimationFrames((this.eaglerAnimationTick & 3) == 0 ? this.maxMipLevel : 0);
       }
    }
 
    private void uploadAnimationFrames() {
-      if (this.animatedTexturesStates.stream().anyMatch(SpriteContents.AnimationState::needsToDraw)) {
-         for (int level = 0; level <= this.maxMipLevel; level++) {
-            try (RenderPass renderPass = RenderSystem.getDevice()
-                  .createCommandEncoder()
-                  .createRenderPass(() -> "Animate " + this.location, RenderPassLayouts.COLOR_ONLY, this.mipViews[level])) {
-               RenderSystem.bindDefaultUniforms(renderPass);
+      this.uploadAnimationFrames(this.maxMipLevel);
+   }
 
-               for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
-                  if (animationState.needsToDraw()) {
-                     animationState.drawToAtlas(renderPass, animationState.getDrawUbo(level));
-                  }
+   private void uploadAnimationFrames(final int maxLevelToUpdate) {
+      boolean anyWork = false;
+      for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
+         if (animationState.needsToDraw() || (maxLevelToUpdate > 0 && animationState.eaglerMipStale)) {
+            anyWork = true;
+            break;
+         }
+      }
+
+      if (!anyWork) {
+         return;
+      }
+
+      for (int level = 0; level <= this.maxMipLevel; level++) {
+         if (level > maxLevelToUpdate) {
+            for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
+               if (animationState.needsToDraw()) {
+                  animationState.eaglerMipStale = true;
                }
             }
+            break;
+         }
+
+         try (RenderPass renderPass = RenderSystem.getDevice()
+               .createCommandEncoder()
+               .createRenderPass(() -> "Animate " + this.location, RenderPassLayouts.COLOR_ONLY, this.mipViews[level])) {
+            RenderSystem.bindDefaultUniforms(renderPass);
+
+            for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
+               if (animationState.needsToDraw()) {
+                  animationState.drawToAtlas(renderPass, animationState.getDrawUbo(level));
+               } else if (level > 0 && animationState.eaglerMipStale) {
+                  animationState.eaglerDrawCurrentFrame(renderPass, animationState.getDrawUbo(level));
+               }
+            }
+         }
+      }
+
+      if (maxLevelToUpdate >= this.maxMipLevel) {
+         for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
+            animationState.eaglerMipStale = false;
          }
       }
    }

@@ -328,6 +328,27 @@ public class TitleScreen extends Screen {
       }
    }
 
+   // Eagler: boot the integrated-server worker (Bootstrap, data fixers, registries) and the mesh
+   // workers in the background a few seconds after the title screen first appears, so pressing
+   // Singleplayer finds a ready server instead of starting one.
+   private static long eaglerTitleShownAt = 0L;
+   private static boolean eaglerWorkersPrewarmed = false;
+
+   @Override
+   public void tick() {
+      super.tick();
+      if (!eaglerWorkersPrewarmed && net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
+         long now = net.minecraft.util.Util.getMillis();
+         if (eaglerTitleShownAt == 0L) {
+            eaglerTitleShownAt = now;
+         } else if (now - eaglerTitleShownAt > 2500L) {
+            eaglerWorkersPrewarmed = true;
+            net.lax1dude.eaglercraft.v1_8.mesh.MeshWorkerRuntime.prewarm();
+            net.lax1dude.eaglercraft.v1_8.sp.SingleplayerServerController26.prewarmServerWorker();
+         }
+      }
+   }
+
    @Override
    public void extractRenderState(final GuiGraphicsExtractor graphics) {
       if (this.fadeInStart == 0L && this.fading) {

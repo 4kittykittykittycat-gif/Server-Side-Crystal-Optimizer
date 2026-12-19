@@ -63,8 +63,16 @@ public final class WebGL2RenderPipeline implements BackendRenderPipeline {
 
 	/** Binds the VAO and re-points attributes if needed. Returns the VAO. */
 	WebGLVertexArrayObject bindVertexArray(final GpuBufferSlice[] vertexBuffers, final long baseVertex, final boolean force) {
+		return this.bindVertexArray(vertexBuffers, baseVertex, force, true);
+	}
+
+	/** bindVao=false when this pipeline's VAO is known to be bound already (skips a GL call per draw). */
+	WebGLVertexArrayObject bindVertexArray(final GpuBufferSlice[] vertexBuffers, final long baseVertex, final boolean force,
+			final boolean bindVao) {
 		WebGL2RenderingContextExt gl = this.device.gl();
-		gl.bindVertexArray(this.vao);
+		if (bindVao) {
+			gl.bindVertexArray(this.vao);
+		}
 		boolean changed = force || baseVertex != this.boundBaseVertex;
 		if (!changed) {
 			for (int i = 0; i < vertexBuffers.length; i++) {

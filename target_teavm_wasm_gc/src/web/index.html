@@ -3,7 +3,7 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0" />
-	<title>Eaglercraft 26.4 U1</title>
+	<title>Eaglercraft 26.4 U2</title>
 	<link rel="icon" type="image/png" href="favicon.png" />
 		<link rel="preload" href="classes.wasm?v=__EAGLER_BUILD_ID__" as="fetch" type="application/wasm" crossorigin="anonymous" />
 		<link rel="preload" href="mesh-worker.wasm?v=__EAGLER_BUILD_ID__" as="fetch" type="application/wasm" crossorigin="anonymous" />
@@ -95,6 +95,148 @@
 			#loading_screen { transition: none; }
 		}
 	</style>
+		<script type="text/javascript">
+/*
+ * Eagler WebGL2 state cache. Every WebGL call crosses into the browser's validator and GPU
+ * command buffer; the renderer re-sends the same state for every draw (texture units, samplers,
+ * uniform-buffer ranges, enables, masks, programs, VAOs). This wraps the game's WebGL2 context
+ * so a call that would not change GL state is skipped. All state changes still go through, so
+ * the picture is identical; deletes invalidate whatever referenced the deleted object.
+ * Disable with ?glcache=off.
+ */
+(function () {
+  "use strict";
+  if (typeof HTMLCanvasElement === "undefined" || typeof WebGL2RenderingContext === "undefined") return;
+  try { if (/[?&]glcache=off\b/.test(location.search)) return; } catch (e) {}
+  var origGetContext = HTMLCanvasElement.prototype.getContext;
+  var wrapped = typeof WeakSet !== "undefined" ? new WeakSet() : null;
+  HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+    var ctx = origGetContext.apply(this, arguments);
+    if (ctx && (type === "webgl2") && wrapped && !wrapped.has(ctx)) {
+      wrapped.add(ctx);
+      try { install(ctx, this); } catch (e) { if (window.console) console.warn("eagler glcache disabled:", e); }
+    }
+    return ctx;
+  };
+
+  function install(gl, canvas) {
+    var P = WebGL2RenderingContext.prototype;
+    var caps, unit, tex, samplers, ranges, program, vao, depthMask, colorMask, depthFunc, blendFunc, blendEq,
+      stencilMask, cullFace, frontFace, scissorBox, viewportBox, drawFb, readFb, elemByVao, bufByTarget;
+    function reset() {
+      caps = new Map(); unit = gl.TEXTURE0; tex = new Map(); samplers = new Map(); ranges = new Map();
+      program = undefined; vao = undefined; depthMask = undefined; colorMask = ""; depthFunc = undefined;
+      blendFunc = ""; blendEq = ""; stencilMask = undefined; cullFace = undefined; frontFace = undefined;
+      scissorBox = ""; viewportBox = ""; drawFb = undefined; readFb = undefined;
+      elemByVao = new Map(); bufByTarget = new Map();
+    }
+    reset();
+    canvas.addEventListener("webglcontextlost", reset, false);
+    canvas.addEventListener("webglcontextrestored", reset, false);
+    var TEXTURE0 = gl.TEXTURE0, UBO = gl.UNIFORM_BUFFER, FB = gl.FRAMEBUFFER, DFB = gl.DRAW_FRAMEBUFFER, RFB = gl.READ_FRAMEBUFFER;
+
+    gl.enable = function (cap) { if (caps.get(cap) !== true) { caps.set(cap, true); P.enable.call(gl, cap); } };
+    gl.disable = function (cap) { if (caps.get(cap) !== false) { caps.set(cap, false); P.disable.call(gl, cap); } };
+    gl.activeTexture = function (u) { if (u !== unit) { unit = u; P.activeTexture.call(gl, u); } };
+    gl.bindTexture = function (target, t) {
+      var key = (unit - TEXTURE0) * 65536 + target;
+      if (tex.get(key) !== t || !tex.has(key)) { tex.set(key, t); P.bindTexture.call(gl, target, t); }
+    };
+    gl.deleteTexture = function (t) {
+      tex.forEach(function (v, k) { if (v === t) tex.delete(k); });
+      P.deleteTexture.call(gl, t);
+    };
+    gl.bindSampler = function (u, s) { if (samplers.get(u) !== s || !samplers.has(u)) { samplers.set(u, s); P.bindSampler.call(gl, u, s); } };
+    gl.deleteSampler = function (s) {
+      samplers.forEach(function (v, k) { if (v === s) samplers.delete(k); });
+      P.deleteSampler.call(gl, s);
+    };
+    gl.bindBufferRange = function (target, index, buf, offset, size) {
+      var key = target * 1024 + index, r = ranges.get(key);
+      if (r && r[0] === buf && r[1] === offset && r[2] === size) return;
+      ranges.set(key, [buf, offset, size]);
+      bufByTarget.delete(target);
+      P.bindBufferRange.call(gl, target, index, buf, offset, size);
+    };
+    gl.bindBufferBase = function (target, index, buf) {
+      ranges.delete(target * 1024 + index);
+      bufByTarget.delete(target);
+      P.bindBufferBase.call(gl, target, index, buf);
+    };
+    gl.deleteBuffer = function (buf) {
+      ranges.forEach(function (v, k) { if (v[0] === buf) ranges.delete(k); });
+      elemByVao.forEach(function (v, k) { if (v === buf) elemByVao.delete(k); });
+      bufByTarget.forEach(function (v, k) { if (v === buf) bufByTarget.delete(k); });
+      P.deleteBuffer.call(gl, buf);
+    };
+    var ELEMENT = gl.ELEMENT_ARRAY_BUFFER;
+    // ELEMENT_ARRAY_BUFFER is per-VAO state; every other target is global (indexed binds also
+    // set the generic binding of their target, so those drop the generic cache entry).
+    gl.bindBuffer = function (target, buf) {
+      if (target === ELEMENT) {
+        if (vao !== undefined) {
+          if (elemByVao.has(vao) && elemByVao.get(vao) === buf) return;
+          elemByVao.set(vao, buf);
+        }
+      } else {
+        if (bufByTarget.has(target) && bufByTarget.get(target) === buf) return;
+        bufByTarget.set(target, buf);
+      }
+      P.bindBuffer.call(gl, target, buf);
+    };
+    gl.useProgram = function (p) { if (p !== program) { program = p; P.useProgram.call(gl, p); } };
+    gl.deleteProgram = function (p) { if (p === program) program = undefined; P.deleteProgram.call(gl, p); };
+    gl.bindVertexArray = function (v) { if (v !== vao) { vao = v; P.bindVertexArray.call(gl, v); } };
+    gl.deleteVertexArray = function (v) { if (v === vao) vao = undefined; elemByVao.delete(v); P.deleteVertexArray.call(gl, v); };
+    gl.depthMask = function (m) { m = !!m; if (m !== depthMask) { depthMask = m; P.depthMask.call(gl, m); } };
+    gl.colorMask = function (r, g, b, a) {
+      var k = (r ? 1 : 0) | (g ? 2 : 0) | (b ? 4 : 0) | (a ? 8 : 0);
+      if (k !== colorMask) { colorMask = k; P.colorMask.call(gl, r, g, b, a); }
+    };
+    gl.depthFunc = function (f) { if (f !== depthFunc) { depthFunc = f; P.depthFunc.call(gl, f); } };
+    gl.blendFuncSeparate = function (a, b, c, d) {
+      var k = a + "," + b + "," + c + "," + d;
+      if (k !== blendFunc) { blendFunc = k; P.blendFuncSeparate.call(gl, a, b, c, d); }
+    };
+    gl.blendFunc = function (a, b) { blendFunc = ""; P.blendFunc.call(gl, a, b); };
+    gl.blendEquationSeparate = function (a, b) {
+      var k = a + "," + b;
+      if (k !== blendEq) { blendEq = k; P.blendEquationSeparate.call(gl, a, b); }
+    };
+    gl.blendEquation = function (a) { blendEq = ""; P.blendEquation.call(gl, a); };
+    gl.stencilMask = function (m) { if (m !== stencilMask) { stencilMask = m; P.stencilMask.call(gl, m); } };
+    gl.stencilMaskSeparate = function (face, m) { stencilMask = undefined; P.stencilMaskSeparate.call(gl, face, m); };
+    gl.cullFace = function (m) { if (m !== cullFace) { cullFace = m; P.cullFace.call(gl, m); } };
+    gl.frontFace = function (m) { if (m !== frontFace) { frontFace = m; P.frontFace.call(gl, m); } };
+    gl.scissor = function (x, y, w, h) {
+      var k = x + "," + y + "," + w + "," + h;
+      if (k !== scissorBox) { scissorBox = k; P.scissor.call(gl, x, y, w, h); }
+    };
+    gl.viewport = function (x, y, w, h) {
+      var k = x + "," + y + "," + w + "," + h;
+      if (k !== viewportBox) { viewportBox = k; P.viewport.call(gl, x, y, w, h); }
+    };
+    gl.bindFramebuffer = function (target, fb) {
+      if (target === FB) {
+        if (fb === drawFb && fb === readFb) return;
+        drawFb = fb; readFb = fb;
+      } else if (target === DFB) {
+        if (fb === drawFb) return;
+        drawFb = fb;
+      } else if (target === RFB) {
+        if (fb === readFb) return;
+        readFb = fb;
+      }
+      P.bindFramebuffer.call(gl, target, fb);
+    };
+    gl.deleteFramebuffer = function (fb) {
+      if (fb === drawFb) drawFb = undefined;
+      if (fb === readFb) readFb = undefined;
+      P.deleteFramebuffer.call(gl, fb);
+    };
+  }
+})();
+		</script>
 		<script type="text/javascript">
 			window.__eaglerPerfEnabled = window.location.search.indexOf("perfdebug") >= 0;
 			// Local diagnostic A/B controls.
