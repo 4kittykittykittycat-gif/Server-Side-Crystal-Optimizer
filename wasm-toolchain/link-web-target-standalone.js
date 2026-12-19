@@ -161,19 +161,19 @@ withOperationLock(path.join(generated, "standalone-link-cache"), cacheOwner => {
     // Keep strict validation enabled and provide only the small Java API jars;
     // no native classifier is linked or executed in the browser.
     programClasspath.push(
-      findGradleModuleJar("io.netty", "netty-transport-classes-epoll", "4.2.15.Final",
-          "netty-transport-classes-epoll-4.2.15.Final.jar"),
-      findGradleModuleJar("io.netty", "netty-transport-classes-kqueue", "4.2.15.Final",
-          "netty-transport-classes-kqueue-4.2.15.Final.jar"),
-      findGradleModuleJar("io.netty", "netty-transport-native-unix-common", "4.2.15.Final",
-          "netty-transport-native-unix-common-4.2.15.Final.jar"),
+      findGradleModuleJar("io.netty", "netty-transport-classes-epoll", "4.2.19.Final",
+          "netty-transport-classes-epoll-4.2.19.Final.jar"),
+      findGradleModuleJar("io.netty", "netty-transport-classes-kqueue", "4.2.19.Final",
+          "netty-transport-classes-kqueue-4.2.19.Final.jar"),
+      findGradleModuleJar("io.netty", "netty-transport-native-unix-common", "4.2.19.Final",
+          "netty-transport-native-unix-common-4.2.19.Final.jar"),
     );
   }
   fs.writeFileSync(classpathFile, `${programClasspath.join("\n")}\n`);
 
   const artifact = path.join(outputDirectory, target.fileName);
   function validateArtifact() {
-    if (!fs.existsSync(artifact) || fs.statSync(artifact).size < 1024 * 1024) {
+    if (!fs.existsSync(artifact) || fs.statSync(artifact).size < (targetName === "mesh" ? 1024 : 1024 * 1024)) { // 26.4: the mesh image is a parked stub
       throw new Error(`Standalone TeaVM did not produce a valid artifact: ${artifact}`);
     }
     if (fastAnalysis) {

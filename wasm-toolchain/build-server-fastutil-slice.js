@@ -35,18 +35,18 @@ function fail(message) {
 
 function findFastutilJar() {
   const cacheRoot = path.join(os.homedir(), ".gradle", "caches", "modules-2", "files-2.1",
-      "it.unimi.dsi", "fastutil", "8.5.18");
+      "it.unimi.dsi", "fastutil", "8.5.19");
   if (!fs.existsSync(cacheRoot)) {
     fail(`Gradle fastutil cache is missing: ${cacheRoot}`);
   }
   const hashes = fs.readdirSync(cacheRoot).sort();
   for (const hash of hashes) {
-    const candidate = path.join(cacheRoot, hash, "fastutil-8.5.18.jar");
+    const candidate = path.join(cacheRoot, hash, "fastutil-8.5.19.jar");
     if (fs.existsSync(candidate)) {
       return candidate;
     }
   }
-  fail(`Could not find fastutil-8.5.18.jar below ${cacheRoot}`);
+  fail(`Could not find fastutil-8.5.19.jar below ${cacheRoot}`);
 }
 
 function run(command, args, options = {}) {

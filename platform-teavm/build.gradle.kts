@@ -33,7 +33,7 @@ dependencies {
 	// field — javac must load Object2LongMap to attach it. compileOnly only (same
 	// rationale as joml/jspecify); fastutil is on :target_teavm's runtime classpath
 	// transitively via :game.
-	compileOnly("it.unimi.dsi:fastutil:8.5.18")
+	compileOnly("it.unimi.dsi:fastutil:8.5.19")
 
 	implementation("org.teavm:teavm-jso:$teavmVersion")
 	implementation("org.teavm:teavm-jso-apis:$teavmVersion")

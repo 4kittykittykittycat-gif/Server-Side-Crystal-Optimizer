@@ -63,10 +63,10 @@ dependencies {
 	}
 	implementation(teavm.libs.jso)
 	implementation(teavm.libs.jsoApis)
-	compileOnly("com.mojang:datafixerupper:10.0.21")
-	compileOnly("io.netty:netty-buffer:4.2.15.Final")
-	compileOnly("io.netty:netty-common:4.2.15.Final")
-	compileOnly("io.netty:netty-transport:4.2.15.Final")
+	compileOnly("com.mojang:datafixerupper:11.0.22")
+	compileOnly("io.netty:netty-buffer:4.2.19.Final")
+	compileOnly("io.netty:netty-common:4.2.19.Final")
+	compileOnly("io.netty:netty-transport:4.2.19.Final")
 }
 
 teavm {

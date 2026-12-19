@@ -19,5 +19,5 @@ dependencies {
 	// The io.netty.util.internal.logging.InternalLoggerFactory shadow (see
 	// that file) compiles against netty's InternalLogger/Slf4JLoggerFactory;
 	// version matches :game's netty. compileOnly so nothing of netty ships.
-	compileOnly("io.netty:netty-common:4.2.15.Final")
+	compileOnly("io.netty:netty-common:4.2.19.Final")
 }

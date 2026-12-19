@@ -60,7 +60,7 @@ dependencies {
 	implementation(teavm.libs.jso)
 	implementation(teavm.libs.jsoApis)
 	// :game uses implementation scope; these are needed to typecheck the entry graph
-	compileOnly("com.mojang:datafixerupper:10.0.21")
+	compileOnly("com.mojang:datafixerupper:11.0.22")
 }
 
 teavm {
