@@ -1,4 +1,4 @@
-commit d3785127154f4e3c38b10b86c53f5945a84a53f9
+commit 501272880e9bc7dc07c0c72620011ba1036fdf77
 status success
 
 == /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/mesh-precise-link.log
@@ -69,7 +69,7 @@ EAGLER_STANDALONE_CLASSPATHS={"tool":["/home/runner/work/Server-Side-Crystal-Opt
 
 [Incubating] Problems report is available at: file:///home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 37s
+BUILD SUCCESSFUL in 2m 26s
 13 actionable tasks: 13 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
 WARNING: A restricted method in java.lang.System has been called
@@ -127,9 +127,9 @@ INFO: Running TeaVM
 INFO: Output file successfully built
 INFO: Classes compiled: 74
 INFO: Methods compiled: 816
-[memory-cap] peak child-tree RSS=247 MiB
-[memory-cap] wall time=2.4 s
-[standalone-mesh-link] verified content receipt written key=b1c0ec482acf5c7f88b03037dcd07811af7f9b057b3b3d7a1e29e4f301f23c0d
+[memory-cap] peak child-tree RSS=251 MiB
+[memory-cap] wall time=2.5 s
+[standalone-mesh-link] verified content receipt written key=a055e0d8f99a263245f1844a286a27355a86f85521d4923b7e6e0b05e7b6d6bf
 [standalone-mesh-link] artifact=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_mesh/build/generated/teavm/wasm-gc-standalone/mesh-worker.wasm
 [standalone-mesh-link] bytes=7484 sha256=3e29f613abdbe7e6f7589da585bec31cd750b11e4d6e1574d3112710c0b3a9d6
 [standalone-mesh-link] installed=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_mesh/build/generated/teavm/wasm-gc/mesh-worker.wasm
