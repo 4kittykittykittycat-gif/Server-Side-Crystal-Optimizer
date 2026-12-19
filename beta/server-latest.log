@@ -1,4 +1,4 @@
-commit 501272880e9bc7dc07c0c72620011ba1036fdf77
+commit 52aa8d68cc34ec696dee1eb86d489d321ce6dd32
 status success
 
 == /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/server-precise-link.log
@@ -41,80 +41,6 @@ EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.Item$TooltipContext classRea
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.TooltipFlag classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.CreativeModeTab$ItemDisplayParameters classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.client.Minecraft classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutputStream classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.IntObjectBiConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.concurrent.ProgressivePromise classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.time.OffsetTime classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2ic classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4ic classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3x2fc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3x2dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3fc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutput classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectInput classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.math.MathContext classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.time.chrono.Era classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.IntegerHolder classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.util.concurrent.locks.ReadWriteLock classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$Consumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$WaitStrategy classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$ExitCondition classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.Portal$Transition classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.BonemealableBlock$Type classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.PlainSignBlock$Attachment classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.HangingSignBlock$Attachment classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.storage.LevelStorageSource$LevelCandidates classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.storage.LevelSummary classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.util.worldupdate.UpgradeProgress classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.packs.metadata.MetadataSectionType$WithValue classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.authlib.minecraft.MinecraftProfileTextures classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.authlib.SignatureState classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2i classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2L classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.gizmos.Gizmo classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.BoundType classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.buffer.SwappedByteBuf classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.commands.arguments.AngleArgument$SingleAngle classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.crafting.display.DisplayContentsFactory classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableEnumMap$1 classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.IpBanlistService$IpBan classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.BanlistService$UserBan classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4i classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.ObjectBooleanBiConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableEnumSet$1 classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.AxisAngle4d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Quaterniondc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Quaterniond classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongLongBiConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.border.BorderStatus classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.network.protocol.game.ClientboundBossEventPacket$Handler classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypointManager classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityTagOutput classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.internalapi.MinecraftApi classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.ClientInfo classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.RegistrySetBuilder$PatchedRegistries classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.Cloner$Factory classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.FloatPredicate classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3f classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2fc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.BytePredicate classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$Camera classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.PartialTickSupplier classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$PitchDirection classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$Projector classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.datafixers.optics.Procompose classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongBooleanBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.Int2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2IntFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2ObjectFunction classReader=false parent=n/a
@@ -134,6 +60,8 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2IntFunction clas
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2ObjectFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Object2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.Int2ReferenceFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.BonemealableBlock$Type classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutputStream classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2ShortFunction classReader=false parent=n/a
@@ -146,11 +74,44 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2FloatFunction
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2ReferenceFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.IntObjectBiConsumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.time.OffsetTime classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2ic classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2d classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4ic classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3x2fc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3x2dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3fc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutput classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectInput classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.IntUnaryOperator classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.math.MathContext classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.time.chrono.Era classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.IntegerHolder classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoubleUnaryOperator classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.util.concurrent.locks.ReadWriteLock classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.WatchKey classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.WatchService classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.WatchEvent$Kind classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$Consumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$WaitStrategy classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$ExitCondition classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.Portal$Transition classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.PlainSignBlock$Attachment classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.HangingSignBlock$Attachment classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.storage.LevelStorageSource$LevelCandidates classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.storage.LevelSummary classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.util.worldupdate.UpgradeProgress classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.authlib.minecraft.MinecraftProfileTextures classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.packs.metadata.MetadataSectionType$WithValue classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.authlib.SignatureState classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2i classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2L classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2LongFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.Long2ShortFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.shorts.Short2LongFunction classReader=false parent=n/a
@@ -159,7 +120,20 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.chars.Char2LongFunction classRe
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2LongFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.Long2DoubleFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2LongFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.gizmos.Gizmo classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.BoundType classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.buffer.SwappedByteBuf classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.commands.arguments.AngleArgument$SingleAngle classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.crafting.display.DisplayContentsFactory classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.internalapi.MinecraftApi classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.ClientInfo classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableEnumMap$1 classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.IpBanlistService$IpBan classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.BanlistService$UserBan classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4i classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4d classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoubleConsumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.ObjectBooleanBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.Boolean2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2BooleanFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.Boolean2ShortFunction classReader=false parent=n/a
@@ -175,6 +149,24 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2BooleanFunction 
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.Boolean2ObjectFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.Boolean2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2BooleanFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableEnumSet$1 classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.AxisAngle4d classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Quaterniondc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Quaterniond classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4d classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3d classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongLongBiConsumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.border.BorderStatus classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.network.protocol.game.ClientboundBossEventPacket$Handler classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypointManager classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityTagOutput classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.RegistrySetBuilder$PatchedRegistries classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.Cloner$Factory classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.FloatPredicate classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3f classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3d classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2fc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2dc classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.shorts.Short2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2ShortFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.shorts.Short2ShortFunction classReader=false parent=n/a
@@ -184,26 +176,36 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.shorts.Short2FloatFunction clas
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2ShortFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.shorts.Short2DoubleFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2ShortFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.BytePredicate classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$Camera classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.PartialTickSupplier classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$PitchDirection classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$Projector classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.datafixers.optics.Procompose classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.mojang.datafixers.optics.profunctors.FunctorProfunctor classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongBooleanBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.level.progress.ChunkLoadStatusView classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Terminal classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Boxed classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Simple classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableSetMultimap classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.concurrent.ProgressivePromise classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.util.stream.IntStream$IntMapMultiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.google.common.base.Equivalence$Wrapper classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoublePredicate classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongUnaryOperator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.ByteBinaryOperator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongBinaryOperator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.FloatBinaryOperator classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.brigadier.AmbiguityConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.text.AttributedCharacterIterator classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Terminal classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Boxed classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Simple classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.util.stream.IntStream$IntMapMultiConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoublePredicate classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.util.stream.LongStream$LongMapMultiConsumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.brigadier.AmbiguityConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.ByteUnaryOperator classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.text.AttributedCharacterIterator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.BooleanPredicate classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.ObjectByteBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.google.common.util.concurrent.AsyncFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.google.common.util.concurrent.FutureCallback classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongFloatBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2CharFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.chars.Char2ByteFunction classReader=false parent=n/a
@@ -211,12 +213,10 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2FloatFunction classR
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2DoubleFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2ByteFunction classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.ObjectByteBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2CharFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.chars.Char2FloatFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2DoubleFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2FloatFunction classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongFloatBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.entity.BoundingBoxRenderable$Mode classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.entity.BoundingBoxRenderable$RenderableBox classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.google.common.hash.Funnel classReader=false parent=n/a
@@ -237,7 +237,7 @@ EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.gametest.framework.GameTestMobBuilder c
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.commands.SuggestionBox$CommandCheckResult classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.security.SignatureException classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.SignatureException
-EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=908110 stmts=15470 -> 90 sub-functions
+EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=908233 stmts=15485 -> 90 sub-functions
 EAGLER_SPLIT: SKIP net.minecraft.world.item.Items::<clinit> nodes=69479 stmts=4 (has 16 locals)
 EAGLER_SPLIT: SKIP net.minecraft.world.level.block.Blocks::<clinit> nodes=74023 stmts=4 (has 8 locals)
 EAGLER_SPLIT: SKIP net.minecraft.sounds.SoundEvents::<clinit> nodes=27154 stmts=4 (has 4 locals)
@@ -248,10 +248,10 @@ EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap6 n
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap8 nodes=48954 stmts=4 (has 9 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapA nodes=38198 stmts=4 (has 7 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapC nodes=24576 stmts=4 (has 8 locals)
-EAGLER_SPLIT: SPLIT teavm@initializer nodes=800400 stmts=231064 -> 81 sub-functions
+EAGLER_SPLIT: SPLIT teavm@initializer nodes=800829 stmts=231189 -> 81 sub-functions
 INFO: Output file successfully built
-INFO: Classes compiled: 31776
-INFO: Methods compiled: 180520
+INFO: Classes compiled: 31782
+INFO: Methods compiled: 180525
 == console
 [standalone-server-link] ./gradlew :game:jar :platform:jar :platform-teavm:jar :teavm-compat:jar :target_teavm_wasm_gc_server:jar :target_teavm_wasm_gc_server:printStandaloneClasspaths --console=plain --no-daemon --max-workers=2
 Downloading https://services.gradle.org/distributions/gradle-9.6.1-bin.zip
@@ -272,7 +272,6 @@ Daemon will be stopped at the end of the build
 > Task :platform:processResources NO-SOURCE
 > Task :platform:classes
 > Task :platform:jar
-
 > Task :game:compileJava
 
 > Task :game:processResources
@@ -300,7 +299,7 @@ EAGLER_STANDALONE_CLASSPATHS={"tool":["/home/runner/work/Server-Side-Crystal-Opt
 
 [Incubating] Problems report is available at: file:///home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 27s
+BUILD SUCCESSFUL in 2m 57s
 13 actionable tasks: 13 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
 WARNING: A restricted method in java.lang.System has been called
@@ -349,10 +348,10 @@ Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 [standalone-server-slices] content cache MISS (receipt/output unavailable: ENOENT)
 [standalone-server-link] /opt/hostedtoolcache/node/22.24.0/x64/bin/node /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/build-server-fastutil-slice.js --classpath-file /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/server-full-program.classpath
-[fastutil-slice] wrote /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/game-server-slice.jar (33391513 bytes)
+[fastutil-slice] wrote /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/game-server-slice.jar (33402006 bytes)
 [fastutil-slice] 2766/12965 classes, 5279270 bytes
 [fastutil-slice] wrote /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/fastutil-server-slice.jar
-[standalone-server-slices] verified content receipt written key=5d2972ec38474a2387167af6918c888a8ebdeaff550a18ad02faeab44721b54b
+[standalone-server-slices] verified content receipt written key=7049facf6caed9f3cfbe25986cd8131effd7a10e07b4966aefa1bac8370c787c
 [standalone-server-link] ./gradlew :target_teavm_wasm_gc_server:printWasmGCClasspath --console=plain --no-daemon --max-workers=1 -PeaglerSlimFastutilJar=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/fastutil-server-slice.jar -PeaglerServerGameJar=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/game-server-slice.jar
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
@@ -463,80 +462,6 @@ EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.Item$TooltipContext classRea
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.TooltipFlag classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.CreativeModeTab$ItemDisplayParameters classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.client.Minecraft classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutputStream classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.IntObjectBiConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.concurrent.ProgressivePromise classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.time.OffsetTime classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2ic classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4ic classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3x2fc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3x2dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3fc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutput classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectInput classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.math.MathContext classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.time.chrono.Era classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.IntegerHolder classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.util.concurrent.locks.ReadWriteLock classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$Consumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$WaitStrategy classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$ExitCondition classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.Portal$Transition classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.BonemealableBlock$Type classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.PlainSignBlock$Attachment classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.HangingSignBlock$Attachment classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.storage.LevelStorageSource$LevelCandidates classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.storage.LevelSummary classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.util.worldupdate.UpgradeProgress classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.packs.metadata.MetadataSectionType$WithValue classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.authlib.minecraft.MinecraftProfileTextures classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.authlib.SignatureState classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2i classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2L classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.gizmos.Gizmo classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.BoundType classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.buffer.SwappedByteBuf classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.commands.arguments.AngleArgument$SingleAngle classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.crafting.display.DisplayContentsFactory classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableEnumMap$1 classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.IpBanlistService$IpBan classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.BanlistService$UserBan classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4i classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.ObjectBooleanBiConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableEnumSet$1 classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.AxisAngle4d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Quaterniondc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Quaterniond classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongLongBiConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.border.BorderStatus classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.network.protocol.game.ClientboundBossEventPacket$Handler classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypointManager classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityTagOutput classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.internalapi.MinecraftApi classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.ClientInfo classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.RegistrySetBuilder$PatchedRegistries classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.Cloner$Factory classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.FloatPredicate classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3f classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2fc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2dc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.BytePredicate classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$Camera classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.PartialTickSupplier classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$PitchDirection classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$Projector classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.datafixers.optics.Procompose classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongBooleanBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.Int2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2IntFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2ObjectFunction classReader=false parent=n/a
@@ -556,6 +481,8 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2IntFunction clas
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2ObjectFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Object2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.Int2ReferenceFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.BonemealableBlock$Type classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutputStream classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2ShortFunction classReader=false parent=n/a
@@ -568,11 +495,44 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2FloatFunction
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2ReferenceFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.IntObjectBiConsumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.time.OffsetTime classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2ic classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2d classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4ic classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3x2fc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3x2dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3fc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3dc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutput classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectInput classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.IntUnaryOperator classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.math.MathContext classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.time.chrono.Era classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.IntegerHolder classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoubleUnaryOperator classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.util.concurrent.locks.ReadWriteLock classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.WatchKey classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.WatchService classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.WatchEvent$Kind classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$Consumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$WaitStrategy classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.shaded.org.jctools.queues.MessagePassingQueue$ExitCondition classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.Portal$Transition classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.PlainSignBlock$Attachment classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.HangingSignBlock$Attachment classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.storage.LevelStorageSource$LevelCandidates classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.storage.LevelSummary classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.util.worldupdate.UpgradeProgress classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.authlib.minecraft.MinecraftProfileTextures classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.packs.metadata.MetadataSectionType$WithValue classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.authlib.SignatureState classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2i classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2L classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2LongFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.Long2ShortFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.shorts.Short2LongFunction classReader=false parent=n/a
@@ -581,7 +541,20 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.chars.Char2LongFunction classRe
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2LongFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.Long2DoubleFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2LongFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.gizmos.Gizmo classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.BoundType classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.buffer.SwappedByteBuf classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.commands.arguments.AngleArgument$SingleAngle classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.crafting.display.DisplayContentsFactory classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.internalapi.MinecraftApi classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.ClientInfo classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableEnumMap$1 classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.IpBanlistService$IpBan classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.BanlistService$UserBan classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4i classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector4d classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoubleConsumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.ObjectBooleanBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.Boolean2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2BooleanFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.Boolean2ShortFunction classReader=false parent=n/a
@@ -597,6 +570,24 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2BooleanFunction 
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.Boolean2ObjectFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.Boolean2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2BooleanFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableEnumSet$1 classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.AxisAngle4d classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Quaterniondc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Quaterniond classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4d classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3d classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongLongBiConsumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.border.BorderStatus classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.network.protocol.game.ClientboundBossEventPacket$Handler classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypointManager classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityTagOutput classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.RegistrySetBuilder$PatchedRegistries classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.Cloner$Factory classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.FloatPredicate classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3f classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4x3d classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2fc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2dc classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.shorts.Short2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2ShortFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.shorts.Short2ShortFunction classReader=false parent=n/a
@@ -606,26 +597,36 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.shorts.Short2FloatFunction clas
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2ShortFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.shorts.Short2DoubleFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2ShortFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.BytePredicate classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$Camera classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.PartialTickSupplier classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$PitchDirection classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.waypoints.TrackedWaypoint$Projector classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.datafixers.optics.Procompose classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.mojang.datafixers.optics.profunctors.FunctorProfunctor classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongBooleanBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.level.progress.ChunkLoadStatusView classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Terminal classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Boxed classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Simple classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableSetMultimap classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.concurrent.ProgressivePromise classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.util.stream.IntStream$IntMapMultiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.google.common.base.Equivalence$Wrapper classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoublePredicate classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongUnaryOperator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.ByteBinaryOperator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongBinaryOperator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.FloatBinaryOperator classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.brigadier.AmbiguityConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.text.AttributedCharacterIterator classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Terminal classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Boxed classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Simple classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.util.stream.IntStream$IntMapMultiConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoublePredicate classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.util.stream.LongStream$LongMapMultiConsumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.mojang.brigadier.AmbiguityConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.ByteUnaryOperator classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.text.AttributedCharacterIterator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.BooleanPredicate classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.ObjectByteBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.google.common.util.concurrent.AsyncFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.google.common.util.concurrent.FutureCallback classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongFloatBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2CharFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.chars.Char2ByteFunction classReader=false parent=n/a
@@ -633,12 +634,10 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2FloatFunction classR
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2DoubleFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2ByteFunction classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.ObjectByteBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2CharFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.chars.Char2FloatFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2DoubleFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2FloatFunction classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongFloatBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.entity.BoundingBoxRenderable$Mode classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.block.entity.BoundingBoxRenderable$RenderableBox classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.google.common.hash.Funnel classReader=false parent=n/a
@@ -659,7 +658,7 @@ EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.gametest.framework.GameTestMobBuilder c
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.commands.SuggestionBox$CommandCheckResult classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.security.SignatureException classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.security.SignatureException
-EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=908110 stmts=15470 -> 90 sub-functions
+EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=908233 stmts=15485 -> 90 sub-functions
 EAGLER_SPLIT: SKIP net.minecraft.world.item.Items::<clinit> nodes=69479 stmts=4 (has 16 locals)
 EAGLER_SPLIT: SKIP net.minecraft.world.level.block.Blocks::<clinit> nodes=74023 stmts=4 (has 8 locals)
 EAGLER_SPLIT: SKIP net.minecraft.sounds.SoundEvents::<clinit> nodes=27154 stmts=4 (has 4 locals)
@@ -670,13 +669,13 @@ EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap6 n
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap8 nodes=48954 stmts=4 (has 9 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapA nodes=38198 stmts=4 (has 7 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapC nodes=24576 stmts=4 (has 8 locals)
-EAGLER_SPLIT: SPLIT teavm@initializer nodes=800400 stmts=231064 -> 81 sub-functions
+EAGLER_SPLIT: SPLIT teavm@initializer nodes=800829 stmts=231189 -> 81 sub-functions
 INFO: Output file successfully built
-INFO: Classes compiled: 31776
-INFO: Methods compiled: 180520
-[memory-cap] peak child-tree RSS=6903 MiB
-[memory-cap] wall time=1233.5 s
-[standalone-server-link] verified content receipt written key=cb6c16139ab45d34e17b6f5553a29cea53a3fd77659234638732f456bda9bef4
+INFO: Classes compiled: 31782
+INFO: Methods compiled: 180525
+[memory-cap] peak child-tree RSS=7008 MiB
+[memory-cap] wall time=1226.9 s
+[standalone-server-link] verified content receipt written key=b9be9ed0ec7ff03e00f2655b9950f441b09cd59669be92ad3cac903cdef6c9ef
 [standalone-server-link] artifact=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_server/build/generated/teavm/wasm-gc-standalone/server-worker.wasm
-[standalone-server-link] bytes=47856416 sha256=defc536a34c8f135aa4c80ce1d5e275435eabf9b570ee20597c156194dc43728
+[standalone-server-link] bytes=47863752 sha256=2f1533de60d8c160f1675fbfcd64c6d2152ddeb67bb43d372eaf1f663dcf8628
 [standalone-server-link] installed=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_server/build/generated/teavm/wasm-gc/server-worker.wasm
