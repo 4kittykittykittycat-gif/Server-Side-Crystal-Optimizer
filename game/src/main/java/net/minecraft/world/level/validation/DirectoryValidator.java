@@ -37,13 +37,7 @@ public class DirectoryValidator {
             return target;
          }
       } else {
-         if (IS_WINDOWS && attributes.isOther()) {
-            Map<String, Object> dosAttributes = Files.readAttributes(path, "dos:attributes", LinkOption.NOFOLLOW_LINKS);
-            int flags = (Integer)dosAttributes.get("attributes");
-            if ((flags & 1024) != 0) {
-               throw new ContentValidationException(path, List.of(new ForbiddenLinkInfo(path, path.toRealPath(), true)));
-            }
-         }
+         // Eagler 26.4: the browser VFS has no DOS reparse-point attributes to check.
 
          return null;
       }

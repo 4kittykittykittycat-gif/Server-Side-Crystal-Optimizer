@@ -298,7 +298,7 @@ public class AttributeCommand {
 
    private static Stream<Identifier> getAttributeModifierSuggestions(final Stream<? extends Entity> targets, final Holder<Attribute> attribute) {
       return targets.<AttributeInstance>flatMap(
-            target -> target instanceof LivingEntity livingEntity ? Stream.ofNullable(livingEntity.getAttributes().getInstance(attribute)) : Stream.empty()
+            target -> target instanceof LivingEntity livingEntity ? net.lax1dude.eaglercraft.v1_8.minecraft.EaglerJdkCompat.streamOfNullable(livingEntity.getAttributes().getInstance(attribute)) : Stream.empty()
          )
          .flatMap(attributeInstance -> attributeInstance.getModifiers().stream())
          .map(AttributeModifier::id)

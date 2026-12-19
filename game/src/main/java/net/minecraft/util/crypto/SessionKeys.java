@@ -40,31 +40,10 @@ public record SessionKeys(
    }
 
    public String computeKeysAuthenticationDigest() {
-      try {
-         Mac mac = Mac.getInstance("HmacSHA256");
-         mac.init(this.authSignature);
-         mac.update(this.peerInfoA.publicKey().getEncoded());
-         mac.update((byte)43);
-         mac.update(this.peerInfoB.publicKey().getEncoded());
-         byte[] authDigest = mac.doFinal();
-         return BASE_32_HEX.encodeToString(Arrays.copyOf(authDigest, 25));
-      } catch (Exception e) {
-         throw new UnsupportedOperationException(e);
-      }
+      throw new UnsupportedOperationException("HmacSHA256 session digests are unsupported in the browser");
    }
 
    public byte[] computeIntegrityDigest() {
-      try {
-         Mac mac = Mac.getInstance("HmacSHA256");
-         mac.init(this.integritySignature);
-         this.sessionCommonInfo.addToDigest(mac);
-         mac.update((byte)43);
-         this.peerInfoA.addToDigest(mac);
-         mac.update((byte)43);
-         this.peerInfoB.addToDigest(mac);
-         return mac.doFinal();
-      } catch (GeneralSecurityException e) {
-         throw new UnsupportedOperationException(e);
-      }
+      throw new UnsupportedOperationException("HmacSHA256 session digests are unsupported in the browser");
    }
 }

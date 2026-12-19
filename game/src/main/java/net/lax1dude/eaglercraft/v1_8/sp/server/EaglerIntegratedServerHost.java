@@ -113,4 +113,8 @@ public interface EaglerIntegratedServerHost {
 	/** LAN-publish step: prepare the client connection key pair (unreachable in worker). */
 	void prepareClientKeyPair();
 
+
+	/** Eagler 26.4: lets a client-backed host update the world-options UI; workers ignore it. */
+	default void onDefaultGameModeChanged(final net.minecraft.world.level.GameType gameType) {
+	}
 }

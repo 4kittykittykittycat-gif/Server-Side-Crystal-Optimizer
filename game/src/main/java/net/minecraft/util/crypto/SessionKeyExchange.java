@@ -28,7 +28,6 @@ public class SessionKeyExchange {
    private static final String KEY_ENCHANGE_ALGORITHM = "XDH";
    public static final String INTEGRITY_SIGNATURE_ALGORITHM = "HmacSHA256";
    public static final int INTEGRITY_SIGNATURE_KEY_SIZE = 256;
-   private static final NamedParameterSpec EC_CURVE = NamedParameterSpec.X25519;
    private final SessionCommonInfo commonInfo;
    private final String ownName;
    private final SessionKeyExchange.Side ownSide;
@@ -42,13 +41,9 @@ public class SessionKeyExchange {
    }
 
    public static KeyPair createKeyPair(final SecureRandom random) {
-      try {
-         KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("XDH");
-         keyPairGenerator.initialize(EC_CURVE, random);
-         return keyPairGenerator.generateKeyPair();
-      } catch (Exception e) {
-         throw new UnsupportedOperationException(e);
-      }
+      // Eagler 26.4: X25519/HKDF session encryption is not available in the browser. Eaglercraft
+      // connections are offline-mode (relay/WebSocket transports), so no exchange ever runs.
+      throw new UnsupportedOperationException("XDH session keys are unsupported in the browser");
    }
 
    public SessionCommonInfo commonInfo() {
@@ -60,31 +55,7 @@ public class SessionKeyExchange {
    }
 
    public SessionKeys createSessionKeys(final PublicPeerInfo peerInfo) {
-      PublicPeerInfo ownInfo = new PublicPeerInfo(this.ownKeyPair.getPublic(), this.ownName);
-      if (peerInfo.publicKey().getParams() instanceof NamedParameterSpec namedParameterSpec && namedParameterSpec.getName().equals(EC_CURVE.getName())) {
-         PublicPeerInfo peerAInfo = this.pickA(ownInfo, peerInfo);
-         PublicPeerInfo peerBInfo = this.pickB(ownInfo, peerInfo);
-         String connectionParams = this.connectionParams(peerAInfo, peerBInfo);
-         String authParams = this.authParams(peerAInfo, peerBInfo);
-
-         try {
-            KeyAgreement keyAgreement = KeyAgreement.getInstance("XDH");
-            keyAgreement.init(this.ownKeyPair.getPrivate(), EC_CURVE);
-            keyAgreement.doPhase(peerInfo.publicKey(), true);
-            byte[] sharedSecret = keyAgreement.generateSecret();
-            KDF kdf = KDF.getInstance("HKDF-SHA256");
-            Builder kdfExtract = HKDFParameterSpec.ofExtract().addIKM(sharedSecret).addSalt(Longs.toByteArray(this.commonInfo.salt())).addSalt(SALT);
-            SecretKey aToB = kdf.deriveKey("AES", kdfExtract.thenExpand(("a_to_b;" + connectionParams).getBytes(StandardCharsets.UTF_8), 16));
-            SecretKey bToA = kdf.deriveKey("AES", kdfExtract.thenExpand(("b_to_a;" + connectionParams).getBytes(StandardCharsets.UTF_8), 16));
-            SecretKey authSignatureKey = kdf.deriveKey("HmacSHA256", kdfExtract.thenExpand(("authenticate;" + authParams).getBytes(StandardCharsets.UTF_8), 32));
-            SecretKey integritySignatureKey = kdf.deriveKey("HmacSHA256", kdfExtract.thenExpand(("verify;" + authParams).getBytes(StandardCharsets.UTF_8), 32));
-            return new SessionKeys(this.commonInfo, peerAInfo, peerBInfo, aToB, bToA, authSignatureKey, integritySignatureKey);
-         } catch (GeneralSecurityException e) {
-            throw new UnsupportedOperationException(e);
-         }
-      } else {
-         throw new UnsupportedOperationException("Wrong curve parameters");
-      }
+      throw new UnsupportedOperationException("XDH session keys are unsupported in the browser");
    }
 
    private String connectionParams(final PublicPeerInfo peerA, final PublicPeerInfo peerB) {
@@ -125,7 +96,7 @@ public class SessionKeyExchange {
       public ServerSideFactory(final SecureRandom secureRandom, final long minRekeyTimeMs) {
          this.secureRandom = secureRandom;
          this.minRekeyTimeMs = minRekeyTimeMs;
-         this.rekey();
+         // Eagler 26.4: generated lazily (only an authenticated remote login needs it).
       }
 
       private void rekey() {
@@ -135,7 +106,7 @@ public class SessionKeyExchange {
       }
 
       private void rekeyIfNeeded() {
-         if (this.minRekeyTimeMs == 0L) {
+         if (this.minRekeyTimeMs == 0L || this.keyPair == null) {
             this.rekey();
          } else {
             long currentTime = Util.getMillis();

@@ -20,7 +20,7 @@ public record Power(Holder<ContextIntProvider> base, Holder<ContextIntProvider> 
       if (base == 0 && exponent == 0) {
          throw new ArithmeticException("Result of 0 to the power of 0 is undefined");
       } else {
-         return Math.powExact(base, exponent);
+         return net.lax1dude.eaglercraft.v1_8.minecraft.EaglerJdkCompat.powExact(base, exponent);
       }
    }
 }

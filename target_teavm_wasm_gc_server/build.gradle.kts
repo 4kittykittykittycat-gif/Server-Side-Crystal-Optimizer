@@ -28,6 +28,13 @@ val eaglerSlimFastutilJar = providers.gradleProperty("eaglerSlimFastutilJar").or
 val eaglerServerGameJar = providers.gradleProperty("eaglerServerGameJar").orNull
 
 configurations.configureEach {
+	// Eagler 26.4: link the browser images against the netty/joml versions TeaVM's class
+	// library can handle (netty >= 4.2.16 uses VarHandle queues; joml 1.10.9 uses
+	// jdk.internal.misc.Unsafe). The game compiles against 26.4's versions; the API is unchanged.
+	resolutionStrategy.eachDependency {
+		if (requested.group == "io.netty") useVersion("4.2.15.Final")
+		if (requested.group == "org.joml") useVersion("1.10.8")
+	}
 	exclude(group = "org.slf4j")
 	exclude(group = "org.apache.logging.log4j")
 	exclude(group = "com.mojang", module = "logging")

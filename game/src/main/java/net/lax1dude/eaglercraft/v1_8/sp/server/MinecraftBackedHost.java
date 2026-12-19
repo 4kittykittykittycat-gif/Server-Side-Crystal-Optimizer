@@ -139,4 +139,12 @@ public final class MinecraftBackedHost implements EaglerIntegratedServerHost {
 		minecraft.getConnection().prepareKeyPair();
 	}
 
+
+	@Override
+	public void onDefaultGameModeChanged(final net.minecraft.world.level.GameType gameType) {
+		net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
+		if (client != null && client.gui.screen() instanceof net.minecraft.client.gui.screens.WorldOptionsScreen screen) {
+			screen.onDefaultGameModeChanged(gameType);
+		}
+	}
 }

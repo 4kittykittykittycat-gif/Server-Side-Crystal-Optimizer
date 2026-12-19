@@ -15,7 +15,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
-import net.minecraft.client.gui.screens.WorldOptionsScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gizmos.Gizmos;
@@ -513,11 +512,8 @@ public class IntegratedServer extends MinecraftServer {
    @Override
    public void setDefaultGameType(final GameType gameType) {
       super.setDefaultGameType(gameType);
-      // Eagler: the server may run in a worker with no client; only touch the UI when one exists.
-      Minecraft eaglerClient = this.host instanceof net.lax1dude.eaglercraft.v1_8.sp.server.MinecraftBackedHost ? Minecraft.getInstance() : null;
-      if (eaglerClient != null && eaglerClient.gui.screen() instanceof WorldOptionsScreen worldOptionsScreen) {
-         worldOptionsScreen.onDefaultGameModeChanged(gameType);
-      }
+      // Eagler: the server may run in a worker with no client; the host decides whether a UI exists.
+      this.host.onDefaultGameModeChanged(gameType);
    }
 
    @Override

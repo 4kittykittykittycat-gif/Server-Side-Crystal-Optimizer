@@ -27,6 +27,10 @@ public class TKeyFactory {
 		return new TKeyFactory("RSA");
 	}
 
+	public final String getAlgorithm() {
+		return algorithm;
+	}
+
 	public final TPublicKey generatePublic(TKeySpec keySpec) {
 		if (!(keySpec instanceof TX509EncodedKeySpec)) {
 			throw new IllegalArgumentException("RSA public keys must use X509EncodedKeySpec");
