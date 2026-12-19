@@ -27,7 +27,9 @@ void main() {
     vec2 sampleStep = oneTexel * BlurDir;
 
     vec4 blurred = vec4(0.0);
-    float actualRadius = Radius >= 0.5 ? round(Radius) : float(MenuBlurRadius);
+    // Eagler: the menu blur runs one horizontal+vertical iteration instead of three; a radius of
+    // sqrt(3)x gives the same spread as three box passes at a third of the full-screen passes.
+    float actualRadius = Radius >= 0.5 ? round(Radius) : round(float(MenuBlurRadius) * 1.7320508);
     for (float a = -actualRadius + 0.5; a <= actualRadius; a += 2.0) {
         blurred += texture(InSampler, texCoord + sampleStep * a);
     }

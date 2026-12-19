@@ -1357,7 +1357,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
          }
 
          profiler.push("tick");
-         if (ticksToDo > 0 && this.isLevelRunningNormally()) {
+         // Eagler: no animated block/item textures are visible on menus without a world; skipping
+         // the per-tick atlas re-draws (~120 draws per frame across every mip) keeps menus responsive.
+         if (ticksToDo > 0 && this.isLevelRunningNormally() && this.level != null) {
             profiler.push("textures");
             this.atlasManager.tick();
             profiler.pop();

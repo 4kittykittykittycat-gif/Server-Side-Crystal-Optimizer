@@ -244,6 +244,10 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector, R
    }
 
    public void processBlurEffect() {
+      if (this.minecraft.options.getMenuBackgroundBlurriness() < 1) {
+         return; // Eagler: blur off means no full-screen post passes at all
+      }
+
       PostChain postChain = this.minecraft.getShaderManager().getPostChain(BLUR_POST_CHAIN_ID, LevelTargetBundle.MAIN_TARGETS);
       if (postChain != null) {
          postChain.process(this.mainRenderTarget, this.resourcePool);

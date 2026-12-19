@@ -1309,6 +1309,24 @@ public class PlatformInput {
 		update(0);
 	}
 
+	/**
+	 * High-DPI screens (retina laptops, Chromebooks, 4K) multiply every full-screen pass by
+	 * devicePixelRatio squared. Keep native sharpness up to about 1080p worth of pixels and
+	 * scale the backing canvas down beyond that; the browser upscales it smoothly.
+	 */
+	private static final double MAX_RENDER_PIXELS = 1920.0 * 1080.0 * 1.25;
+
+	private static double capRenderScale(double r, int cssW, int cssH) {
+		if (r <= 1.0 || cssW <= 0 || cssH <= 0) {
+			return r;
+		}
+		double area = (double) cssW * (double) cssH;
+		if (area * r * r <= MAX_RENDER_PIXELS) {
+			return r;
+		}
+		return Math.max(1.0, Math.sqrt(MAX_RENDER_PIXELS / area));
+	}
+
 	private static double syncTimer = 0.0;
 	private static int lastFpsLimit = 0;
 
@@ -1317,9 +1335,10 @@ public class PlatformInput {
 		int previousHeight = windowHeight;
 		double r = getDevicePixelRatio(win);
 		if(r < 0.01) r = 1.0;
-		windowDPI = (float)r;
 		int w = parent.getClientWidth();
 		int h = parent.getClientHeight();
+		r = capRenderScale(r, w, h);
+		windowDPI = (float)r;
 		int w2 = windowWidth = (int)(w * r);
 		int h2 = windowHeight = (int)(h * r);
 		if(windowWidth < 1) windowWidth = w2 = 1;

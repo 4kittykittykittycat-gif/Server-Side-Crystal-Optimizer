@@ -50,7 +50,10 @@ public class PrepareSpawnTask implements ConfigurationTask {
 		// marked interactive. This moves mandatory work behind the loading screen; it does
 		// not increase the user's render distance or the later interactive worldgen budget.
 		if (firstJoinWithoutSavedPosition) {
-			return 2;
+			// 3x3 around the player covers the fluid/collision neighbourhood the first ticks
+			// need (the radius-0 stall); the rest of the 5x5 streams in after joining instead
+			// of holding the "Preparing spawn" screen for roughly twice as long.
+			return 1;
 		}
 		if (net.lax1dude.eaglercraft.v1_8.sp.server.EaglerVFSWorldStorage.isImportedWorld(server.eaglerLevelId())) {
 			// Sparse EPKs may intentionally contain only the player's center chunk. Do not
