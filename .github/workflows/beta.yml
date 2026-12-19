@@ -72,7 +72,17 @@ jobs:
           if [ "${{ matrix.target }}" = "server" ]; then
             nice -n 5 node wasm-toolchain/link-server-standalone.js 2>&1 | tee /tmp/link.log
           else
-            nice -n 5 node wasm-toolchain/link-web-target-standalone.js ${{ matrix.target }} 2>&1 | tee /tmp/link.log
+            extra=""
+            # Iteration builds link the client with TeaVM's fast analysis (much quicker, SIMPLE
+            # optimisation). Set BETA_PRECISE_CLIENT=true for a fully optimised release link.
+            if [ "${{ matrix.target }}" = "client" ] && [ "${BETA_PRECISE_CLIENT:-false}" != "true" ]; then extra="--fast-analysis"; fi
+            nice -n 5 node wasm-toolchain/link-web-target-standalone.js ${{ matrix.target }} $extra 2>&1 | tee /tmp/link.log
+            if [ -n "$extra" ]; then
+              mkdir -p ${{ matrix.dir }}/build/generated/teavm/wasm-gc
+              cp -a ${{ matrix.dir }}/build/generated/teavm/wasm-gc-fast-analysis/. ${{ matrix.dir }}/build/generated/teavm/wasm-gc/
+              # the packager only reuses images recorded as precise links
+              echo precise > ${{ matrix.dir }}/build/generated/teavm/wasm-gc/classes.wasm.link-mode
+            fi
           fi
           ls -la ${{ matrix.dir }}/build/generated/teavm/wasm-gc/
       - name: Push the link log

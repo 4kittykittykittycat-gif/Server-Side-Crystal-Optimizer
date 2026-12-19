@@ -21,10 +21,15 @@ public class TKeyFactory {
 	}
 
 	public static TKeyFactory getInstance(String algorithm) throws NoSuchAlgorithmException {
-		if (!"RSA".equalsIgnoreCase(algorithm)) {
-			throw new NoSuchAlgorithmException("unsupported browser KeyFactory: " + algorithm);
+		// Eagler 26.4: XDH key codecs are created in ByteBufCodecs' static initializer; the
+		// factory only wraps encoded bytes, so it can exist for any algorithm.
+		if ("RSA".equalsIgnoreCase(algorithm)) {
+			return new TKeyFactory("RSA");
 		}
-		return new TKeyFactory("RSA");
+		if ("XDH".equalsIgnoreCase(algorithm) || "X25519".equalsIgnoreCase(algorithm)) {
+			return new TKeyFactory("XDH");
+		}
+		throw new NoSuchAlgorithmException("unsupported browser KeyFactory: " + algorithm);
 	}
 
 	public final String getAlgorithm() {
@@ -33,7 +38,7 @@ public class TKeyFactory {
 
 	public final TPublicKey generatePublic(TKeySpec keySpec) {
 		if (!(keySpec instanceof TX509EncodedKeySpec)) {
-			throw new IllegalArgumentException("RSA public keys must use X509EncodedKeySpec");
+			throw new IllegalArgumentException("public keys must use X509EncodedKeySpec");
 		}
 		return new EncodedPublicKey(algorithm, ((TX509EncodedKeySpec)keySpec).getEncoded());
 	}
