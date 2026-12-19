@@ -1,5 +1,5 @@
-commit 35cbab8a13220d20e6e2ed0df802c51e307a24c6
-status failure
+commit efe20014273b4c7551763b1d8e1da003b0f68a42
+status success
 
 == /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/mesh-precise-link.log
 [standalone-teavm] requestedOptimization=FULL effectiveOptimization=FULL dependencyAnalysis=precise strict=true obfuscated=true
@@ -41,7 +41,6 @@ Daemon will be stopped at the end of the build
 > Task :platform:processResources NO-SOURCE
 > Task :platform:classes
 > Task :platform:jar
-
 > Task :game:compileJava
 
 > Task :game:processResources
@@ -69,7 +68,7 @@ EAGLER_STANDALONE_CLASSPATHS={"tool":["/home/runner/work/Server-Side-Crystal-Opt
 
 [Incubating] Problems report is available at: file:///home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 1m 56s
+BUILD SUCCESSFUL in 3m 10s
 13 actionable tasks: 13 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
 WARNING: A restricted method in java.lang.System has been called
@@ -127,22 +126,9 @@ INFO: Running TeaVM
 INFO: Output file successfully built
 INFO: Classes compiled: 74
 INFO: Methods compiled: 816
-[memory-cap] peak child-tree RSS=247 MiB
-[memory-cap] wall time=1.8 s
-/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/link-web-target-standalone.js:177
-      throw new Error(`Standalone TeaVM did not produce a valid artifact: ${artifact}`);
-      ^
-
-Error: Standalone TeaVM did not produce a valid artifact: /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_mesh/build/generated/teavm/wasm-gc-standalone/mesh-worker.wasm
-    at validateArtifact (/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/link-web-target-standalone.js:177:13)
-    at withVerifiedCache (/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/standalone-link-cache.js:255:5)
-    at /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/link-web-target-standalone.js:187:3
-    at withOperationLock (/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/standalone-link-cache.js:207:12)
-    at Object.<anonymous> (/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/link-web-target-standalone.js:135:1)
-    at Module._compile (node:internal/modules/cjs/loader:1521:14)
-    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
-    at Module.load (node:internal/modules/cjs/loader:1266:32)
-    at Module._load (node:internal/modules/cjs/loader:1091:12)
-    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
-
-Node.js v20.20.2
+[memory-cap] peak child-tree RSS=254 MiB
+[memory-cap] wall time=3.3 s
+[standalone-mesh-link] verified content receipt written key=3597c0f1adf761cdf2a935b6aab1903fd54735ebd79b7d851c22eaf420fd2ba3
+[standalone-mesh-link] artifact=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_mesh/build/generated/teavm/wasm-gc-standalone/mesh-worker.wasm
+[standalone-mesh-link] bytes=7484 sha256=3e29f613abdbe7e6f7589da585bec31cd750b11e4d6e1574d3112710c0b3a9d6
+[standalone-mesh-link] installed=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_mesh/build/generated/teavm/wasm-gc/mesh-worker.wasm
