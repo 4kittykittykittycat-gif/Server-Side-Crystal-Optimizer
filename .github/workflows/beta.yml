@@ -1,0 +1,192 @@
+name: Browser beta (26.4)
+
+# Links the three TeaVM wasm-gc images (client, mesh stub, integrated-server worker) on separate
+# runners with zram + disk swap, then packages one standalone HTML and publishes a pre-release.
+# Every link log is pushed to the ci-logs branch (beta/<target>-latest.log) pass or fail.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["PORTING.md", "README.md", "ci/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beta-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: client
+            dir: target_teavm_wasm_gc
+          - target: mesh
+            dir: target_teavm_wasm_gc_mesh
+          - target: server
+            dir: target_teavm_wasm_gc_server
+    steps:
+      - uses: actions/checkout@v4
+      - name: Memory (zram + swap)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo swapoff -a || true
+          if sudo modprobe zram num_devices=1 2>/dev/null; then
+            echo lz4 | sudo tee /sys/block/zram0/comp_algorithm >/dev/null || true
+            echo 14G | sudo tee /sys/block/zram0/disksize >/dev/null
+            sudo mkswap /dev/zram0 >/dev/null && sudo swapon -p 100 /dev/zram0 && echo "zram on"
+          fi
+          sudo fallocate -l 20G /mnt/beta.swap
+          sudo chmod 600 /mnt/beta.swap
+          sudo mkswap /mnt/beta.swap >/dev/null
+          sudo swapon -p 10 /mnt/beta.swap
+          sudo sysctl -q vm.swappiness=150 || sudo sysctl -q vm.swappiness=100
+          sudo sysctl -q vm.page-cluster=0
+          for p in $(pgrep -f 'Runner\.(Listener|Worker)'); do echo -1000 | sudo tee /proc/$p/oom_score_adj >/dev/null; done
+          free -h; swapon --show
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Link ${{ matrix.target }}
+        id: link
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Xmx1g"
+          EAGLER_LINK_HEAP_MIB: "9216"
+          EAGLER_SERVER_LINK_HEAP_MIB: "8192"
+        run: |
+          chmod +x gradlew
+          npm install --no-audit --no-fund
+          set -o pipefail
+          if [ "${{ matrix.target }}" = "server" ]; then
+            nice -n 5 node wasm-toolchain/link-server-standalone.js 2>&1 | tee /tmp/link.log
+          else
+            nice -n 5 node wasm-toolchain/link-web-target-standalone.js ${{ matrix.target }} 2>&1 | tee /tmp/link.log
+          fi
+          ls -la ${{ matrix.dir }}/build/generated/teavm/wasm-gc/
+      - name: Push the link log
+        if: always()
+        run: |
+          sha="${GITHUB_SHA::10}"
+          git init -q /tmp/logs && cd /tmp/logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          mkdir -p beta
+          { echo "commit ${GITHUB_SHA}"; echo "status ${{ steps.link.outcome }}"; echo;
+            find "$GITHUB_WORKSPACE" -name '*.log' -path '*generated*' -exec sh -c 'echo "== $1"; tail -400 "$1"' _ {} \; 2>/dev/null | tail -3000;
+            echo "== console"; grep -v 'progress=' /tmp/link.log | tail -3000; } > /tmp/report.txt
+          for i in 1 2 3 4 5; do
+            rm -rf beta; git fetch -q --depth 1 origin ci-logs && git checkout -q -B ci-logs FETCH_HEAD || git checkout -q -B ci-logs
+            mkdir -p beta
+            cp /tmp/report.txt beta/${{ matrix.target }}-${sha}.log
+            cp /tmp/report.txt beta/${{ matrix.target }}-latest.log
+            git add -A && git commit -qm "beta link ${{ matrix.target }} ${sha}: ${{ steps.link.outcome }}" && git push -q origin ci-logs && break
+            sleep $((RANDOM % 10 + 3))
+          done
+      - name: Save the linked wasm
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ matrix.dir }}/build/generated/teavm/wasm-gc
+          key: beta-${{ matrix.target }}-${{ github.sha }}
+
+  package:
+    needs: link
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/cache/restore@v4
+        with:
+          path: target_teavm_wasm_gc/build/generated/teavm/wasm-gc
+          key: beta-client-${{ github.sha }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: target_teavm_wasm_gc_mesh/build/generated/teavm/wasm-gc
+          key: beta-mesh-${{ github.sha }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: target_teavm_wasm_gc_server/build/generated/teavm/wasm-gc
+          key: beta-server-${{ github.sha }}
+          fail-on-cache-miss: true
+      - name: Game sounds from Mojang
+        run: |
+          chmod +x gradlew
+          python3 tools/fetch_sounds.py 26.4 build/sounds build/music
+          mkdir -p target_teavm/build/web
+          cat > build/epk.init.gradle <<'EOF'
+          allprojects {
+            afterEvaluate { p ->
+              if (p.path != ":target_lwjgl_desktop") return
+              ["sounds", "music"].each { n ->
+                p.tasks.register("betaPack_" + n, JavaExec) {
+                  classpath = p.sourceSets.main.runtimeClasspath
+                  mainClass = "net.lax1dude.eaglercraft.v1_8.sp.server.export.EPKPackagerMain"
+                  args(new File(p.rootDir, "build/" + n).absolutePath,
+                       new File(p.rootDir, "target_teavm/build/web/" + n + ".epk").absolutePath,
+                       n + ".epk", "--include-web-unreachable")
+                }
+              }
+            }
+          }
+          EOF
+          ./gradlew --no-daemon --console=plain -I build/epk.init.gradle :target_lwjgl_desktop:betaPack_sounds :target_lwjgl_desktop:betaPack_music
+          ls -la target_teavm/build/web/
+      - name: Package the standalone HTML
+        id: pkg
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+          EAGLER_BUILD_CAP_MIB: "6144"
+        run: |
+          find target_teavm_wasm_gc*/build/generated -type f -exec touch {} +
+          mkdir -p out
+          npm install --no-audit --no-fund
+          set -o pipefail
+          node wasm-toolchain/build-single-html.js --reuse-client --reuse-mesh --reuse-server --fast-package --output out/eaglercraft-26.4-beta.html 2>&1 | tee /tmp/pkg.log
+          ls -la out
+      - name: Push the package log
+        if: always()
+        run: |
+          sha="${GITHUB_SHA::10}"
+          git init -q /tmp/logs && cd /tmp/logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          git fetch -q --depth 1 origin ci-logs && git checkout -q -B ci-logs FETCH_HEAD || git checkout -q -B ci-logs
+          mkdir -p beta
+          tail -500 /tmp/pkg.log > beta/package-latest.log 2>/dev/null || echo "no log" > beta/package-latest.log
+          git add -A && git commit -qm "beta package ${sha}: ${{ steps.pkg.outcome }}" && git push -q origin ci-logs || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eaglercraft-26.4-beta
+          path: out/
+          retention-days: 14
+      - name: Publish as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="beta-26.4-${GITHUB_RUN_NUMBER}"
+          echo "Eaglercraft 26.4 browser beta built from ${GITHUB_SHA::7}. Open the HTML file in Chrome/Edge/Firefox." > notes.md
+          gh release create "$tag" out/* --prerelease --title "26.4 beta ${GITHUB_RUN_NUMBER}" --notes-file notes.md

@@ -10,7 +10,8 @@ public final class MeshMainClass {
 
 	public static void main(String[] args) {
 		setStackTraceLimit();
-		net.lax1dude.eaglercraft.v1_8.mesh.MeshOnlyWorkerMain.workerMain();
+		// Eagler 26.4: the off-thread mesh worker is parked; this image only keeps the packager happy.
+		System.out.println("eagler-mesh-worker: parked for 26.4");
 	}
 
 	@JSBody(script = "Error.stackTraceLimit = 128;")
