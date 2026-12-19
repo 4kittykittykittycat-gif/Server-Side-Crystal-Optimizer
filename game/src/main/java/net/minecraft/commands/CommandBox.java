@@ -40,16 +40,25 @@ public class CommandBox<C extends ParseContext> {
          Predicate<? extends PermissionSetSupplier> requirement = node.getRequirement();
          if (requirement instanceof PermissionProviderCheck<?> check) {
             return check.test(context);
+         } else if (isDefaultPredicate(requirement)) {
+            return true;
          } else {
             throw new UnsupportedOperationException("Unsupported predicate: " + requirement + ", use PermissionProviderCheck instead");
          }
       }
    }
 
+   // Eagler 26.4: TeaVM does not cache non-capturing lambdas, so brigadier's default "s -> true"
+   // requirement is a new object per builder; compare its class instead of its identity.
+   private static boolean isDefaultPredicate(final Predicate<?> predicate) {
+      return predicate == DEFAULT_ARGUMENT_PREDICATE
+         || predicate != null && DEFAULT_ARGUMENT_PREDICATE != null && predicate.getClass() == DEFAULT_ARGUMENT_PREDICATE.getClass();
+   }
+
    protected static <T extends PermissionSetSupplier> Predicate<T> convertNodePermissionCheck(final Predicate<? extends PermissionSetSupplier> original) {
       if (original instanceof PermissionProviderCheck<?> check) {
          return check.cast();
-      } else if (original == DEFAULT_ARGUMENT_PREDICATE) {
+      } else if (isDefaultPredicate(original)) {
          return PermissionProviderCheck.ALWAYS_PASS.cast();
       } else {
          throw new UnsupportedOperationException("Unsupported predicate: " + original + ", use PermissionProviderCheck instead");

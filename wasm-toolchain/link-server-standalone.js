@@ -11,7 +11,7 @@ const { withVerifiedCache, withOperationLock, toolchainInputs, environmentIdenti
 
 const repo = path.resolve(__dirname, "..");
 const diagnostic = process.env.EAGLER_SERVER_DIAGNOSTIC === "1";
-const SERVER_LINK_HEAP_MIN_MIB = 8192;
+const SERVER_LINK_HEAP_MIN_MIB = process.env.EAGLER_SERVER_FAST === "1" ? 3072 : 8192;
 const SERVER_LINK_HEAP_MAX_MIB = 12544;
 const SERVER_LINK_HEAP_DEFAULT_MIB = 12544;
 // Keep this literal as the source-current prepare-client anchor. Isolated
@@ -223,7 +223,9 @@ withOperationLock(path.join(generated, "standalone-link-cache"), cacheOwner => {
         outputDirectory,
         "server-worker.wasm",
         "ADVANCED",
-        diagnostic ? "false" : "true",
+        (diagnostic || process.env.EAGLER_KEEP_NAMES === "1") ? "false" : "true",
+        // 26.4 iteration: EAGLER_SERVER_FAST=1 uses TeaVM's fast dependency analysis (low memory)
+        ...(process.env.EAGLER_SERVER_FAST === "1" ? ["true"] : []),
       ], { stdio: "inherit" });
     },
   });
