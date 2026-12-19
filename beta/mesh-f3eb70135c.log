@@ -1,0 +1,5 @@
+commit f3eb70135cda9169c49c9c3bb4aeecd421904d96
+status cancelled
+
+== console
+[standalone-mesh-link] ./gradlew :game:jar :platform:jar :platform-teavm:jar :teavm-compat:jar :target_teavm_wasm_gc_mesh:jar :target_teavm_wasm_gc_mesh:printStandaloneClasspaths --console=plain --no-daemon --max-workers=2
