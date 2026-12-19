@@ -58,7 +58,7 @@ jobs:
             25
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Link ${{ matrix.target }}
         id: link
         env:
@@ -125,7 +125,7 @@ jobs:
             25
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - uses: actions/cache/restore@v4
         with:
           path: target_teavm_wasm_gc/build/generated/teavm/wasm-gc
