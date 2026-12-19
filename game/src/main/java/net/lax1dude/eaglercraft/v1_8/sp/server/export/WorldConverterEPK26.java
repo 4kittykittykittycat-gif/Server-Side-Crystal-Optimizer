@@ -112,12 +112,12 @@ public class WorldConverterEPK26 {
 							continue;
 						}else if("epk/world188".equals(type) || "epk/world152".equals(type)) {
 							throw new IOException("This is an Eaglercraft 1.8/1.5.2 world (" + type
-									+ "), which this 26.2 client cannot import yet");
+									+ "), which this 26.4 client cannot import yet");
 						}else {
 							throw new IOException("Unsupported world type: " + type);
 						}
 					}else {
-						throw new IOException("File does not contain an Eaglercraft 26.2 world!");
+						throw new IOException("File does not contain an Eaglercraft 26.4 world!");
 					}
 				}
 				if(!"FILE".equals(f.type)) {

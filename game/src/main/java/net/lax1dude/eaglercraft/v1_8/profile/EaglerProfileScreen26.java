@@ -305,8 +305,8 @@ public class EaglerProfileScreen26 extends Screen {
       int mouseX = graphics.mouseX();
       int mouseY = graphics.mouseY();
       float a = graphics.partialTicks();
-		// upstream edit profile screen uses the classic tiled dirt background
-		this.extractMenuBackground(graphics);
+		// show the title panorama behind the profile (wardrobe) screen, like the other menus
+		super.extractBackground(graphics);
 	}
 
 	/**

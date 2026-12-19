@@ -145,6 +145,7 @@ jobs:
         run: |
           chmod +x gradlew
           python3 tools/fetch_sounds.py 26.4 build/sounds build/music
+          python3 tools/fetch_asset_overlay.py 26.4 game/src/main/resources
           mkdir -p target_teavm/build/web
           cat > build/epk.init.gradle <<'EOF'
           allprojects {

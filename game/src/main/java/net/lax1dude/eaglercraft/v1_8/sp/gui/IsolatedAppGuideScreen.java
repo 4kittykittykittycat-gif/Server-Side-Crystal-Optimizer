@@ -22,7 +22,7 @@ public class IsolatedAppGuideScreen extends Screen {
 			+ "3. Open the copied Web App Internals address in Chrome.\n"
 			+ "4. Under Developer Mode, find Install IWA from Signed Web Bundle, click Select file..., and choose the .swbn made by the patcher.\n"
 			+ "5. Launch the app, open Multiplayer, and enter the server address.\n"
-			+ "6. Later, open chrome://apps/ and click Eaglercraft 26.2 to launch it again.");
+			+ "6. Later, open chrome://apps/ and click Eaglercraft 26.4 to launch it again.");
 
 	private final Screen parent;
 	private final GridLayout layout = new GridLayout().rowSpacing(10);

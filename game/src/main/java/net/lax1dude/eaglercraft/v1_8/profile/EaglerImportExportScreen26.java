@@ -65,7 +65,7 @@ public class EaglerImportExportScreen26 extends Screen {
       int mouseX = graphics.mouseX();
       int mouseY = graphics.mouseY();
       float a = graphics.partialTicks();
-		this.extractMenuBackground(graphics);
+		super.extractBackground(graphics);
 	}
 
 	@Override

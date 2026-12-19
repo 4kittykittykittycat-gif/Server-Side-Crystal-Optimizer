@@ -45,7 +45,7 @@ public class ProfileExporter {
 		}
 		byte[] settingsData = EagRuntime.getStorage("g");
 
-		String comment = "\n\n #  Eaglercraft 26.2 profile backup - \"" + EaglerProfile.getName() + "\""
+		String comment = "\n\n #  Eaglercraft 26.4 profile backup - \"" + EaglerProfile.getName() + "\""
 				+ "\n #  Contains: profile" + (settingsData != null ? " settings" : "") + "\n\n";
 
 		EPKCompiler epk = new EPKCompiler("profile", EaglerProfile.getName(), PROFILE_EPK_TYPE, true, false, comment);

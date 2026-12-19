@@ -104,7 +104,7 @@ public class ClientMain {
 			System.setProperty("io.netty.allocator.type", "unpooled");
 
 			systemOut.println("ClientMain: [INFO] eaglercraftx is starting...");
-			emitBootStageJS(5, "Preparing Eaglercraft 26.2…");
+			emitBootStageJS(5, "Preparing Eaglercraft 26.4…");
 
 			// ==== logging bridge (Phase 3.2a item 3) — wired before anything else logs ====
 			// (1) lax1dude log4j facade -> single web log stream.
@@ -899,7 +899,7 @@ public class ClientMain {
 
 		StringBuilder str = new StringBuilder();
 		str.append("eaglercraft.version = \"").append(EaglercraftVersion.projectForkVersion).append("\"\n");
-		str.append("eaglercraft.minecraft = \"26.2\"\n");
+		str.append("eaglercraft.minecraft = \"26.4\"\n");
 		str.append("eaglercraft.brand = \"" + EaglercraftVersion.projectForkVendor + "\"\n");
 		String crashUser;
 		try {

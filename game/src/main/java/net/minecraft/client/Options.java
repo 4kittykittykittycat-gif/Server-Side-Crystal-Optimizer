@@ -2126,6 +2126,13 @@ public class Options {
             java.nio.file.Files.deleteIfExists(tempFile.toPath());
          } catch (Exception ignored) {
          }
+         // Eagler web VFS has no atomic rename: the text is fully built, so write in place.
+         try (java.io.OutputStreamWriter writer = new OutputStreamWriter(
+               new FileOutputStream(optionsFile), StandardCharsets.UTF_8)) {
+            writer.write(optionsText);
+            moved = true;
+         } catch (Exception ignored) {
+         }
       }
       return moved;
    }

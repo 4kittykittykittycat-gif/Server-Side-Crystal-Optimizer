@@ -59,7 +59,7 @@ public final class LegacyLANHost {
 			return false;
 		}
 		relay = socket;
-		relay.send(new RelayPacket00Handshake(0x01, 1, "Eaglercraft 26.2;0"));
+		relay.send(new RelayPacket00Handshake(0x01, 1, "Eaglercraft 26.4;0"));
 		long deadline = EagRuntime.steadyTimeMillis() + Math.max(1000, timeoutMillis);
 		boolean handshake = false;
 		while(EagRuntime.steadyTimeMillis() < deadline && relay != null && !relay.isClosed()) {

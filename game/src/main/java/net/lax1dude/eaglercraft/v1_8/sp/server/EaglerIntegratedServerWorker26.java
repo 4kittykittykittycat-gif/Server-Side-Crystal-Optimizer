@@ -68,7 +68,7 @@ public class EaglerIntegratedServerWorker26 {
 		serverMainLoopAlive = true;
 		try {
 			EaglerServerPerf.setEnabled(ServerPlatformSingleplayer.isPerfDebugEnabled());
-			logger.info("Eagler integrated server worker (26.2) has started");
+			logger.info("Eagler integrated server worker (26.4) has started");
 			sendIPCPacket(new IPCPacketFFProcessKeepAlive(0xFF));
 			while(true) {
 				mainLoop();
@@ -101,7 +101,7 @@ public class EaglerIntegratedServerWorker26 {
 	public static void singleThreadMain() {
 		EaglerServerPerf.setEnabled(ServerPlatformSingleplayer.isPerfDebugEnabled());
 		singleThreadCrashed = false; // fresh server: clear any prior-world crash latch
-		logger.info("Eagler integrated server worker (26.2) has started (single-thread mode)");
+		logger.info("Eagler integrated server worker (26.4) has started (single-thread mode)");
 		sendIPCPacket(new IPCPacketFFProcessKeepAlive(0xFF));
 	}
 

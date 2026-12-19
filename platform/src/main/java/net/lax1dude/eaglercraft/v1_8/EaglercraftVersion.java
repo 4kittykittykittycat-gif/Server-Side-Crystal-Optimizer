@@ -10,8 +10,8 @@ public class EaglercraftVersion {
 	/// Customize these to fit your fork:
 	
 	public static final String projectForkName = "EaglercraftX";
-	public static final String projectForkVersion = "26.4 beta"; // this fork = the 26.2 port (origin EaglercraftX is u53-based, see projectOriginVersion)
-	public static final String projectForkVendor = "o_xer"; // 26.2 port vendor (upstream: lax1dude)
+	public static final String projectForkVersion = "26.4 U1"; // Minecraft 26.4 port, update 1
+	public static final String projectForkVendor = "maz_35"; // 26.4 port by maz_35 / Eaglercraft Online
 	
 	public static final String projectForkURL = "https://gitlab.com/lax1dude/eaglercraftx-1.8";
 	
@@ -58,7 +58,7 @@ public class EaglercraftVersion {
 	public static final String mainMenuStringD = "Resources Copyright Mojang AB";
 
 	public static final String mainMenuStringE = projectForkName + " " + projectForkVersion;
-	public static final String mainMenuStringF = "Made by " + projectForkVendor;
+	public static final String mainMenuStringF = "Port made by " + projectForkVendor;
 
 	public static final String mainMenuStringG = "Collector's Edition";
 	public static final String mainMenuStringH = "PBR Shaders";

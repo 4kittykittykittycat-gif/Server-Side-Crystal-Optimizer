@@ -119,8 +119,8 @@ public final class EaglerXHandshake {
 			out.writeShort(5);
 			out.writeShort(1);
 			out.writeShort(SharedConstants.getCurrentVersion().protocolVersion());
-			writeASCII8(out, "Eaglercraft 26.2");
-			writeASCII8(out, "26.2");
+			writeASCII8(out, "Eaglercraft 26.4");
+			writeASCII8(out, "26.4");
 			out.writeBoolean(false);
 			writeASCII8(out, username);
 			socket.send(bytes.toByteArray());

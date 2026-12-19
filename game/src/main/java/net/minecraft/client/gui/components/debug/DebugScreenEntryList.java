@@ -65,7 +65,7 @@ public class DebugScreenEntryList {
             this.resetStatuses(serializedOptions.custom().orElse(Map.of()));
             this.profile = null;
          }
-      } catch (IOException | JsonSyntaxException e) {
+      } catch (IOException | RuntimeException e) {
          LOGGER.error("Couldn't read debug profile file {}, resetting to default", this.debugProfileFile, e);
          this.resetToProfile(DebugScreenProfile.DEFAULT);
          this.save();

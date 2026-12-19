@@ -24,27 +24,26 @@ public class EaglerCreditsScreen extends Screen {
    }
 
    private static Component creditsText() {
-      return Component.translatableWithFallback("eagler.credits.brand", "Eaglercraft %s",
-            net.lax1dude.eaglercraft.v1_8.EaglercraftVersion.projectForkVersion)
+      return Component.literal("\u2605 Eaglercraft " + net.lax1dude.eaglercraft.v1_8.EaglercraftVersion.projectForkVersion + " \u2605")
          .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-         .append(Component.translatableWithFallback("eagler.credits.madeBy", "\nMade by o_xer").withStyle(ChatFormatting.AQUA))
-         .append(Component.translatableWithFallback("eagler.credits.basedOnLong", "\n\nHeavily based on EaglercraftX 1.8 by lax1dude.")
-            .withStyle(ChatFormatting.WHITE))
-         .append(Component.translatableWithFallback("eagler.credits.contributors", "\n\nOriginal EaglercraftX 1.8 contributors")
-            .withStyle(ChatFormatting.YELLOW))
-         .append(Component.literal("\n\nlax1dude")
-            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
-         .append(Component.translatableWithFallback("eagler.credits.lax1dude",
-            "\nCreator of Eaglercraft; TeaVM port, browser platform, renderer, multiplayer backends, relays, touch support and build system."))
-         .append(Component.literal("\n\nayunami2000")
-            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
-         .append(Component.translatableWithFallback("eagler.credits.ayunami2000",
-            "\nBug fixes, WebRTC shared worlds and voice chat, touch support, resource packs and other client features."))
-         .append(Component.literal("\n\ncire3")
-            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
-         .append(Component.translatableWithFallback("eagler.credits.cire3", "\nGradle plugin and Kotlin DSL work."))
-         .append(Component.translatableWithFallback("eagler.credits.copyright",
-            "\n\nMinecraft and its resources are copyright Mojang Studios.")
+         .append(Component.literal("\nMinecraft 26.4 for the browser").withStyle(ChatFormatting.WHITE))
+         .append(Component.literal("\n\n\u2605 maz_35 \u2605").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+         .append(Component.literal("\nLead developer of the 26.4 port. Ported Minecraft Java 26.4 to Eaglercraft: the new WebGL 2 renderer"
+            + " for the 26.4 graphics engine, the browser shader pipeline, window and input emulation, the integrated singleplayer"
+            + " server, world loading and saving, the build and release pipeline, and every fix along the way.").withStyle(ChatFormatting.YELLOW))
+         .append(Component.literal("\n\n\u2605 Eaglercraft Online \u2605").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+         .append(Component.literal("\nCo-creators of the 26.4 port. Development, testing, releases and everything we built together to bring"
+            + " Eaglercraft 26.4 to life.").withStyle(ChatFormatting.YELLOW))
+         .append(Component.literal("\n\nBuilt on the work of").withStyle(ChatFormatting.GRAY))
+         .append(Component.literal("\n\nlax1dude").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
+         .append(Component.literal("\nCreator of Eaglercraft and EaglercraftX 1.8: TeaVM port, browser platform, multiplayer backends and relays."))
+         .append(Component.literal("\n\nayunami2000").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
+         .append(Component.literal("\nWebRTC shared worlds, voice chat, touch support and resource packs."))
+         .append(Component.literal("\n\ncire3").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
+         .append(Component.literal("\nGradle plugin and Kotlin DSL work."))
+         .append(Component.literal("\n\no_xer").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
+         .append(Component.literal("\nThe earlier 26.2 port this build grew from."))
+         .append(Component.literal("\n\nMinecraft and its resources are copyright Mojang Studios. Not an official Minecraft product.")
             .withStyle(ChatFormatting.GRAY));
    }
 

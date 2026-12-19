@@ -37,7 +37,7 @@ public class ProfileImporter {
 			EPKDecompiler.FileEntry etr = epk.readFile();
 			if(etr == null || !"HEAD".equals(etr.type) || !"file-type".equals(etr.name)
 					|| !ProfileExporter.PROFILE_EPK_TYPE.equals(EPKDecompiler.readASCII(etr.data))) {
-				throw new IOException("EPK file is not an Eaglercraft 26.2 profile backup!");
+				throw new IOException("EPK file is not an Eaglercraft 26.4 profile backup!");
 			}
 			while((etr = epk.readFile()) != null) {
 				if("FILE".equals(etr.type)) {

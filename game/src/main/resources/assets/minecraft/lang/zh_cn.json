@@ -8271,7 +8271,7 @@
   "options.eaglerPerformanceCounters": "显示 FPS 和 TPS",
   "menu.credits": "制作人员",
   "eagler.menu.brand": "Eaglercraft %s",
-  "eagler.menu.rewrittenBy": "重制者：%s",
+  "eagler.menu.portBy": "移植作者：%s",
   "editProfile.modelSteve": "Steve（经典）",
   "editProfile.modelAlex": "Alex（纤细）",
   "editProfile.model": "模型：%s",

@@ -34,6 +34,9 @@ dependencies {
 	// rationale as joml/jspecify); fastutil is on :target_teavm's runtime classpath
 	// transitively via :game.
 	compileOnly("it.unimi.dsi:fastutil:8.5.19")
+	// Guava TypeCapture shadow names the DataFixerUpper profunctor token types.
+	compileOnly("com.mojang:datafixerupper:11.0.22")
+	compileOnly("com.google.guava:guava:33.8.0-jre")
 
 	implementation("org.teavm:teavm-jso:$teavmVersion")
 	implementation("org.teavm:teavm-jso-apis:$teavmVersion")
