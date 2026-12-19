@@ -222,7 +222,11 @@ public class SPIRVModule implements SpvModule {
 			int depth = 0;
 			for (String raw : lines) {
 				String line = raw;
-				if (depth == 0) {
+				String trimmed = line.trim();
+				boolean maybeIo = trimmed.startsWith("layout") || trimmed.startsWith("in ") || trimmed.startsWith("out ")
+						|| trimmed.startsWith("flat") || trimmed.startsWith("smooth") || trimmed.startsWith("noperspective")
+						|| trimmed.startsWith("centroid") || trimmed.startsWith("uniform");
+				if (depth == 0 && maybeIo) {
 					Matcher io = IO.matcher(line);
 					if (io.find()) {
 						String layout = io.group(1);

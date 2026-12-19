@@ -62,7 +62,7 @@ if (fastAnalysis && diagnostic) {
   console.error("--fast-analysis cannot be combined with --diagnostic");
   process.exit(2);
 }
-if (!Number.isFinite(linkerHeapMiB) || linkerHeapMiB < 8192 || linkerHeapMiB > 12544) {
+if (!Number.isFinite(linkerHeapMiB) || linkerHeapMiB < (fastAnalysis ? 3072 : 8192) || linkerHeapMiB > 12544) {
   console.error("EAGLER_LINK_HEAP_MIB must be between 8192 and 12544");
   process.exit(2);
 }
@@ -71,7 +71,7 @@ const target = targetName === "client" ? {
   project: "target_teavm_wasm_gc",
   mainClass: "net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass",
   fileName: "classes.wasm",
-  obfuscated: !diagnostic,
+  obfuscated: !diagnostic && process.env.EAGLER_KEEP_NAMES !== "1",
 } : {
   project: "target_teavm_wasm_gc_mesh",
   mainClass: "net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm_mesh.MeshMainClass",

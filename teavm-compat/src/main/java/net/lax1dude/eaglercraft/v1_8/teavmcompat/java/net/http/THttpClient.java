@@ -19,6 +19,12 @@ public abstract class THttpClient {
 		throw new UnsupportedOperationException("no java.net.http HTTP client in the browser runtime");
 	}
 
+	public void shutdownNow() {
+	}
+
+	public void shutdown() {
+	}
+
 	public void close() {
 	}
 

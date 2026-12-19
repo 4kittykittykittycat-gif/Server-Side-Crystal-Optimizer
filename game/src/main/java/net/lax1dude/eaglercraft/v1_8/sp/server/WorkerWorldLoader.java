@@ -113,7 +113,7 @@ public class WorkerWorldLoader {
 
 		access.saveDataTag(worldStem.worldDataAndGenSettings().data());
 
-		Services services = Services.create(MinecraftServicesDiscoveryService.create(java.net.Proxy.NO_PROXY, false, net.minecraft.SharedConstants.getCurrentVersion().id()),
+		Services services = Services.create(MinecraftServicesDiscoveryService.createOffline(java.net.Proxy.NO_PROXY, net.minecraft.SharedConstants.getCurrentVersion().id()),
 				new File("."));
 		LevelLoadListener loadListener = LevelLoadListener.compose(LoggingLevelLoadListener.forSingleplayer(),
 				EaglerProgressListener.INSTANCE);

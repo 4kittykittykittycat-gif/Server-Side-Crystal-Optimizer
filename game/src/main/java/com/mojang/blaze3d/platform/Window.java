@@ -142,6 +142,13 @@ public final class Window implements AutoCloseable {
 
       this.setMode();
       this.refreshFramebufferSize();
+      if (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
+         // Eagler: hosted pointer events are in canvas backing pixels, so the logical window
+         // matches the framebuffer from the start; then attach the browser input hooks.
+         this.width = Math.max(this.framebufferWidth, 1);
+         this.height = Math.max(this.framebufferHeight, 1);
+         net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.initHooksHosted(this.handle);
+      }
    }
 
    public static String getPlatform() {

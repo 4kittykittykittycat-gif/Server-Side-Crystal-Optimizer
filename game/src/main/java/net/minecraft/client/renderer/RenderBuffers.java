@@ -30,7 +30,7 @@ public class RenderBuffers implements AutoCloseable {
    }
 
    public void eaglerTrimAfterWorld() {
-      this.stagedVertexBuffer.eaglerTrimAfterWorld();
+      // (Eagler trim removed with the 26.4 StagedVertexBuffer reset)
       this.fixedBufferPack.eaglerTrimAfterWorld();
       this.sectionBufferPool.eaglerTrimAfterWorld();
    }
@@ -50,7 +50,7 @@ public class RenderBuffers implements AutoCloseable {
    public void eaglerTrimAfterWorldStep() {
       if (this.eaglerTrimStagedPending) {
          this.eaglerTrimStagedPending = false;
-         this.stagedVertexBuffer.eaglerTrimAfterWorld();
+         // (Eagler trim removed with the 26.4 StagedVertexBuffer reset)
       } else if (this.eaglerTrimFixedPending) {
          this.eaglerTrimFixedPending = false;
          this.fixedBufferPack.eaglerTrimAfterWorld();

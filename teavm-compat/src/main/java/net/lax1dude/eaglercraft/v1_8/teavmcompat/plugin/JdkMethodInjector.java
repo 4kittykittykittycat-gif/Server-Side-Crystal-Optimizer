@@ -68,6 +68,7 @@ public class JdkMethodInjector implements ClassHolderTransformer {
 		{ "IntegerInject", "java.lang.Integer", false },
 		{ "LongInject", "java.lang.Long", false },
 		{ "MathInject", "java.lang.Math", false },
+		{ "ReaderInject", "java.io.Reader", false },
 		{ "RuntimeInject", "java.lang.Runtime", false },
 		{ "SecurityManagerInject", "java.lang.SecurityManager", false },
 		{ "StringInject", "java.lang.String", true },
@@ -240,9 +241,6 @@ public class JdkMethodInjector implements ClassHolderTransformer {
 		)),
 		Map.entry("java.io.BufferedReader", List.of(
 			"transferTo(Ljava/io/Writer;)J"
-		)),
-		Map.entry("java.io.Reader", List.of(
-			"readAllAsString()Ljava/lang/String;"
 		)),
 		Map.entry("java.lang.management.ThreadMXBean", List.of(
 			"isObjectMonitorUsageSupported()Z"

@@ -147,7 +147,10 @@ public final class MemoryUtil {
 	public static ByteBuffer memByteBuffer(final IntBuffer buffer) {
 		// linkage-only in practice (UnihexProvider; no unihex fonts ship)
 		ByteBuffer out = ByteBuffer.allocate(buffer.remaining() * 4).order(java.nio.ByteOrder.LITTLE_ENDIAN);
-		out.asIntBuffer().put(buffer.duplicate());
+		// element-wise copy: IntBuffer.put(IntBuffer) drags TeaVM's native-buffer path into the image
+		for (int i = buffer.position(), j = 0; i < buffer.limit(); i++, j += 4) {
+			out.putInt(j, buffer.get(i));
+		}
 		return out;
 	}
 

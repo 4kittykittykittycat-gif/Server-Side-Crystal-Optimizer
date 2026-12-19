@@ -78,7 +78,7 @@ public class SynchedEntityData {
 
    /**
     * Number of SynchedEntityData.defineId declarations physically owned by each
-    * entity class. This table is generated from the 229 declarations under
+    * entity class. This table is generated from the 231 declarations (26.4) under
     * net.minecraft.world.entity; the stale-layout check above makes additions
     * fail loudly instead of silently changing multiplayer protocol ids.
     */
@@ -111,6 +111,7 @@ public class SynchedEntityData {
             "net.minecraft.world.entity.animal.sheep.Sheep",
             "net.minecraft.world.entity.animal.squid.GlowSquid",
             "net.minecraft.world.entity.boss.enderdragon.EnderDragon",
+            "net.minecraft.world.entity.decoration.Cushion",
             "net.minecraft.world.entity.decoration.HangingEntity",
             "net.minecraft.world.entity.decoration.painting.Painting",
             "net.minecraft.world.entity.item.FallingBlockEntity",
@@ -176,10 +177,9 @@ public class SynchedEntityData {
             "net.minecraft.world.entity.animal.pig.Pig",
             "net.minecraft.world.entity.decoration.Mannequin",
             "net.minecraft.world.entity.monster.Creeper",
-            "net.minecraft.world.entity.monster.EnderMan",
+            "net.minecraft.world.entity.monster.Enderman",
             "net.minecraft.world.entity.monster.Shulker",
             "net.minecraft.world.entity.monster.piglin.Piglin",
-            "net.minecraft.world.entity.monster.zombie.Zombie",
             "net.minecraft.world.entity.monster.zombie.ZombieVillager",
             "net.minecraft.world.entity.projectile.FireworkRocketEntity",
             "net.minecraft.world.entity.projectile.arrow.AbstractArrow",
@@ -190,6 +190,7 @@ public class SynchedEntityData {
             "net.minecraft.world.entity.animal.fox.Fox",
             "net.minecraft.world.entity.boss.wither.WitherBoss",
             "net.minecraft.world.entity.monster.creaking.Creaking",
+            "net.minecraft.world.entity.monster.zombie.Zombie",
             "net.minecraft.world.entity.player.Player"
             -> 4;
          case

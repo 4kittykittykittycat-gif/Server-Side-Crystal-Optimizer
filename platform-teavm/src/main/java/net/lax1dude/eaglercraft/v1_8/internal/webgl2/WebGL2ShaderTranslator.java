@@ -84,7 +84,15 @@ public final class WebGL2ShaderTranslator {
 			{ "1\\.0f / TextureSize\\b", "1.0f / vec2(TextureSize)" },
 			{ "= brightnessUint / 255\\.0", "= float(brightnessUint) / 255.0" },
 			{ "\\+ \\(ChunkPosition - CameraBlockPos\\)", "+ vec3(ChunkPosition - CameraBlockPos)" },
+			{ "totalAbsorbance == 0\\)", "totalAbsorbance == 0.0)" },
+			{ "originalDepth \\* \\(OIT_NUMBER_OF_DEPTH_BINS - 1\\)", "originalDepth * float(OIT_NUMBER_OF_DEPTH_BINS - 1)" },
+			{ "depthMeasuredInBins >= OIT_NUMBER_OF_DEPTH_BINS \\?", "depthMeasuredInBins >= float(OIT_NUMBER_OF_DEPTH_BINS) ?" },
 	};
+
+	/** Cheap substring guards so the (slow on TeaVM) regexes only run on shaders that need them. */
+	private static final String[] FIXUP_TRIGGERS = { "gl_VertexID >> 3", "MipMapLevel", "uv / 255.0", "linear_fog_value(", " * 16) / 15",
+			"transmittance, 0.0001", "TextureSize", "brightnessUint / 255.0", "ChunkPosition - CameraBlockPos",
+			"totalAbsorbance == 0)", "originalDepth * (OIT_NUMBER_OF_DEPTH_BINS - 1)", "depthMeasuredInBins >= OIT_NUMBER_OF_DEPTH_BINS" };
 
 	public static String rewriteDialect(final String source, final ShaderType type) {
 		String code = stripComments(source);
@@ -97,7 +105,7 @@ public final class WebGL2ShaderTranslator {
 			kept.append(line).append('\n');
 		}
 		code = kept.toString();
-		code = code.replaceAll("\\bgl_VertexIndex\\b", "gl_VertexID").replaceAll("\\bgl_InstanceIndex\\b", "gl_InstanceID");
+		code = code.replace("gl_VertexIndex", "gl_VertexID").replace("gl_InstanceIndex", "gl_InstanceID");
 
 		// varyings: vertex outputs and fragment inputs. Vertex inputs and fragment outputs keep layout(location).
 		String varyingQualifier = type == ShaderType.VERTEX ? "out" : type == ShaderType.FRAGMENT ? "in" : null;
@@ -116,24 +124,27 @@ public final class WebGL2ShaderTranslator {
 			}
 			m.appendTail(sb);
 			code = sb.toString();
-			for (java.util.Map.Entry<String, String> e : renames.entrySet()) {
-				code = code.replaceAll("(?<![.\\w])" + java.util.regex.Pattern.quote(e.getKey()) + "\\b",
-						java.util.regex.Matcher.quoteReplacement(e.getValue()));
+			if (!renames.isEmpty()) {
+				code = renameIdentifiers(code, renames);
 			}
 		}
 
-		for (String[] fix : IMPLICIT_CONVERSION_FIXUPS) {
-			code = code.replaceAll(fix[0], fix[1]);
+		for (int f = 0; f < IMPLICIT_CONVERSION_FIXUPS.length; f++) {
+			if (code.contains(FIXUP_TRIGGERS[f])) {
+				code = code.replaceAll(IMPLICIT_CONVERSION_FIXUPS[f][0], IMPLICIT_CONVERSION_FIXUPS[f][1]);
+			}
 		}
 
 		// subpass inputs
-		code = SUBPASS_DECL.matcher(code).replaceAll("uniform highp sampler2D $1;");
-		code = SUBPASS_LOAD.matcher(code).replaceAll("texelFetch($1, ivec2(gl_FragCoord.xy), 0)");
+		if (code.contains("subpass")) {
+			code = SUBPASS_DECL.matcher(code).replaceAll("uniform highp sampler2D $1;");
+			code = SUBPASS_LOAD.matcher(code).replaceAll("texelFetch($1, ivec2(gl_FragCoord.xy), 0)");
+		}
 
 		// texel buffers
 		boolean usesTexelBuffers = false;
 		java.util.Set<String> bufferNames = new java.util.HashSet<>();
-		java.util.regex.Matcher bm = BUFFER_SAMPLER_VAR.matcher(code);
+		java.util.regex.Matcher bm = BUFFER_SAMPLER_VAR.matcher(code.contains("samplerBuffer") ? code : "");
 		while (bm.find()) {
 			bufferNames.add(bm.group(2));
 			usesTexelBuffers = true;
@@ -180,6 +191,42 @@ public final class WebGL2ShaderTranslator {
 			out.append(body, 0, insertAt).append(TEXEL_BUFFER_HELPERS).append(body.substring(insertAt));
 		} else {
 			out.append(body);
+		}
+		return out.toString();
+	}
+
+	/**
+	 * Single-pass identifier rename (not after '.'), replacing a per-name lookbehind regex that
+	 * TeaVM's java.util.regex runs very slowly on full shader sources.
+	 */
+	private static String renameIdentifiers(final String code, final java.util.Map<String, String> renames) {
+		StringBuilder out = new StringBuilder(code.length() + 256);
+		int n = code.length();
+		int i = 0;
+		while (i < n) {
+			char c = code.charAt(i);
+			if (Character.isLetter(c) || c == '_') {
+				int start = i;
+				while (i < n && (Character.isLetterOrDigit(code.charAt(i)) || code.charAt(i) == '_')) {
+					i++;
+				}
+				String ident = code.substring(start, i);
+				String repl = renames.get(ident);
+				if (repl != null && (start == 0 || code.charAt(start - 1) != '.')) {
+					out.append(repl);
+				} else {
+					out.append(ident);
+				}
+			} else if (Character.isDigit(c)) {
+				int start = i;
+				while (i < n && (Character.isLetterOrDigit(code.charAt(i)) || code.charAt(i) == '_' || code.charAt(i) == '.')) {
+					i++;
+				}
+				out.append(code, start, i);
+			} else {
+				out.append(c);
+				i++;
+			}
 		}
 		return out.toString();
 	}

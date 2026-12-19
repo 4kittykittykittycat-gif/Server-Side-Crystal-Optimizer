@@ -17,7 +17,6 @@ import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.util.UncheckedAutoCloseable;
 import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -26,22 +25,18 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 public class StagedVertexBuffer implements AutoCloseable {
-   private final int initialCapacity;
-   private ByteBufferBuilder stagingBuffer;
+   private final ByteBufferBuilder stagingBuffer;
    private final StagedVertexBuffer.GpuBufferPool stagingGpuBufferPool;
    private final List<StagedVertexBuffer.Draw> draws = new ArrayList<>();
    private StagedVertexBuffer.@Nullable Draw lastBuildingDraw;
    private @Nullable BufferBuilder lastVertexBuilder;
    private final StagedVertexBuffer.GpuBufferPool vertexBufferPool;
    private final StagedVertexBuffer.GpuBufferPool indexBufferPool;
-   private ByteBuffer directUploadScratch;
    private @Nullable GpuBuffer currentVertexBuffer;
    private @Nullable GpuBuffer currentIndexBuffer;
 
    public StagedVertexBuffer(final Supplier<String> label, final int initialCapacity) {
-      this.initialCapacity = initialCapacity;
       this.stagingBuffer = new ByteBufferBuilder(initialCapacity);
-      this.directUploadScratch = ByteBuffer.allocate(initialCapacity).order(ByteOrder.LITTLE_ENDIAN);
       this.stagingGpuBufferPool = new StagedVertexBuffer.GpuBufferPool(() -> label.get() + " - Staging", 22);
       this.vertexBufferPool = new StagedVertexBuffer.GpuBufferPool(() -> label.get() + " - Vertex", 40);
       this.indexBufferPool = new StagedVertexBuffer.GpuBufferPool(() -> label.get() + " - Index", 72);
@@ -137,10 +132,6 @@ public class StagedVertexBuffer implements AutoCloseable {
       final int indexBufferSize
    ) {
       CommandEncoder commandEncoder = device.createCommandEncoder();
-      if (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive()) {
-         this.uploadDrawsDirectly(commandEncoder, draws, vertexGpuBuffer, indexGpuBuffer);
-         return;
-      }
       int stagingBufferSize = vertexBufferSize + indexBufferSize;
       GpuBuffer stagingBuffer = this.stagingGpuBufferPool.acquire(device, stagingBufferSize);
 
@@ -174,80 +165,6 @@ public class StagedVertexBuffer implements AutoCloseable {
       if (indexGpuBuffer != null) {
          commandEncoder.copyToBuffer(stagingBuffer.slice(vertexBufferSize, indexBufferSize), indexGpuBuffer.slice(0L, indexBufferSize));
       }
-   }
-
-   /**
-    * WebGL2 cannot map GPU buffers, so the normal staging path creates a second
-    * full-size CPU shadow, uploads it, then performs another GPU buffer copy.
-    * The draw slices already contain the final bytes; upload them directly and
-    * avoid both the frame-sized allocation and the redundant staging transfer.
-    */
-   private void uploadDrawsDirectly(
-      final CommandEncoder commandEncoder,
-      final List<StagedVertexBuffer.Draw> draws,
-      final GpuBuffer vertexGpuBuffer,
-      final @Nullable GpuBuffer indexGpuBuffer
-   ) {
-      int vertexBytes = 0;
-      for (StagedVertexBuffer.Draw draw : draws) {
-         if (!draw.isEmpty()) {
-            vertexBytes = Math.max(vertexBytes, draw.vertexOffset + draw.vertexBufferSize);
-         }
-      }
-
-      ByteBuffer scratch = this.directUploadScratch(vertexBytes);
-      for (StagedVertexBuffer.Draw draw : draws) {
-         if (!draw.isEmpty()) {
-            scratch.position(draw.vertexOffset);
-            for (ByteBufferBuilder.Result slice : draw.vertexBufferSlices) {
-               scratch.put(slice.byteBuffer());
-            }
-         }
-      }
-      scratch.position(0);
-      scratch.limit(vertexBytes);
-      commandEncoder.writeToBuffer(vertexGpuBuffer.slice(0L, vertexBytes), scratch);
-
-      int indexBytes = 0;
-      for (StagedVertexBuffer.Draw draw : draws) {
-         if (!draw.isEmpty()) {
-            if (indexGpuBuffer != null && draw.quadSorting != null) {
-               indexBytes = Math.max(indexBytes, draw.indexOffset + draw.indexCount * draw.indexType().bytes);
-            }
-         }
-      }
-
-      if (indexBytes > 0) {
-         scratch = this.directUploadScratch(indexBytes);
-         for (StagedVertexBuffer.Draw draw : draws) {
-            if (!draw.isEmpty() && draw.quadSorting != null) {
-               scratch.position(draw.indexOffset);
-               MeshData.SortState sortState = new MeshData.SortState(decodeSortingPoints(draw), draw.indexType());
-               sortState.writeSortedIndexBuffer(scratch, draw.quadSorting);
-            }
-         }
-         scratch.position(0);
-         scratch.limit(indexBytes);
-         commandEncoder.writeToBuffer(Objects.requireNonNull(indexGpuBuffer).slice(0L, indexBytes), scratch);
-      }
-
-      for (StagedVertexBuffer.Draw draw : draws) {
-         if (!draw.isEmpty()) {
-            draw.freeVertexData();
-         }
-      }
-   }
-
-   private ByteBuffer directUploadScratch(final int requiredCapacity) {
-      if (this.directUploadScratch.capacity() < requiredCapacity) {
-         int capacity = this.directUploadScratch.capacity();
-         while (capacity < requiredCapacity) {
-            capacity = Math.max(requiredCapacity, Math.multiplyExact(capacity, 2));
-         }
-         this.directUploadScratch = ByteBuffer.allocate(capacity).order(ByteOrder.LITTLE_ENDIAN);
-      }
-      this.directUploadScratch.clear();
-      return this.directUploadScratch;
    }
 
    private static CompactVectorArray decodeSortingPoints(final StagedVertexBuffer.Draw draw) {
@@ -308,16 +225,6 @@ public class StagedVertexBuffer implements AutoCloseable {
       this.indexBufferPool.endFrame(device);
    }
 
-   public void eaglerTrimAfterWorld() {
-      this.endDraw();
-      this.stagingBuffer.close();
-      this.stagingBuffer = new ByteBufferBuilder(this.initialCapacity);
-      this.directUploadScratch = ByteBuffer.allocate(this.initialCapacity).order(ByteOrder.LITTLE_ENDIAN);
-      this.stagingGpuBufferPool.close();
-      this.vertexBufferPool.close();
-      this.indexBufferPool.close();
-   }
-
    @Override
    public void close() {
       this.stagingBuffer.close();
@@ -345,9 +252,8 @@ public class StagedVertexBuffer implements AutoCloseable {
 
       private void append(final MeshData mesh) {
          assert mesh.indexBuffer() == null;
-         ByteBufferBuilder.Result slice = mesh.vertexBufferSlice();
-         this.vertexBufferSlices.add(slice);
-         this.vertexBufferSize = this.vertexBufferSize + slice.size();
+         this.vertexBufferSlices.add(mesh.vertexBufferSlice());
+         this.vertexBufferSize = this.vertexBufferSize + mesh.vertexBuffer().remaining();
          this.vertexCount = this.vertexCount + mesh.drawState().vertexCount();
          this.indexCount = this.indexCount + mesh.drawState().indexCount();
       }
@@ -388,7 +294,6 @@ public class StagedVertexBuffer implements AutoCloseable {
    private static class GpuBufferPool implements AutoCloseable {
       private static final int BUFFER_SIZE_INCREMENT = 262144;
       private static final int MAX_REUSE_SIZE_FACTOR = 4;
-      private static final int MAX_PENDING_FRAMES = 3;
       private final Supplier<String> label;
       private final @GpuBuffer.Usage int usage;
       private final List<GpuBuffer> available = new ArrayList<>();
@@ -443,15 +348,6 @@ public class StagedVertexBuffer implements AutoCloseable {
       }
 
       public void endFrame(final GpuDevice device) {
-         this.tryRecycleBuffers();
-         if (this.pendingRecycle.size() >= MAX_PENDING_FRAMES) {
-            StagedVertexBuffer.GpuBufferPool.PendingRecycle oldest = this.pendingRecycle.get(0);
-            List<GpuBuffer> recycled = oldest.tryRecycle(4_000_000L);
-            if (recycled != null) {
-               this.pendingRecycle.remove(0);
-               this.available.addAll(recycled);
-            }
-         }
          if (!this.usedThisFrame.isEmpty()) {
             GpuFence fence = device.createCommandEncoder().createFence();
             this.pendingRecycle.add(new StagedVertexBuffer.GpuBufferPool.PendingRecycle(List.copyOf(this.usedThisFrame), fence));
@@ -478,11 +374,7 @@ public class StagedVertexBuffer implements AutoCloseable {
 
       private record PendingRecycle(List<GpuBuffer> buffers, GpuFence fence) implements AutoCloseable {
          public @Nullable List<GpuBuffer> tryRecycle() {
-            return this.tryRecycle(0L);
-         }
-
-         public @Nullable List<GpuBuffer> tryRecycle(final long timeoutNS) {
-            if (this.fence.awaitCompletion(timeoutNS)) {
+            if (this.fence.awaitCompletion(0L)) {
                this.fence.close();
                return this.buffers;
             } else {
