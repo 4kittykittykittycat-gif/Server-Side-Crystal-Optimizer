@@ -1,4 +1,4 @@
-[single-html] Reusing source-fresh precise classes.wasm (101,760,250 bytes)
+[single-html] Reusing source-fresh precise classes.wasm (101,760,419 bytes)
 [single-html] Reusing source-fresh precise mesh-worker.wasm (7,484 bytes)
 [single-html] Reusing source-fresh precise server-worker.wasm (47,856,416 bytes)
 [single-html] ./gradlew :target_lwjgl_desktop:buildAssetsEPK --console=plain --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs=-Xmx4096m -Xss4m -XX:MaxMetaspaceSize=768m -XX:+UseG1GC
@@ -34,53 +34,53 @@ excluded 6 web-unreachable assets (2268 bytes): [assets/minecraft/textures/gui/s
 BUILD SUCCESSFUL in 24s
 9 actionable tasks: 1 executed, 8 up-to-date
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
-[memory-cap] peak child-tree RSS=1116 MiB
-[memory-cap] wall time=24.8 s
+[memory-cap] peak child-tree RSS=1193 MiB
+[memory-cap] wall time=25.1 s
 [single-html] Installed source-matched assets.epk (7,103,094 bytes)
 [single-html] bash wasm-toolchain/deploy_wasm_web.sh
 [memory-cap] limit=6144 MiB metric=rss command=bash
 [deploy_wasm_web] deployed -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/web
-[deploy_wasm_web] build id: 06ee4d6e2e17186a
+[deploy_wasm_web] build id: 237555ff57c1bdc4
 total 148
-drwxr-xr-x 3 runner runner  4096 Dec 19 05:22 .
-drwxr-xr-x 6 runner runner  4096 Dec 19 05:22 ..
-lrwxrwxrwx 1 runner runner   111 Dec 19 05:22 assets.epk -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm/build/web/assets.epk
-lrwxrwxrwx 1 runner runner   141 Dec 19 05:22 classes.wasm -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc/classes.wasm
--rw-r--r-- 1 runner runner 13984 Dec 19 05:22 classes.wasm-runtime.js
--rw-r--r-- 1 runner runner 11851 Dec 19 05:22 favicon.png
--rw-r--r-- 1 runner runner 78919 Dec 19 05:22 index.html
-drwxr-xr-x 2 runner runner  4096 Dec 19 05:22 lang
-lrwxrwxrwx 1 runner runner   150 Dec 19 05:22 mesh-worker.wasm -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_mesh/build/generated/teavm/wasm-gc/mesh-worker.wasm
-lrwxrwxrwx 1 runner runner   154 Dec 19 05:22 server-worker.wasm -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_server/build/generated/teavm/wasm-gc/server-worker.wasm
-lrwxrwxrwx 1 runner runner   111 Dec 19 05:22 sounds.epk -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm/build/web/sounds.epk
--rw-r--r-- 1 runner runner  5265 Dec 19 05:22 worker-bootstrap.js
-[memory-cap] peak child-tree RSS=26 MiB
+drwxr-xr-x 3 runner runner  4096 Dec 19 06:08 .
+drwxr-xr-x 6 runner runner  4096 Dec 19 06:08 ..
+lrwxrwxrwx 1 runner runner   111 Dec 19 06:08 assets.epk -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm/build/web/assets.epk
+lrwxrwxrwx 1 runner runner   141 Dec 19 06:08 classes.wasm -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc/classes.wasm
+-rw-r--r-- 1 runner runner 13984 Dec 19 06:08 classes.wasm-runtime.js
+-rw-r--r-- 1 runner runner 11851 Dec 19 06:08 favicon.png
+-rw-r--r-- 1 runner runner 78919 Dec 19 06:08 index.html
+drwxr-xr-x 2 runner runner  4096 Dec 19 06:08 lang
+lrwxrwxrwx 1 runner runner   150 Dec 19 06:08 mesh-worker.wasm -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_mesh/build/generated/teavm/wasm-gc/mesh-worker.wasm
+lrwxrwxrwx 1 runner runner   154 Dec 19 06:08 server-worker.wasm -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_server/build/generated/teavm/wasm-gc/server-worker.wasm
+lrwxrwxrwx 1 runner runner   111 Dec 19 06:08 sounds.epk -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm/build/web/sounds.epk
+-rw-r--r-- 1 runner runner  5265 Dec 19 06:08 worker-bootstrap.js
+[memory-cap] peak child-tree RSS=27 MiB
 [memory-cap] wall time=1.3 s
 [single-html] bash wasm-toolchain/precompress-web.sh
 [memory-cap] limit=6144 MiB metric=rss command=bash
 [precompress] q4 mesh-worker.wasm: 7484 -> 3672 bytes, 0.08s
-[precompress] q4 assets.epk: 7103094 -> 7103107 bytes, 0.22s
-[precompress] q4 sounds.epk: 71678574 -> 71678695 bytes, 1.72s
-[precompress] q4 classes.wasm-runtime.js: 13984 -> 4941 bytes, 0.01s
-[precompress] q4 server-worker.wasm: 47856416 -> 11764090 bytes, 2.45s
-[precompress] q4 classes.wasm: 101760250 -> 21262564 bytes, 3.20s
-[precompress] 6 files, 3 jobs, 3.32s total
-[memory-cap] peak child-tree RSS=643 MiB
-[memory-cap] wall time=3.4 s
+[precompress] q4 assets.epk: 7103094 -> 7103107 bytes, 0.19s
+[precompress] q4 server-worker.wasm: 47856416 -> 11765212 bytes, 2.01s
+[precompress] q4 classes.wasm-runtime.js: 13984 -> 4941 bytes, 0.00s
+[precompress] q4 sounds.epk: 71678574 -> 71678695 bytes, 2.05s
+[precompress] q4 classes.wasm: 101760419 -> 21203897 bytes, 3.14s
+[precompress] 6 files, 3 jobs, 3.26s total
+[memory-cap] peak child-tree RSS=617 MiB
+[memory-cap] wall time=3.3 s
 [single-html] Reusing content-verified q4 classes.wasm.br
 [single-html] Reusing content-verified q4 mesh-worker.wasm.br
 [single-html] Reusing content-verified q4 server-worker.wasm.br
 [single-html] size breakdown:
-  Wasm raw:        101,760,250 B
-  Wasm Brotli:     21,262,564 B
+  Wasm raw:        101,760,419 B
+  Wasm Brotli:     21,203,897 B
   Mesh Wasm raw:   7,484 B
   Mesh Wasm Brotli:3,672 B
   Server Wasm raw: 47,856,416 B
-  Server Wasm Br:  11,764,090 B
+  Server Wasm Br:  11,765,212 B
   assets.epk:      7,103,094 B
   sounds.epk:      71,678,574 B
   music.epk:       0 B (omitted by --without-music)
-  output HTML:     149,534,519 B (149.53 MB)
+  output HTML:     149,457,790 B (149.46 MB)
 [single-html] wrote /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/out/eaglercraft-26.4-beta.html
 [music-pack] wrote /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/eaglercraft-26.2-optional-music.zip
 [music-pack] 93 unchanged OGG files, 294,895,383 bytes
