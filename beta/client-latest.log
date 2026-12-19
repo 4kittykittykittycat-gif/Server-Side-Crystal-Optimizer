@@ -1,4 +1,4 @@
-commit d3785127154f4e3c38b10b86c53f5945a84a53f9
+commit 501272880e9bc7dc07c0c72620011ba1036fdf77
 status success
 
 == /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/client-fast-analysis-link.log
@@ -73,7 +73,6 @@ Daemon will be stopped at the end of the build
 > Task :platform:processResources NO-SOURCE
 > Task :platform:classes
 > Task :platform:jar
-
 > Task :game:compileJava
 
 > Task :game:processResources
@@ -101,7 +100,7 @@ EAGLER_STANDALONE_CLASSPATHS={"tool":["/home/runner/work/Server-Side-Crystal-Opt
 
 [Incubating] Problems report is available at: file:///home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 17s
+BUILD SUCCESSFUL in 3m 14s
 13 actionable tasks: 13 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
 WARNING: A restricted method in java.lang.System has been called
@@ -202,10 +201,10 @@ EAGLER_SPLIT: SPLIT teavm@initializer nodes=1956523 stmts=586223 -> 196 sub-func
 INFO: Output file successfully built
 INFO: Classes compiled: 39656
 INFO: Methods compiled: 227848
-[memory-cap] peak child-tree RSS=6774 MiB
-[memory-cap] wall time=91.5 s
-[standalone-client-fast-analysis-link] verified content receipt written key=c2863b777eaf0c80fc0d3684691544e439812ed4e72fd4d7780461779ad1efab
+[memory-cap] peak child-tree RSS=6809 MiB
+[memory-cap] wall time=118.9 s
+[standalone-client-fast-analysis-link] verified content receipt written key=1de263ada141827adb529affa81f45436fa8197ae0ae72de04cddf7b8a3dc923
 [standalone-client-link] runtime=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc-fast-analysis/classes.wasm-runtime.js bytes=13984 sha256=1e80092312d7bfe6efa74f8bb372d5521bc0549dcfbf384f25a145261a80d124 source=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/teavm-eagler-patch/teavm-core-0.13.1-eagler.jar
 [standalone-client-link] artifact=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc-standalone-fast-analysis/classes.wasm
-[standalone-client-link] bytes=101760250 sha256=2097f39e0e63fb25f7cfd409afcfde5af0fabb1de4ac9f18033ca29a0b19f50b
+[standalone-client-link] bytes=101760419 sha256=1d7d079e5b4327cf295e5206975474acaa466a01a0acb24db1daac437f3e423f
 [standalone-client-link] installed=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc-fast-analysis/classes.wasm
