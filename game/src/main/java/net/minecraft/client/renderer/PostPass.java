@@ -27,6 +27,11 @@ import org.lwjgl.system.MemoryStack;
 
 public class PostPass implements AutoCloseable {
    private static final int UBO_SIZE_PER_SAMPLER = new Std140SizeCalculator().putVec2().get();
+   /** Eagler: compile this pass's pipeline now (otherwise its first use stalls a frame). */
+   public void eaglerPrecompile() {
+      RenderSystem.getCompiledPipelineNullable(this.pipeline, RenderPassLayouts.COLOR_ONLY.subpass(0));
+   }
+
    private final String name;
    private final RenderPipeline pipeline;
    private final Identifier outputTargetId;

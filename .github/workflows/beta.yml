@@ -156,6 +156,7 @@ jobs:
             done
             cd "$GITHUB_WORKSPACE"
           }
+          if [ "${{ github.event.inputs.keep_names }}" = "true" ]; then export EAGLER_KEEP_NAMES=1; fi
           find target_teavm_wasm_gc*/build/generated -type f -exec touch {} +
           mkdir -p out
           set -o pipefail

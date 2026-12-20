@@ -36,6 +36,32 @@ public class SoundBufferLibrary {
          if (IS_WEB && (l.getPath().contains("music") || l.getPath().contains("records"))) {
             return decodeEncodedWeb(l);
          }
+         if (IS_WEB) {
+            // Eagler: decode effects with the browser's native decoder too. JOrbis ran on the main
+            // thread (green threads), so the first play of every sound (button clicks included)
+            // stalled a frame. Falls back to JOrbis if the browser can't decode the file.
+            CompletableFuture<SoundBuffer> fallbackResult = new CompletableFuture<>();
+            decodeEncodedWeb(l).whenComplete((buffer, error) -> {
+               if (error == null) {
+                  fallbackResult.complete(buffer);
+               } else {
+                  this.decodeJOrbis(l).whenComplete((b2, e2) -> {
+                     if (e2 == null) {
+                        fallbackResult.complete(b2);
+                     } else {
+                        fallbackResult.completeExceptionally(e2);
+                     }
+                  });
+               }
+            });
+            return fallbackResult;
+         }
+         return this.decodeJOrbis(l);
+      });
+   }
+
+   private CompletableFuture<SoundBuffer> decodeJOrbis(final Identifier l) {
+      {
          return CompletableFuture.supplyAsync(() -> {
             try (
                InputStream is = this.resourceManager.open(l);
@@ -47,7 +73,7 @@ public class SoundBufferLibrary {
                throw new CompletionException(e);
             }
          }, Util.nonCriticalIoPool());
-      });
+      }
    }
 
    // Web: read the encoded (Opus) bytes and let the browser decode them into an AudioBuffer

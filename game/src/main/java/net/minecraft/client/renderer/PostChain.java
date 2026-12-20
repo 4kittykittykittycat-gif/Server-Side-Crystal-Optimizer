@@ -34,6 +34,13 @@ import org.jspecify.annotations.Nullable;
 public class PostChain implements AutoCloseable {
    public static final Identifier MAIN_TARGET_ID = Identifier.withDefaultNamespace("main");
    private final Identifier id;
+   /** Eagler: compile every pass's pipeline ahead of the chain's first use. */
+   public void eaglerPrecompile() {
+      for (PostPass pass : this.passes) {
+         pass.eaglerPrecompile();
+      }
+   }
+
    private final List<PostPass> passes;
    private final Map<Identifier, PostChainConfig.InternalTarget> internalTargets;
    private final Set<Identifier> externalTargets;

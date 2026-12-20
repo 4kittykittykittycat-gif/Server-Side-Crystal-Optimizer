@@ -341,8 +341,10 @@ public class TitleScreen extends Screen {
          long now = net.minecraft.util.Util.getMillis();
          if (eaglerTitleShownAt == 0L) {
             eaglerTitleShownAt = now;
+            this.minecraft.gameRenderer.eaglerPrecompileMenuEffects();
          } else if (now - eaglerTitleShownAt > 2500L) {
             eaglerWorkersPrewarmed = true;
+            this.minecraft.gameRenderer.eaglerPrecompileMenuEffects();
             net.lax1dude.eaglercraft.v1_8.mesh.MeshWorkerRuntime.prewarm();
             net.lax1dude.eaglercraft.v1_8.sp.SingleplayerServerController26.prewarmServerWorker();
          }

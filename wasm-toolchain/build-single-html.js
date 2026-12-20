@@ -372,7 +372,7 @@ html = html.replace(
   ""
 );
 
-if (wasm.length > 130_000_000 && !diagnosticBuild) {
+if (wasm.length > 130_000_000 && !diagnosticBuild && process.env.EAGLER_KEEP_NAMES !== "1") {
   fail(`classes.wasm is ${wasm.length} bytes; release obfuscation did not strip the debug name section`);
 }
 if (diagnosticBuild) {

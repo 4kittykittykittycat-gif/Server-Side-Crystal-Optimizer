@@ -243,6 +243,18 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector, R
       this.spectatedEntityEffectActive = true;
    }
 
+   /** Eagler: build and compile the menu blur chain before the first blurred screen opens. */
+   public void eaglerPrecompileMenuEffects() {
+      try {
+         PostChain postChain = this.minecraft.getShaderManager().getPostChain(BLUR_POST_CHAIN_ID, LevelTargetBundle.MAIN_TARGETS);
+         if (postChain != null) {
+            postChain.eaglerPrecompile();
+         }
+      } catch (Throwable t) {
+         LOGGER.warn("Menu blur precompile failed", t);
+      }
+   }
+
    public void processBlurEffect() {
       if (this.minecraft.options.getMenuBackgroundBlurriness() < 1) {
          return; // Eagler: blur off means no full-screen post passes at all
