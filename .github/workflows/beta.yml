@@ -79,8 +79,10 @@ jobs:
           }
           status=0
           extra=""
-          # Releases link the client fully optimised (TeaVM FULL). BETA_PRECISE_CLIENT=false: quick SIMPLE link.
-          if [ "${BETA_PRECISE_CLIENT:-true}" != "true" ]; then extra="--fast-analysis"; fi
+          # The fully optimised (TeaVM FULL) client currently crashes at start-up with an
+          # ArrayStoreException (optimizer bug under investigation), so the client stays on the
+          # SIMPLE fast-analysis link. BETA_PRECISE_CLIENT=true opts in. The server is always FULL.
+          if [ "${BETA_PRECISE_CLIENT:-false}" != "true" ]; then extra="--fast-analysis"; fi
           set -o pipefail
           nice -n 5 node wasm-toolchain/link-web-target-standalone.js client $extra 2>&1 | tee /tmp/client.log || status=1
           if [ -n "$extra" ] && [ $status = 0 ]; then
