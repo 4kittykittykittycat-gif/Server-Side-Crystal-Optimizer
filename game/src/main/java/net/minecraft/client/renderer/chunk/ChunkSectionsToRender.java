@@ -150,6 +150,8 @@ public abstract class ChunkSectionsToRender {
    public static final class DrawSeparate extends ChunkSectionsToRender {
       private final Map<ChunkSectionLayer, List<ChunkSectionsToRender.DrawSeparateDrawGroup>> drawGroupsPerLayer;
       private final GpuBufferSlice[] chunkSectionInfos;
+      /** Eagler: per-frame section buffer for the batched (gl_DrawID) terrain path, or null. */
+      public @Nullable GpuBuffer eaglerSectionBuffer;
 
       public DrawSeparate(
          final GpuBufferSlice terrainTransformUBO,
@@ -183,15 +185,36 @@ public abstract class ChunkSectionsToRender {
                renderPass.setUniform("TerrainVertexBuffer", drawGroup.vertexBuffer);
                IndexType indexType = drawGroup.indexType() == null ? defaultIndexType : drawGroup.indexType();
                renderPass.setIndexBuffer(drawGroup.indexBuffer() == null ? defaultIndexBuffer : drawGroup.indexBuffer().buffer(), indexType);
-               renderPass.drawMultipleIndexed(drawGroup.draws, List.of("ChunkSection"), this.chunkSectionInfos);
+               net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.Group eg = drawGroup.eaglerGroup();
+               if (eg != null && this.eaglerSectionBuffer != null && renderPass instanceof com.mojang.renderpearl.frontend.FrontendRenderPass frp) {
+                  int total = eg.counts.length;
+                  for (int start = 0; start < total; start += net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.BATCH) {
+                     int n = Math.min(net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.BATCH, total - start);
+                     renderPass.setUniform(
+                        "ChunkSection", net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.batchSlice(this.eaglerSectionBuffer, eg.firstEntry + start)
+                     );
+                     frp.eaglerMultiDrawIndexed(eg.counts, eg.firstIndices, start, n);
+                  }
+               } else {
+                  renderPass.drawMultipleIndexed(drawGroup.draws, List.of("ChunkSection"), this.chunkSectionInfos);
+               }
             }
          }
       }
    }
 
    public record DrawSeparateDrawGroup(
-      GpuBufferSlice vertexBuffer, @Nullable GpuBufferSlice indexBuffer, @Nullable IndexType indexType, List<RenderPass.Draw<GpuBufferSlice[]>> draws
+      GpuBufferSlice vertexBuffer,
+      @Nullable GpuBufferSlice indexBuffer,
+      @Nullable IndexType indexType,
+      List<RenderPass.Draw<GpuBufferSlice[]>> draws,
+      net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.@Nullable Group eaglerGroup
    ) {
+      public DrawSeparateDrawGroup(
+         final GpuBufferSlice vertexBuffer, final @Nullable GpuBufferSlice indexBuffer, final @Nullable IndexType indexType, final List<RenderPass.Draw<GpuBufferSlice[]>> draws
+      ) {
+         this(vertexBuffer, indexBuffer, indexType, draws, null);
+      }
    }
 
    public record GpuMultiDrawIndexedIndirect(

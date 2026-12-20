@@ -106,6 +106,27 @@ public class WebGL2Device implements GpuDeviceBackend {
 			uboAlign = 256;
 		}
 
+		// Eagler: batched terrain drawing (one multiDrawElementsWEBGL per up to 256 chunk sections).
+		eaglerMultiDrawExt = null;
+		net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.enabled = false;
+		try {
+			final int stride = net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.SECTION_STRIDE;
+			final int alignEntries = uboAlign % stride == 0 ? uboAlign / stride : (stride % uboAlign == 0 ? 1 : -1);
+			final int maxBlock = gl.getParameteri(35376 /* MAX_UNIFORM_BLOCK_SIZE */);
+			if (alignEntries > 0 && maxBlock >= net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.BATCH * stride && !eaglerMultiDrawDisabledByUrl()) {
+				org.teavm.jso.JSObject ext = gl.getExtension("WEBGL_multi_draw");
+				if (ext != null) {
+					eaglerMultiDrawExt = ext;
+					net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.alignEntries = alignEntries;
+					net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.enabled = true;
+					enabledExtensions.add("WEBGL_multi_draw");
+				}
+			}
+		} catch (Throwable t) {
+			eaglerMultiDrawExt = null;
+			net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.enabled = false;
+		}
+
 		// maxTexelBufferElements: texel buffers are emulated by 4096-wide 2D textures.
 		DeviceLimits limits = new DeviceLimits(maxAnisotropy, uboAlign, maxTextureSize, 1L << 31, 0, 0,
 				WebGL2ShaderTranslator.TEXEL_BUFFER_WIDTH * Math.min(maxTextureSize, 16384));
@@ -114,6 +135,12 @@ public class WebGL2Device implements GpuDeviceBackend {
 		this.deviceInfo = new DeviceInfo(renderer, vendor, version, /* isZZeroToOne */ false, "WebGL2", 0.0F, limits, features,
 				Collections.unmodifiableSet(enabledExtensions), new HintsAndWorkarounds(false, false, false, false), DeviceType.OTHER);
 	}
+
+	/** WEBGL_multi_draw when terrain batching is on, else null. */
+	static org.teavm.jso.JSObject eaglerMultiDrawExt;
+
+	@org.teavm.jso.JSBody(script = "try { return /[?&]multidraw=off/.test(location.search); } catch (e) { return false; }")
+	private static native boolean eaglerMultiDrawDisabledByUrl();
 
 	private static String safeStr(final String s, final String fallback) {
 		return s == null ? fallback : s;

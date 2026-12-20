@@ -94,6 +94,25 @@ public final class WebGL2ShaderTranslator {
 			"transmittance, 0.0001", "TextureSize", "brightnessUint / 255.0", "ChunkPosition - CameraBlockPos",
 			"totalAbsorbance == 0)", "originalDepth * (OIT_NUMBER_OF_DEPTH_BINS - 1)", "depthMeasuredInBins >= OIT_NUMBER_OF_DEPTH_BINS" };
 
+	private static final java.util.regex.Pattern CHUNK_SECTION_BLOCK = java.util.regex.Pattern
+			.compile("layout\\s*\\(\\s*std140\\s*\\)\\s*uniform\\s+ChunkSection\\s*\\{[^}]*\\}\\s*;");
+
+	private static final String EAGLER_CHUNK_SECTION_ARRAY = "struct EaglerChunkSection { ivec3 eaglerPos; float eaglerVis; ivec2 eaglerOffsets; ivec2 eaglerPad; };\n"
+			+ "layout(std140) uniform ChunkSection { EaglerChunkSection eaglerSections["
+			+ net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.BATCH + "]; };\n"
+			+ "#define ChunkPosition (eaglerSections[gl_DrawID].eaglerPos)\n"
+			+ "#define ChunkVisibility (eaglerSections[gl_DrawID].eaglerVis)\n"
+			+ "#define BufferStartOffsets (eaglerSections[gl_DrawID].eaglerOffsets)\n";
+
+	private static String stripBlock(final String code, final java.util.regex.Matcher m) {
+		return code.substring(0, m.start()) + code.substring(m.end());
+	}
+
+	/** True if the code (block removed) still references a ChunkSection member. */
+	private static boolean usesSectionFields(final String code) {
+		return java.util.regex.Pattern.compile("\\b(ChunkPosition|ChunkVisibility|BufferStartOffsets)\\b").matcher(code).find();
+	}
+
 	public static String rewriteDialect(final String source, final ShaderType type) {
 		String code = stripComments(source);
 		StringBuilder kept = new StringBuilder(code.length());
@@ -157,6 +176,21 @@ public final class WebGL2ShaderTranslator {
 			}
 		}
 
+		// Eagler terrain batching: ChunkSection becomes an array indexed by gl_DrawID (vertex) and
+		// is dropped from fragment shaders, which never read it.
+		boolean eaglerMultiDraw = false;
+		if (net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.enabled && code.contains("uniform ChunkSection")) {
+			java.util.regex.Matcher cs = CHUNK_SECTION_BLOCK.matcher(code);
+			if (cs.find()) {
+				if (type == ShaderType.VERTEX) {
+					code = code.substring(0, cs.start()) + EAGLER_CHUNK_SECTION_ARRAY + code.substring(cs.end());
+					eaglerMultiDraw = true;
+				} else if (!usesSectionFields(stripBlock(code, cs))) {
+					code = stripBlock(code, cs);
+				}
+			}
+		}
+
 		int versionIdx = code.indexOf("#version");
 		String header;
 		String body;
@@ -170,7 +204,11 @@ public final class WebGL2ShaderTranslator {
 		}
 		String precision = type == ShaderType.FRAGMENT ? FRAGMENT_PRECISION : VERTEX_PRECISION;
 		StringBuilder out = new StringBuilder(body.length() + 1024);
-		out.append(ES_HEADER).append(EAGLER_PACK_HEADER).append(header);
+		out.append(ES_HEADER);
+		if (eaglerMultiDraw) {
+			out.append("#extension GL_ANGLE_multi_draw : require\n");
+		}
+		out.append(EAGLER_PACK_HEADER).append(header);
 		out.append("precision highp float;\nprecision highp int;\n").append(SAMPLER_PRECISION);
 		// helpers must come after any #define lines but before first use; a #version-relative
 		// position is safe because functions may be declared anywhere at global scope before use.

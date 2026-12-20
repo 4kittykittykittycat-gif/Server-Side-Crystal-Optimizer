@@ -26,7 +26,7 @@ import java.util.function.Supplier;
 import org.lwjgl.PointerBuffer;
 
 /** Eagler 26.4: WebGL2 render pass, ported from the 26.4 GlRenderPass. */
-public class WebGL2RenderPass implements RenderPassBackend {
+public class WebGL2RenderPass implements RenderPassBackend, net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.Backend {
 
 	private final WebGL2CommandEncoder encoder;
 	private final WebGL2Device device;
@@ -179,6 +179,11 @@ public class WebGL2RenderPass implements RenderPassBackend {
 			this.encoder.executeDraw(this, vertexOffsets.get(vertexOffsets.position() + i), firstIndex, indexCounts.get(indexCounts.position() + i),
 					this.indexType, 1);
 		}
+	}
+
+	@Override
+	public void eaglerMultiDrawIndexed(final int[] counts, final int[] firstIndices, final int start, final int n, final int baseVertex) {
+		this.encoder.eaglerExecuteMultiDraw(this, counts, firstIndices, start, n, baseVertex);
 	}
 
 	@Override

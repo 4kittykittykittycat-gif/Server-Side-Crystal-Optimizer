@@ -684,6 +684,50 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		}
 	}
 
+	private org.teavm.jso.typedarrays.Int32Array eaglerMdCounts = org.teavm.jso.typedarrays.Int32Array.create(256);
+	private org.teavm.jso.typedarrays.Int32Array eaglerMdOffsets = org.teavm.jso.typedarrays.Int32Array.create(256);
+
+	/** Eagler: one multiDrawElementsWEBGL for n terrain sections; falls back to single draws. */
+	protected void eaglerExecuteMultiDraw(final WebGL2RenderPass renderPass, final int[] counts, final int[] firstIndices, final int start, final int n,
+			final int baseVertex) {
+		if (n <= 0 || renderPass.indexBuffer == null) {
+			return;
+		}
+		final org.teavm.jso.JSObject ext = WebGL2Device.eaglerMultiDrawExt;
+		if (ext == null) {
+			for (int i = 0; i < n; i++) {
+				this.executeDraw(renderPass, baseVertex, firstIndices[start + i], counts[start + i], renderPass.indexType, 1);
+			}
+			return;
+		}
+		if (!this.setupDraw(renderPass, baseVertex)) {
+			return;
+		}
+		this.drawCallsTotal += n;
+		if (this.eaglerMdCounts.getLength() < n) {
+			this.eaglerMdCounts = org.teavm.jso.typedarrays.Int32Array.create(n);
+			this.eaglerMdOffsets = org.teavm.jso.typedarrays.Int32Array.create(n);
+		}
+		final int bytes = renderPass.indexType.bytes;
+		eaglerFillDrawArrays(this.eaglerMdCounts, this.eaglerMdOffsets, counts, firstIndices, start, n, bytes);
+		this.gl.bindBuffer(WebGL2Const.GL_ELEMENT_ARRAY_BUFFER, ((WebGL2Buffer) renderPass.indexBuffer).handle());
+		eaglerMultiDrawElements(ext, renderPass.pipeline.primitiveMode, this.eaglerMdCounts, WebGL2Const.toGl(renderPass.indexType), this.eaglerMdOffsets, n);
+	}
+
+	private static void eaglerFillDrawArrays(final org.teavm.jso.typedarrays.Int32Array c, final org.teavm.jso.typedarrays.Int32Array o, final int[] counts,
+			final int[] firstIndices, final int start, final int n, final int bytes) {
+		eaglerSetInts(c, org.teavm.jso.typedarrays.Int32Array.fromJavaArray(counts), start, n, 1);
+		eaglerSetInts(o, org.teavm.jso.typedarrays.Int32Array.fromJavaArray(firstIndices), start, n, bytes);
+	}
+
+	@org.teavm.jso.JSBody(params = { "dst", "src", "start", "n", "mul" }, script = "for (var i = 0; i < n; i++) dst[i] = src[start + i] * mul;")
+	private static native void eaglerSetInts(org.teavm.jso.typedarrays.Int32Array dst, org.teavm.jso.typedarrays.Int32Array src, int start, int n, int mul);
+
+	@org.teavm.jso.JSBody(params = { "ext", "mode", "counts", "type", "offsets", "n" },
+			script = "ext.multiDrawElementsWEBGL(mode, counts, 0, type, offsets, 0, n);")
+	private static native void eaglerMultiDrawElements(org.teavm.jso.JSObject ext, int mode, org.teavm.jso.typedarrays.Int32Array counts, int type,
+			org.teavm.jso.typedarrays.Int32Array offsets, int n);
+
 	private static final java.util.Set<Long> loggedShortUboBinds = new java.util.HashSet<>();
 
 	// ANGLE needs the whole uniform block, even when MC wrote fewer bytes.

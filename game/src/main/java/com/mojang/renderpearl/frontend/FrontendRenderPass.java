@@ -332,6 +332,21 @@ public class FrontendRenderPass implements RenderPass, RenderPass.UniformUploade
       this.backend.drawIndexed(indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
    }
 
+   /** Eagler: batched terrain draw (see EaglerTerrainMultiDraw). Returns false if the backend can't. */
+   public boolean eaglerMultiDrawIndexed(final int[] counts, final int[] firstIndices, final int start, final int n) {
+      if (this.isClosed) {
+         throw new IllegalStateException("Can't use a closed render pass");
+      }
+
+      if (!(this.backend instanceof net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.Backend multi)) {
+         return false;
+      }
+
+      this.validateDraw(List.of(), true, true);
+      multi.eaglerMultiDrawIndexed(counts, firstIndices, start, n, 0);
+      return true;
+   }
+
    @Override
    public void multiDrawIndexed(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount) {
       if (this.isClosed) {

@@ -109,6 +109,7 @@ public class PlatformInput {
 	private static EventListener<?> touchKeyboardOpenZoneTouchEnd = null;
 	private static EventListener<?> focus = null;
 	private static EventListener<?> blur = null;
+	private static long eaglerLockChangeTime = 0L;
 	private static EventListener<?> pointerlock = null;
 	private static EventListener<?> pointerlockerr = null;
 	private static EventListener<?> fullscreen = null;
@@ -448,8 +449,16 @@ public class PlatformInput {
 						}
 						canvas.getStyle().setProperty("cursor", evt.getAltKey() ? "default" : "none");
 					}else {
-						mouseDX += evt.getMovementX();
-						mouseDY += -evt.getMovementY();
+						double mx = evt.getMovementX();
+						double my = evt.getMovementY();
+						// Browsers (Firefox especially) report one huge bogus delta right as pointer
+						// lock engages or disengages; dropping it stops the camera from snapping.
+						boolean eaglerSpike = (PlatformRuntime.steadyTimeMillis() - eaglerLockChangeTime) < 150L
+								&& (Math.abs(mx) > 120.0 || Math.abs(my) > 120.0);
+						if(!eaglerSpike) {
+							mouseDX += mx;
+							mouseDY += -my;
+						}
 					}
 				}
 				mouseX = nextMouseX;
@@ -696,6 +705,22 @@ public class PlatformInput {
 				}
 			}
 		});
+		// Eagler: alt-tab / tab switch can hide the page without a window blur (and the matching
+		// keyup never arrives), which left movement keys held down or the player unable to move.
+		win.getDocument().addEventListener("visibilitychange", new EventListener<Event>() {
+			@Override
+			public void handleEvent(Event evt) {
+				if(eaglerDocumentHidden(win.getDocument())) {
+					for(int i = 0; i < buttonStates.length; ++i) {
+						buttonStates[i] = false;
+					}
+					for(int i = 0; i < keyStates.length; ++i) {
+						keyStates[i] = false;
+						functionKeyLatches[i] = 0;
+					}
+				}
+			}
+		});
 		win.addEventListener("focus", focus = new EventListener<Event>() {
 			@Override
 			public void handleEvent(Event evt) {
@@ -712,6 +737,7 @@ public class PlatformInput {
 			win.getDocument().addEventListener(pointerLockSupported == POINTER_LOCK_MOZ ? "mozpointerlockchange" : "pointerlockchange", pointerlock = new EventListener<Event>() {
 				@Override
 				public void handleEvent(Event evt) {
+					eaglerLockChangeTime = PlatformRuntime.steadyTimeMillis();
 					reconcilePointerLockState();
 					Window.setTimeout(new TimerHandler() {
 						@Override
@@ -1886,12 +1912,20 @@ public class PlatformInput {
 		}
 	}
 
+	@JSBody(params = { "doc" }, script = "return !!(doc && doc.hidden);")
+	private static native boolean eaglerDocumentHidden(org.teavm.jso.dom.html.HTMLDocument doc);
+
+	// Raw (unaccelerated) mouse input like vanilla's "Raw Input: ON"; browsers without it reject
+	// with NotSupportedError and we retry a plain lock.
 	@JSBody(params = { "el" }, script = "try {"
 			+ "var doc = el && el.ownerDocument;"
 			+ "var fail = function(){ try { if(doc) doc.dispatchEvent(new Event('pointerlockerror')); } catch(x) {} };"
 			+ "if(!el || !doc || !el.isConnected) { fail(); return; }"
-			+ "var p = el.requestPointerLock();"
-			+ "if(p && typeof p.catch === 'function') p.catch(fail);"
+			+ "var p;"
+			+ "try { p = el.requestPointerLock({ unadjustedMovement: true }); } catch(e0) { p = el.requestPointerLock(); }"
+			+ "if(p && typeof p.catch === 'function') p.catch(function(err){"
+			+ "  if(err && err.name === 'NotSupportedError') { try { var p2 = el.requestPointerLock(); if(p2 && p2.catch) p2.catch(fail); } catch(e2) { fail(); } }"
+			+ "  else fail(); });"
 			+ "} catch(e) { try { var d = el && el.ownerDocument; if(d) d.dispatchEvent(new Event('pointerlockerror')); } catch(x) {} }")
 	private static native void requestPointerLockCore(HTMLElement el);
 

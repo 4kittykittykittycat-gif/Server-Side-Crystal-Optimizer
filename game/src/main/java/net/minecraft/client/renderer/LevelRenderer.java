@@ -914,6 +914,7 @@ public class LevelRenderer implements AutoCloseable {
       int textureAtlasWidth = blockAtlas.getWidth(0);
       int textureAtlasHeight = blockAtlas.getHeight(0);
       int largestIndexCount = this.extractSectionDrawGroups(respectTranslucentOrder, sectionInfos, drawGroups);
+      net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.FrameBuilder eaglerFrame = net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.enabled ? new net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.FrameBuilder() : null;
       Map<ChunkSectionLayer, List<ChunkSectionsToRender.DrawSeparateDrawGroup>> destDrawGroups = Util.makeEnumMap(
          ChunkSectionLayer.class, layerx -> new ReferenceArrayList()
       );
@@ -931,6 +932,21 @@ public class LevelRenderer implements AutoCloseable {
             }
 
             List<RenderPass.Draw<GpuBufferSlice[]>> destDraws = new ArrayList<>(sortedDraws.size());
+            net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.Group eaglerGroup = null;
+            if (eaglerFrame != null) {
+               int n = sortedDraws.size();
+               int first = eaglerFrame.beginGroup(n);
+               int[] counts = new int[n];
+               int[] firstIndices = new int[n];
+               for (int i = 0; i < n; i++) {
+                  DynamicGpuData.IndexedDraw d = sortedDraws.get(i);
+                  counts[i] = d.indexCount();
+                  firstIndices[i] = d.firstIndex();
+                  DynamicGpuData.ChunkSectionInfo info = sectionInfos.get(d.baseInstance());
+                  eaglerFrame.put(first + i, info.x(), info.y(), info.z(), info.visibility(), info.bufferStartOffset(), info.bakedBufferOffset());
+               }
+               eaglerGroup = new net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.Group(first, counts, firstIndices, 0, true);
+            }
 
             for (DynamicGpuData.IndexedDraw draw : sortedDraws) {
                int sectionInfoDataIndex = draw.baseInstance();
@@ -945,7 +961,7 @@ public class LevelRenderer implements AutoCloseable {
             }
 
             destDrawGroups.get(layer)
-               .add(new ChunkSectionsToRender.DrawSeparateDrawGroup(drawGroup.vertexBuffer, drawGroup.indexBuffer, drawGroup.indexType, destDraws));
+               .add(new ChunkSectionsToRender.DrawSeparateDrawGroup(drawGroup.vertexBuffer, drawGroup.indexBuffer, drawGroup.indexType, destDraws, eaglerGroup));
          }
       }
 
@@ -956,7 +972,12 @@ public class LevelRenderer implements AutoCloseable {
          autoIndices.requestIndexCount(largestIndexCount);
       }
 
-      return new ChunkSectionsToRender.DrawSeparate(terrainTransformUbo, destDrawGroups, largestIndexCount, chunkSectionInfos);
+      ChunkSectionsToRender.DrawSeparate eaglerResult = new ChunkSectionsToRender.DrawSeparate(terrainTransformUbo, destDrawGroups, largestIndexCount, chunkSectionInfos);
+      if (eaglerFrame != null) {
+         eaglerResult.eaglerSectionBuffer = eaglerFrame.upload();
+      }
+
+      return eaglerResult;
    }
 
    public void addTransientBlock(final long blockNode, final TransientBlockRenderState state) {
