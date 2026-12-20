@@ -1,0 +1,66 @@
+Downloading https://services.gradle.org/distributions/gradle-9.6.1-bin.zip
+.............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/home/runner/.gradle/wrapper/dists/gradle-9.6.1-bin/4ticwg1pgcbps2hj28r8so764/gradle-9.6.1/lib/native-platform-0.22-milestone-29.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+
+Welcome to Gradle 9.6.1!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :platform:compileJava
+> Task :platform:processResources NO-SOURCE
+> Task :platform:classes
+> Task :platform:jar
+
+> Task :game:compileJava
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/levelgen/Heightmap.java:54: warning: [removal] getHighestSectionPosition() in ChunkAccess has been deprecated and marked for removal
+         int highestSectionPosition = chunk.getHighestSectionPosition() + 16;
+                                           ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/biome/BiomeSpecialEffects.java:90: warning: [removal] BIOME_INFO_NOISE in Biome has been deprecated and marked for removal
+            double groundValue = Biome.BIOME_INFO_NOISE.get(x * 0.0225, z * 0.0225);
+                                      ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/server/packs/resources/FallbackResourceManager.java:340: warning: [removal] finalize() in Object has been deprecated and marked for removal
+      protected void finalize() throws Throwable {
+                     ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/server/packs/resources/FallbackResourceManager.java:345: warning: [removal] finalize() in Object has been deprecated and marked for removal
+         super.finalize();
+              ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/server/packs/FilePackResources.java:205: warning: [removal] finalize() in Object has been deprecated and marked for removal
+      protected void finalize() throws Throwable {
+                     ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/server/packs/FilePackResources.java:207: warning: [removal] finalize() in Object has been deprecated and marked for removal
+         super.finalize();
+              ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/data/recipes/RecipeProvider.java:228: warning: [removal] parent(Identifier) in Builder has been deprecated and marked for removal
+            return Advancement.Builder.recipeAdvancement().parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
+                                                          ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/levelgen/placement/NoiseBasedCountPlacement.java:26: warning: [removal] BIOME_INFO_NOISE in Biome has been deprecated and marked for removal
+      double flowerNoise = Biome.BIOME_INFO_NOISE.get(origin.getX() / this.noiseFactor, origin.getZ() / this.noiseFactor);
+                                ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/levelgen/placement/NoiseThresholdCountPlacement.java:26: warning: [removal] BIOME_INFO_NOISE in Biome has been deprecated and marked for removal
+      double flowerNoise = Biome.BIOME_INFO_NOISE.get(origin.getX() / 200.0, origin.getZ() / 200.0);
+                                ^
+/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/game/src/main/java/net/minecraft/world/level/block/entity/TheEndGatewayBlockEntity.java:229: warning: [removal] getHighestSectionPosition() in ChunkAccess has been deprecated and marked for removal
+      int maxY = chunk.getHighestSectionPosition() + 16 - 1;
+                      ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+10 warnings
+
+[Incubating] Problems report is available at: file:///home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 30s
+3 actionable tasks: 3 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
