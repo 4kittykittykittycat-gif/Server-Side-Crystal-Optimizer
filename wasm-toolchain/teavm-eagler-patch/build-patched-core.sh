@@ -171,7 +171,8 @@ if [ -n "$CLASSLIB" ] && [ -f "$HERE/src-classlib/TJSBufferHelper.java" ]; then
       "$HERE/src-classlib/TByteBufferImpl.java" \
       "$HERE/src-classlib/TSimpleStreamImpl.java" \
       "$HERE/src-classlib/TURI.java" \
-      "$HERE/src-classlib/TZipFile.java"
+      "$HERE/src-classlib/TZipFile.java" \
+      "$HERE/src-classlib/TSystem.java"
   OUTCL="$HERE/classlib-override.jar"
   rm -f "$OUTCL"
   ( cd "$HERE/classes-classlib" && jar cf "$OUTCL" \
@@ -182,7 +183,9 @@ if [ -n "$CLASSLIB" ] && [ -f "$HERE/src-classlib/TJSBufferHelper.java" ]; then
       org/teavm/classlib/java/util/stream/impl/TSimpleStreamImpl.class \
       $(find org/teavm/classlib/java/util/stream/impl -name 'TSimpleStreamImpl$*.class') \
       org/teavm/classlib/java/util/zip/TZipFile.class \
-      $(find org/teavm/classlib/java/util/zip -name 'TZipFile$*.class') )
+      $(find org/teavm/classlib/java/util/zip -name 'TZipFile$*.class') \
+      org/teavm/classlib/java/lang/TSystem.class \
+      $(find org/teavm/classlib/java/lang -name 'TSystem$*.class') )
   echo "[patch] wrote $OUTCL (classlib overrides for the program classpath):"
   jar tf "$OUTCL" | grep -E 'TJSBufferHelper|TByteBufferImpl|TSimpleStreamImpl|TZipFile'
   URIOUT="$HERE/uri-classlib-override.jar"
