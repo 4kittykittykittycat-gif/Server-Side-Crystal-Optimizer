@@ -1,0 +1,86 @@
+[single-html] Reusing source-fresh precise classes.wasm (115,563,122 bytes)
+[single-html] Reusing source-fresh precise mesh-worker.wasm (7,484 bytes)
+[single-html] Reusing source-fresh precise server-worker.wasm (47,899,477 bytes)
+[single-html] ./gradlew :target_lwjgl_desktop:buildAssetsEPK --console=plain --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs=-Xmx4096m -Xss4m -XX:MaxMetaspaceSize=768m -XX:+UseG1GC
+[memory-cap] limit=6144 MiB metric=rss command=./gradlew
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/home/runner/.gradle/wrapper/dists/gradle-9.6.1-bin/4ticwg1pgcbps2hj28r8so764/gradle-9.6.1/lib/native-platform-0.22-milestone-29.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :platform:compileJava UP-TO-DATE
+> Task :platform:processResources NO-SOURCE
+> Task :platform:classes UP-TO-DATE
+> Task :platform:jar UP-TO-DATE
+> Task :game:compileJava UP-TO-DATE
+> Task :game:processResources UP-TO-DATE
+> Task :game:classes UP-TO-DATE
+> Task :game:jar UP-TO-DATE
+> Task :platform-lwjgl:compileJava UP-TO-DATE
+> Task :platform-lwjgl:processResources NO-SOURCE
+> Task :platform-lwjgl:classes UP-TO-DATE
+> Task :platform-lwjgl:jar UP-TO-DATE
+> Task :target_lwjgl_desktop:compileJava UP-TO-DATE
+> Task :target_lwjgl_desktop:processResources NO-SOURCE
+> Task :target_lwjgl_desktop:classes UP-TO-DATE
+
+> Task :target_lwjgl_desktop:buildAssetsEPK
+packed 22121 files (21819 kB) -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_lwjgl_desktop/build/epk/assets.epk (10171 kB)
+verify OK: 22121 entries round-tripped with exact membership
+excluded 6 web-unreachable assets (2268 bytes): [assets/minecraft/textures/gui/sprites/icon/new_realm.png, assets/minecraft/textures/gui/sprites/realm_status/closed.png, assets/minecraft/textures/gui/sprites/realm_status/expired.png, assets/minecraft/textures/gui/sprites/realm_status/expires_soon.png, assets/minecraft/textures/gui/sprites/realm_status/expires_soon.png.mcmeta, assets/minecraft/textures/gui/sprites/realm_status/open.png]
+
+BUILD SUCCESSFUL in 15s
+9 actionable tasks: 1 executed, 8 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
+[memory-cap] peak child-tree RSS=1074 MiB
+[memory-cap] wall time=15.6 s
+[single-html] Installed source-matched assets.epk (10,415,451 bytes)
+[single-html] bash wasm-toolchain/deploy_wasm_web.sh
+[memory-cap] limit=6144 MiB metric=rss command=bash
+[deploy_wasm_web] deployed -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/web
+[deploy_wasm_web] build id: 1383f9ae751b9b09
+total 156
+drwxr-xr-x 3 runner runner  4096 Dec 20 06:43 .
+drwxr-xr-x 7 runner runner  4096 Dec 20 06:43 ..
+lrwxrwxrwx 1 runner runner   111 Dec 20 06:43 assets.epk -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm/build/web/assets.epk
+lrwxrwxrwx 1 runner runner   141 Dec 20 06:43 classes.wasm -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc/classes.wasm
+-rw-r--r-- 1 runner runner 13984 Dec 20 06:43 classes.wasm-runtime.js
+-rw-r--r-- 1 runner runner 11851 Dec 20 06:43 favicon.png
+-rw-r--r-- 1 runner runner 86488 Dec 20 06:43 index.html
+drwxr-xr-x 2 runner runner  4096 Dec 20 06:43 lang
+lrwxrwxrwx 1 runner runner   150 Dec 20 06:43 mesh-worker.wasm -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_mesh/build/generated/teavm/wasm-gc/mesh-worker.wasm
+lrwxrwxrwx 1 runner runner   154 Dec 20 06:43 server-worker.wasm -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc_server/build/generated/teavm/wasm-gc/server-worker.wasm
+lrwxrwxrwx 1 runner runner   111 Dec 20 06:43 sounds.epk -> /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm/build/web/sounds.epk
+-rw-r--r-- 1 runner runner  5265 Dec 20 06:43 worker-bootstrap.js
+[memory-cap] peak child-tree RSS=26 MiB
+[memory-cap] wall time=0.2 s
+[single-html] bash wasm-toolchain/precompress-web.sh
+[memory-cap] limit=6144 MiB metric=rss command=bash
+[precompress] q4 mesh-worker.wasm: 7484 -> 3672 bytes, 0.06s
+[precompress] q4 assets.epk: 10415451 -> 10415464 bytes, 0.16s
+[precompress] q4 sounds.epk: 71678574 -> 71678695 bytes, 0.93s
+[precompress] q4 classes.wasm-runtime.js: 13984 -> 4941 bytes, 0.00s
+[precompress] q4 server-worker.wasm: 47899477 -> 11771895 bytes, 1.48s
+[precompress] q4 classes.wasm: 115563122 -> 22760443 bytes, 2.40s
+[precompress] 6 files, 3 jobs, 2.53s total
+[memory-cap] peak child-tree RSS=796 MiB
+[memory-cap] wall time=2.6 s
+[single-html] Reusing content-verified q4 classes.wasm.br
+[single-html] Reusing content-verified q4 mesh-worker.wasm.br
+[single-html] Reusing content-verified q4 server-worker.wasm.br
+[single-html] size breakdown:
+  Wasm raw:        115,563,122 B
+  Wasm Brotli:     22,760,443 B
+  Mesh Wasm raw:   7,484 B
+  Mesh Wasm Brotli:3,672 B
+  Server Wasm raw: 47,899,477 B
+  Server Wasm Br:  11,771,895 B
+  assets.epk:      10,415,451 B
+  sounds.epk:      71,678,574 B
+  music.epk:       0 B (omitted by --without-music)
+  output HTML:     155,967,398 B (155.97 MB)
+[single-html] wrote /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/out/eaglercraft-26.4-beta.html
+[music-pack] wrote /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/eaglercraft-26.2-optional-music.zip
+[music-pack] 93 unchanged OGG files, 294,895,383 bytes
