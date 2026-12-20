@@ -525,7 +525,13 @@ public class PlatformInput {
 				// the single committed-text stream for both Latin and IME input.
 				if(touchKeyboardField != null && touchKeyboardField == evt.getTarget()
 						&& isTextProducingKeyboardEvent(evt)) {
-					return;
+					if(isMouseGrabbed()) {
+						// Safety net: the game has the mouse (no text widget can be open), so a
+						// leftover text field must not swallow movement keys.
+						touchCloseDeviceKeyboard();
+					}else {
+						return;
+					}
 				}
 				evt.preventDefault();
 				evt.stopPropagation();

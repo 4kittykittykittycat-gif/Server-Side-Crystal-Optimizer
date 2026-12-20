@@ -67,6 +67,7 @@ public class TextInputManager {
          }
 
          this.textInputEnabled = true;
+         eaglerSetBrowserTextInput(true);
          SDLKeyboard.SDL_StartTextInput(this.window.handle());
          SDLKeyboard.SDL_ClearComposition(this.window.handle());
       }
@@ -82,8 +83,22 @@ public class TextInputManager {
       this.owner = null;
       if (this.textInputEnabled) {
          this.textInputEnabled = false;
+         eaglerSetBrowserTextInput(false);
          SDLKeyboard.SDL_StopTextInput(this.window.handle());
       }
+   }
+
+   // Eagler: the browser's hidden text field follows the same owner-tracked state as SDL text
+   // input. It used to follow raw focus events, so closing chat (which stops text input on the
+   // screen change without an unfocus event) left the field focused and it swallowed WASD.
+   private static void eaglerSetBrowserTextInput(final boolean active) {
+      if (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isBrowserRuntime()) {
+         net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.setTextInputActive(active);
+      }
+   }
+
+   public boolean isTextInputEnabled() {
+      return this.textInputEnabled;
    }
 
    public void onTextInputFocusChange(final Object owner, final boolean focused) {

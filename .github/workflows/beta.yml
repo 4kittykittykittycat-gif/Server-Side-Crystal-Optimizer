@@ -9,6 +9,15 @@ name: Browser beta (26.4)
 
 on:
   workflow_dispatch:
+    inputs:
+      precise_client:
+        description: "Link the client with TeaVM FULL optimisation"
+        required: false
+        default: "false"
+      keep_names:
+        description: "Keep Java names in the wasm (debug stacks)"
+        required: false
+        default: "false"
   push:
     branches: [main]
     paths-ignore: ["PORTING.md", "README.md", "ci/**", ".github/workflows/beta-package.yml", ".github/workflows/beta.yml"]
@@ -58,7 +67,9 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.daemon=false -Xmx1g"
           EAGLER_LINK_HEAP_MIB: "9216"
           EAGLER_SERVER_LINK_HEAP_MIB: "8192"
+          BETA_PRECISE_CLIENT: ${{ github.event.inputs.precise_client || 'false' }}
         run: |
+          if [ "${{ github.event.inputs.keep_names }}" = "true" ]; then export EAGLER_KEEP_NAMES=1; fi
           chmod +x gradlew
           npm install --no-audit --no-fund
           push_log() {

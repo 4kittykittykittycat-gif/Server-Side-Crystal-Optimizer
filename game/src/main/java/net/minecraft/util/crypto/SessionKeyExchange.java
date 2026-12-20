@@ -41,9 +41,8 @@ public class SessionKeyExchange {
    }
 
    public static KeyPair createKeyPair(final SecureRandom random) {
-      // Eagler 26.4: X25519/HKDF session encryption is not available in the browser. Eaglercraft
-      // connections are offline-mode (relay/WebSocket transports), so no exchange ever runs.
-      throw new UnsupportedOperationException("XDH session keys are unsupported in the browser");
+      // Eagler 26.4: the browser has no JCA XDH provider; X25519 is done in plain Java.
+      return net.lax1dude.eaglercraft.v1_8.crypto.EaglerX25519.generateKeyPair(random);
    }
 
    public SessionCommonInfo commonInfo() {
@@ -55,7 +54,24 @@ public class SessionKeyExchange {
    }
 
    public SessionKeys createSessionKeys(final PublicPeerInfo peerInfo) {
-      throw new UnsupportedOperationException("XDH session keys are unsupported in the browser");
+      // Same derivation as vanilla (X25519 shared secret, HKDF-SHA256 with the session salt
+      // followed by SALT, four labelled expansions), using the plain-Java primitives.
+      PublicPeerInfo ownInfo = new PublicPeerInfo(this.ownKeyPair.getPublic(), this.ownName);
+      PublicPeerInfo peerAInfo = this.pickA(ownInfo, peerInfo);
+      PublicPeerInfo peerBInfo = this.pickB(ownInfo, peerInfo);
+      String connectionParams = this.connectionParams(peerAInfo, peerBInfo);
+      String authParams = this.authParams(peerAInfo, peerBInfo);
+      byte[] sharedSecret = net.lax1dude.eaglercraft.v1_8.crypto.EaglerX25519.agree(this.ownKeyPair.getPrivate(), peerInfo.publicKey());
+      byte[] salt = Bytes.concat(Longs.toByteArray(this.commonInfo.salt()), SALT);
+      SecretKey aToB = new javax.crypto.spec.SecretKeySpec(net.lax1dude.eaglercraft.v1_8.crypto.EaglerHmacSha256.hkdf(
+         sharedSecret, salt, ("a_to_b;" + connectionParams).getBytes(StandardCharsets.UTF_8), 16), "AES");
+      SecretKey bToA = new javax.crypto.spec.SecretKeySpec(net.lax1dude.eaglercraft.v1_8.crypto.EaglerHmacSha256.hkdf(
+         sharedSecret, salt, ("b_to_a;" + connectionParams).getBytes(StandardCharsets.UTF_8), 16), "AES");
+      SecretKey authSignatureKey = new javax.crypto.spec.SecretKeySpec(net.lax1dude.eaglercraft.v1_8.crypto.EaglerHmacSha256.hkdf(
+         sharedSecret, salt, ("authenticate;" + authParams).getBytes(StandardCharsets.UTF_8), 32), "HmacSHA256");
+      SecretKey integritySignatureKey = new javax.crypto.spec.SecretKeySpec(net.lax1dude.eaglercraft.v1_8.crypto.EaglerHmacSha256.hkdf(
+         sharedSecret, salt, ("verify;" + authParams).getBytes(StandardCharsets.UTF_8), 32), "HmacSHA256");
+      return new SessionKeys(this.commonInfo, peerAInfo, peerBInfo, aToB, bToA, authSignatureKey, integritySignatureKey);
    }
 
    private String connectionParams(final PublicPeerInfo peerA, final PublicPeerInfo peerB) {

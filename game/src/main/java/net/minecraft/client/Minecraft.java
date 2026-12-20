@@ -3399,7 +3399,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
    public void onTextInputFocusChange(final GuiEventListener element, final boolean isFocused) {
       this.textInputManager.onTextInputFocusChange(element, isFocused);
       if (net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isBrowserRuntime()) {
-         net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.setTextInputActive(isFocused);
          if (net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.isTouchClient()) {
             if (isFocused && element instanceof net.minecraft.client.gui.components.AbstractWidget widget) {
                int scale = this.window.getGuiScale();
