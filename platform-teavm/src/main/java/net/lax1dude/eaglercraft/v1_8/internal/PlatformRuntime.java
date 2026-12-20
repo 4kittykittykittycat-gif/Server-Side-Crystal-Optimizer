@@ -329,11 +329,11 @@ public class PlatformRuntime {
 	/**
 	 * Phase 3.3a: acquire a WebGL 2.0 rendering context on the main game canvas
 	 * with the attributes the recon prescribes (self-test §5 / work item 5):
-	 * antialias off, depth on, alpha off, high-performance. Returns null if the
+	 * antialias off, no depth buffer (the game renders into its own targets; the canvas only receives the final blit), alpha off, high-performance. Returns null if the
 	 * browser cannot provide a WebGL2 context. This is the ONLY GL piece wired in
 	 * 3.3a; backend selection + WebGLBackBuffer are 3.3b.
 	 */
-	@JSBody(params = { "canvas" }, script = "try { var gl = canvas.getContext(\"webgl2\", { antialias: false, depth: true, "
+	@JSBody(params = { "canvas" }, script = "try { var gl = canvas.getContext(\"webgl2\", { antialias: false, depth: false, "
 			+ "alpha: false, powerPreference: \"high-performance\", premultipliedAlpha: false, "
 			+ "preserveDrawingBuffer: false, stencil: false });"
 			+ " if (gl && !canvas.__eaglerLostHook) { canvas.__eaglerLostHook = true;"
