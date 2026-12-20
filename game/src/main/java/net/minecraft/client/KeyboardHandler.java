@@ -642,6 +642,14 @@ public class KeyboardHandler {
     */
    private boolean eaglerInputHooked;
 
+   /** Screens whose Escape always lands back in the game (no parent screen to return to). */
+   private static boolean eaglerEscapeReturnsToGame(final net.minecraft.client.gui.screens.Screen screen) {
+      return screen instanceof net.minecraft.client.gui.screens.PauseScreen
+         || screen instanceof net.minecraft.client.gui.screens.ChatScreen
+         || screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+         || screen instanceof net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+   }
+
    public void eaglerPumpEvents() {
       final long handle = this.minecraft.getWindow().handle();
       if (!this.eaglerInputHooked) {
@@ -649,9 +657,19 @@ public class KeyboardHandler {
          // Repeats always flow; screens gate them internally.
          net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardEnableRepeatEvents(true);
          // Escape must request Pointer Lock changes synchronously from the trusted DOM keydown.
-         net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.setTrustedEscapeHandler(hostMods ->
-            this.keyPress(handle, 1, new KeyEvent(InputConstants.KEY_ESCAPE, 27,
-               net.lax1dude.eaglercraft.v1_8.minecraft.SdlInputMap.modifiers(hostMods), false)));
+         // The handler runs inside the native keydown (not on a game fiber). Only the pointer-lock
+         // request may happen there; the key itself is queued for the game loop, because closing a
+         // screen can save options/worlds through IndexedDB, and an async storage call made from
+         // a DOM event handler corrupted the TeaVM fiber state and froze the whole game.
+         net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.setTrustedEscapeHandler(hostMods -> {
+            net.minecraft.client.gui.screens.Screen current = this.minecraft.gui.screen();
+            if (current != null && this.minecraft.level != null && current.shouldCloseOnEsc() && eaglerEscapeReturnsToGame(current)) {
+               net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.mouseSetGrabbed(true);
+            }
+
+            final KeyEvent escape = new KeyEvent(InputConstants.KEY_ESCAPE, 27, net.lax1dude.eaglercraft.v1_8.minecraft.SdlInputMap.modifiers(hostMods), false);
+            this.minecraft.schedule(this.minecraft.wrapRunnable(() -> this.keyPress(handle, 1, escape)));
+         });
       }
       while (net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardNext()) {
          final boolean pressed = net.lax1dude.eaglercraft.v1_8.internal.PlatformInput.keyboardGetEventKeyState();

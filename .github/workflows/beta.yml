@@ -13,7 +13,7 @@ on:
       precise_client:
         description: "Link the client with TeaVM FULL optimisation"
         required: false
-        default: "false"
+        default: "true"
       keep_names:
         description: "Keep Java names in the wasm (debug stacks)"
         required: false
@@ -72,7 +72,7 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.daemon=false -Xmx1g"
           EAGLER_LINK_HEAP_MIB: "9216"
           EAGLER_SERVER_LINK_HEAP_MIB: "8192"
-          BETA_PRECISE_CLIENT: ${{ github.event.inputs.precise_client || 'false' }}
+          BETA_PRECISE_CLIENT: ${{ github.event.inputs.precise_client || 'true' }}
         run: |
           if [ "${{ github.event.inputs.keep_names }}" = "true" ]; then export EAGLER_KEEP_NAMES=1; fi
           chmod +x gradlew

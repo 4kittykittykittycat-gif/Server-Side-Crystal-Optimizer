@@ -560,10 +560,42 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
       BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
       this.eaglerAmbientPerBiome.clear();
+      this.eaglerUniformAmbient = !this.eaglerAmbientBiomeNear(xt, yt, zt);
+      this.eaglerUniformAmbientValue = null;
       for (int i = 0; i < 667; i++) {
          this.doAnimateTick(xt, yt, zt, 16, animateRandom, markerParticleTarget, pos);
          this.doAnimateTick(xt, yt, zt, 32, animateRandom, markerParticleTarget, pos);
       }
+   }
+
+   // Eagler: when no biome within reach of this animateTick modifies AMBIENT_PARTICLES, every
+   // position yields the same list, so the 1334 per-tick biome lookups can be skipped.
+   private boolean eaglerUniformAmbient;
+   private @Nullable List<AmbientParticle> eaglerUniformAmbientValue;
+
+   private boolean eaglerAmbientBiomeNear(final int xt, final int yt, final int zt) {
+      int minSection = this.getMinSectionY();
+      int maxSection = this.getMaxSectionY();
+      int sy0 = Math.max(minSection, Math.min(maxSection, (yt - 40) >> 4));
+      int sy1 = Math.max(minSection, Math.min(maxSection, (yt + 40) >> 4));
+      for (int cx = (xt - 40) >> 4; cx <= (xt + 40) >> 4; cx++) {
+         for (int cz = (zt - 40) >> 4; cz <= (zt + 40) >> 4; cz++) {
+            LevelChunk chunk = this.getChunkSource().getChunk(cx, cz, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false);
+            if (chunk == null || chunk instanceof net.minecraft.world.level.chunk.EmptyLevelChunk) {
+               return true;
+            }
+
+            for (int sy = sy0; sy <= sy1; sy++) {
+               if (chunk.getSection(chunk.getSectionIndexFromSectionY(sy))
+                  .getBiomes()
+                  .maybeHas(biome -> biome.value().getAttributes().contains(EnvironmentAttributes.AMBIENT_PARTICLES))) {
+                  return true;
+               }
+            }
+         }
+      }
+
+      return false;
    }
 
    private @Nullable Block getMarkerParticleTarget() {
@@ -593,7 +625,9 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
       pos.set(x, y, z);
       BlockState state = this.getBlockState(pos);
       state.getBlock().animateTick(state, this, pos, animateRandom);
-      FluidState fluidState = this.getFluidState(pos);
+      // Eagler: same value as this.getFluidState(pos) (chunk fluid = block state's fluid; out of
+      // bounds is void air, whose fluid is empty) without a second chunk lookup.
+      FluidState fluidState = state.getFluidState();
       if (!fluidState.isEmpty()) {
          fluidState.animateTick(this, pos, animateRandom);
          ParticleOptions dripParticle = fluidState.getDripParticle();
@@ -609,9 +643,17 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
       }
 
       if (!state.isCollisionShapeFullBlock(this, pos)) {
-         List<AmbientParticle> ambientParticles = this.environmentAttributes() instanceof net.minecraft.world.attribute.EnvironmentAttributeSystem system
-            ? system.eaglerGetValuePerBiome(EnvironmentAttributes.AMBIENT_PARTICLES, pos, this.eaglerAmbientPerBiome)
-            : this.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, pos);
+         List<AmbientParticle> ambientParticles;
+         if (this.eaglerUniformAmbient && this.eaglerUniformAmbientValue != null) {
+            ambientParticles = this.eaglerUniformAmbientValue;
+         } else {
+            ambientParticles = this.environmentAttributes() instanceof net.minecraft.world.attribute.EnvironmentAttributeSystem system
+               ? system.eaglerGetValuePerBiome(EnvironmentAttributes.AMBIENT_PARTICLES, pos, this.eaglerAmbientPerBiome)
+               : this.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, pos);
+            if (this.eaglerUniformAmbient) {
+               this.eaglerUniformAmbientValue = ambientParticles;
+            }
+         }
          for (AmbientParticle particle : ambientParticles) {
             if (particle.canSpawn(this.random)) {
                this.addParticle(
