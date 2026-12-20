@@ -96,7 +96,7 @@ public class EaglerIntegratedServerStartupScreen extends Screen {
 
 	@Override
 	public void extractBackground(final net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-		// 26.4 U3: same background as every other menu (title panorama + blur + menu texture).
+		// 26.4 U4: same background as every other menu (title panorama + blur + menu texture).
 		super.extractBackground(graphics);
 	}
 }
