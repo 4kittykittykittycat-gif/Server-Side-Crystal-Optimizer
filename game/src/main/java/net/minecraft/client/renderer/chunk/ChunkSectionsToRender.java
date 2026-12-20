@@ -181,7 +181,7 @@ public abstract class ChunkSectionsToRender {
          );
 
          for (ChunkSectionsToRender.DrawSeparateDrawGroup drawGroup : this.drawGroupsPerLayer.get(layer)) {
-            if (!drawGroup.draws.isEmpty()) {
+            if (!drawGroup.draws.isEmpty() || (drawGroup.eaglerGroup() != null && drawGroup.eaglerGroup().counts.length > 0)) {
                renderPass.setUniform("TerrainVertexBuffer", drawGroup.vertexBuffer);
                IndexType indexType = drawGroup.indexType() == null ? defaultIndexType : drawGroup.indexType();
                renderPass.setIndexBuffer(drawGroup.indexBuffer() == null ? defaultIndexBuffer : drawGroup.indexBuffer().buffer(), indexType);

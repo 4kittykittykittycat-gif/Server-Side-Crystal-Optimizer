@@ -948,7 +948,7 @@ public class LevelRenderer implements AutoCloseable {
                eaglerGroup = new net.lax1dude.eaglercraft.v1_8.render.EaglerTerrainMultiDraw.Group(first, counts, firstIndices, 0, true);
             }
 
-            for (DynamicGpuData.IndexedDraw draw : sortedDraws) {
+            for (DynamicGpuData.IndexedDraw draw : eaglerGroup != null ? List.<DynamicGpuData.IndexedDraw>of() : sortedDraws) {
                int sectionInfoDataIndex = draw.baseInstance();
                destDraws.add(
                   new RenderPass.Draw<>(
@@ -966,7 +966,10 @@ public class LevelRenderer implements AutoCloseable {
       }
 
       GpuBufferSlice terrainTransformUbo = RenderSystem.getDynamicUniforms().writeTerrainTransform(modelViewMatrix, textureAtlasWidth, textureAtlasHeight);
-      GpuBufferSlice[] chunkSectionInfos = RenderSystem.getDynamicUniforms().writeChunkSections(sectionInfos.toArray(new DynamicGpuData.ChunkSectionInfo[0]));
+      // Eagler: the batched path uploads its own section buffer; skip the per-section UBO copy.
+      GpuBufferSlice[] chunkSectionInfos = eaglerFrame != null
+         ? new GpuBufferSlice[0]
+         : RenderSystem.getDynamicUniforms().writeChunkSections(sectionInfos.toArray(new DynamicGpuData.ChunkSectionInfo[0]));
       RenderSystem.AutoStorageIndexBuffer autoIndices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
       if (largestIndexCount != 0) {
          autoIndices.requestIndexCount(largestIndexCount);
