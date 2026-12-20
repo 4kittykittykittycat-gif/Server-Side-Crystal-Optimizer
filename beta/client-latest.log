@@ -45,7 +45,7 @@ EAGLER_STANDALONE_CLASSPATHS={"tool":["/home/runner/work/Server-Side-Crystal-Opt
 
 [Incubating] Problems report is available at: file:///home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 2m 21s
+BUILD SUCCESSFUL in 1m 39s
 13 actionable tasks: 13 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
 WARNING: A restricted method in java.lang.System has been called
@@ -94,9 +94,9 @@ Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 [standalone-client-link] content cache MISS (receipt/output unavailable: ENOENT)
 [standalone-client-link] javac -cp /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/teavm-eagler-patch/teavm-core-0.13.1-eagler.jar:/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/teavm-eagler-patch/teavm-jso-impl-0.13.1-eagler.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-gradle-plugin/0.13.1/73e1559947be72c69baaa0bffc55aff45c6a911a/teavm-gradle-plugin-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-tooling/0.13.1/350a42a84851087a1896bd6ef4608bff6d07fe7e/teavm-tooling-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-core/0.13.1/6e57a36241f4eab12e892a5b3496d01d7cb751d4/teavm-core-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-jso-impl/0.13.1/e790b4598465b0008078ff2790cceafe280e4654/teavm-jso-impl-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-jso-apis/0.13.1/4ba2e03d62d0029b669876b4f5aafe4e184998fe/teavm-jso-apis-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-interop/0.13.1/73e85dd04c2b27bae0301add1729d50434fc5ea/teavm-interop-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-metaprogramming-api/0.13.1/28677e191c11ede110ad1748a052cd18a25b5d/teavm-metaprogramming-api-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-commons/0.13.1/20f0ca058ba290048d2a17e9f5014a2ec90539b0/teavm-relocated-libs-asm-commons-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-util/0.13.1/e0cc59407083aa266185f9c5c4f59d5a04c1d6b7/teavm-relocated-libs-asm-util-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-hppc/0.13.1/d7b3043e84b9202a5f252df6322271a30de3a5a3/teavm-relocated-libs-hppc-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-rhino/0.13.1/c6b7703825bcae8794359e8f1cbe342816116762/teavm-relocated-libs-rhino-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-jso/0.13.1/302ac974df830ff778d80d89293ba675174eb6f5/teavm-jso-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-analysis/0.13.1/65ac69292aa28307f73a61c149da3f877ba5426b/teavm-relocated-libs-asm-analysis-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-tree/0.13.1/d709372e6eb5f80877b7f505f1f02a916af6b1cb/teavm-relocated-libs-asm-tree-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm/0.13.1/f746b39e4d2db6e5dac979cba0b630fc358770a1/teavm-relocated-libs-asm-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-wasm-gc-deobfuscator/0.13.1/a051bbecce343f66a74739b0260abc03956ae83/teavm-wasm-gc-deobfuscator-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-commons-io/0.13.1/8aec42811000fabc73b2d097483a40b59248e299/teavm-relocated-libs-commons-io-0.13.1.jar -d /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/standalone-linker /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/StandaloneTeaVMLinker.java
-[standalone-client-link] /opt/hostedtoolcache/node/22.24.0/x64/bin/node /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/run-memory-capped.js --limit-mib 13312 --log-file /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/client-precise-link.log java -XX:+UnlockExperimentalVMOptions -XX:+UseCompactObjectHeaders -Xmx9216m -Xss2m -XX:MaxMetaspaceSize=256m -XX:+UseParallelGC -XX:ParallelGCThreads=4 -cp /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/standalone-linker:/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/teavm-eagler-patch/teavm-core-0.13.1-eagler.jar:/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/teavm-eagler-patch/teavm-jso-impl-0.13.1-eagler.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-gradle-plugin/0.13.1/73e1559947be72c69baaa0bffc55aff45c6a911a/teavm-gradle-plugin-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-tooling/0.13.1/350a42a84851087a1896bd6ef4608bff6d07fe7e/teavm-tooling-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-core/0.13.1/6e57a36241f4eab12e892a5b3496d01d7cb751d4/teavm-core-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-jso-impl/0.13.1/e790b4598465b0008078ff2790cceafe280e4654/teavm-jso-impl-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-jso-apis/0.13.1/4ba2e03d62d0029b669876b4f5aafe4e184998fe/teavm-jso-apis-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-interop/0.13.1/73e85dd04c2b27bae0301add1729d50434fc5ea/teavm-interop-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-metaprogramming-api/0.13.1/28677e191c11ede110ad1748a052cd18a25b5d/teavm-metaprogramming-api-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-commons/0.13.1/20f0ca058ba290048d2a17e9f5014a2ec90539b0/teavm-relocated-libs-asm-commons-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-util/0.13.1/e0cc59407083aa266185f9c5c4f59d5a04c1d6b7/teavm-relocated-libs-asm-util-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-hppc/0.13.1/d7b3043e84b9202a5f252df6322271a30de3a5a3/teavm-relocated-libs-hppc-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-rhino/0.13.1/c6b7703825bcae8794359e8f1cbe342816116762/teavm-relocated-libs-rhino-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-jso/0.13.1/302ac974df830ff778d80d89293ba675174eb6f5/teavm-jso-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-analysis/0.13.1/65ac69292aa28307f73a61c149da3f877ba5426b/teavm-relocated-libs-asm-analysis-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-tree/0.13.1/d709372e6eb5f80877b7f505f1f02a916af6b1cb/teavm-relocated-libs-asm-tree-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm/0.13.1/f746b39e4d2db6e5dac979cba0b630fc358770a1/teavm-relocated-libs-asm-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-wasm-gc-deobfuscator/0.13.1/a051bbecce343f66a74739b0260abc03956ae83/teavm-wasm-gc-deobfuscator-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-commons-io/0.13.1/8aec42811000fabc73b2d097483a40b59248e299/teavm-relocated-libs-commons-io-0.13.1.jar StandaloneTeaVMLinker /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/client-program.classpath net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc-standalone classes.wasm FULL true
+[standalone-client-link] /opt/hostedtoolcache/node/22.24.0/x64/bin/node /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/run-memory-capped.js --limit-mib 13312 --log-file /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/client-precise-link.log java -XX:+UnlockExperimentalVMOptions -XX:+UseCompactObjectHeaders -Xmx9216m -Xss2m -XX:MaxMetaspaceSize=256m -XX:+UseParallelGC -XX:ParallelGCThreads=4 -cp /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/standalone-linker:/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/teavm-eagler-patch/teavm-core-0.13.1-eagler.jar:/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/teavm-eagler-patch/teavm-jso-impl-0.13.1-eagler.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-gradle-plugin/0.13.1/73e1559947be72c69baaa0bffc55aff45c6a911a/teavm-gradle-plugin-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-tooling/0.13.1/350a42a84851087a1896bd6ef4608bff6d07fe7e/teavm-tooling-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-core/0.13.1/6e57a36241f4eab12e892a5b3496d01d7cb751d4/teavm-core-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-jso-impl/0.13.1/e790b4598465b0008078ff2790cceafe280e4654/teavm-jso-impl-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-jso-apis/0.13.1/4ba2e03d62d0029b669876b4f5aafe4e184998fe/teavm-jso-apis-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-interop/0.13.1/73e85dd04c2b27bae0301add1729d50434fc5ea/teavm-interop-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-metaprogramming-api/0.13.1/28677e191c11ede110ad1748a052cd18a25b5d/teavm-metaprogramming-api-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-commons/0.13.1/20f0ca058ba290048d2a17e9f5014a2ec90539b0/teavm-relocated-libs-asm-commons-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-util/0.13.1/e0cc59407083aa266185f9c5c4f59d5a04c1d6b7/teavm-relocated-libs-asm-util-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-hppc/0.13.1/d7b3043e84b9202a5f252df6322271a30de3a5a3/teavm-relocated-libs-hppc-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-rhino/0.13.1/c6b7703825bcae8794359e8f1cbe342816116762/teavm-relocated-libs-rhino-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-jso/0.13.1/302ac974df830ff778d80d89293ba675174eb6f5/teavm-jso-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-analysis/0.13.1/65ac69292aa28307f73a61c149da3f877ba5426b/teavm-relocated-libs-asm-analysis-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm-tree/0.13.1/d709372e6eb5f80877b7f505f1f02a916af6b1cb/teavm-relocated-libs-asm-tree-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-asm/0.13.1/f746b39e4d2db6e5dac979cba0b630fc358770a1/teavm-relocated-libs-asm-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-wasm-gc-deobfuscator/0.13.1/a051bbecce343f66a74739b0260abc03956ae83/teavm-wasm-gc-deobfuscator-0.13.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.teavm/teavm-relocated-libs-commons-io/0.13.1/8aec42811000fabc73b2d097483a40b59248e299/teavm-relocated-libs-commons-io-0.13.1.jar StandaloneTeaVMLinker /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/generated/client-program.classpath net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass /home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc-standalone classes.wasm FULL false
 [memory-cap] limit=13312 MiB metric=rss command=java
-[standalone-teavm] requestedOptimization=FULL effectiveOptimization=FULL dependencyAnalysis=precise strict=true obfuscated=true
+[standalone-teavm] requestedOptimization=FULL effectiveOptimization=FULL dependencyAnalysis=precise strict=true obfuscated=false
 INFO: Running TeaVM
 [standalone-teavm] phase=DEPENDENCY_ANALYSIS workItems=0
 EAGLER_UNSUPPORTED_STRIP java.util.Date.toString (removed @UnsupportedOn)
@@ -105,8 +105,8 @@ EAGLER_WASMGC_PHANTOM_ROOT java.nio.ShortBuffer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.nio.LongBuffer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.nio.DoubleBuffer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.time.OffsetDateTime classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.util.debug.DebugValueSource$Registration classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.level.ServerEntity classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.util.debug.DebugValueSource$Registration classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT org.teavm.platform.PlatformClass classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT org.teavm.platform.PlatformObject classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.lang.annotation.RetentionPolicy classReader=false parent=n/a
@@ -115,8 +115,6 @@ EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutputStream classReader=false parent=n
 EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectOutput classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.io.ObjectInput classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.FloatPredicate classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.chunk.ChunkGeneratorStructureState classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.WatchEvent$Modifier classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT org.joml.AxisAngle4d classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT org.joml.Quaterniondc classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3dc classReader=false parent=n/a
@@ -125,7 +123,6 @@ EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4dc classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT org.joml.Quaterniond classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix4d classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix3d classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.blending.Blender classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2ObjectFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2LongFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.Long2ShortFunction classReader=false parent=n/a
@@ -155,16 +152,11 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.chars.Char2ReferenceFunction cl
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2ReferenceFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2ReferenceFunction classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoubleUnaryOperator classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.chunk.ProtoChunk classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.util.LongSummaryStatistics classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongPredicate classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.util.stream.IntStream$IntMapMultiConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoublePredicate classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT java.util.stream.LongStream$LongMapMultiConsumer classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.google.common.util.concurrent.AsyncFunction classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.google.common.util.concurrent.FutureCallback classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoubleUnaryOperator classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.chunk.ChunkGeneratorStructureState classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.nio.file.WatchEvent$Modifier classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.blending.Blender classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.Int2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2IntFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.Int2ShortFunction classReader=false parent=n/a
@@ -174,7 +166,15 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.chars.Char2IntFunction classRea
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.Int2FloatFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.Float2IntFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.Double2IntFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoublePredicate classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.google.common.util.concurrent.AsyncFunction classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.google.common.util.concurrent.FutureCallback classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.doubles.DoubleConsumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.chunk.ProtoChunk classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.util.LongSummaryStatistics classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.util.stream.IntStream$IntMapMultiConsumer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT java.util.stream.LongStream$LongMapMultiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.ints.IntObjectBiConsumer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.mojang.realmsclient.dto.RealmsServerList classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.mojang.realmsclient.dto.RealmsServer classReader=false parent=n/a
@@ -218,13 +218,12 @@ EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.material.condition
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.material.MaterialRuleContext classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.densityfunction.DensityFunction$CompileContext classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.densityfunction.DfRewriteRule classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableSetMultimap classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT com.google.common.base.Equivalence$Wrapper classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.material.FlowingFluid$SpreadContext classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Terminal classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Boxed classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT com.mojang.serialization.Decoder$Simple classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.biome.Climate$TargetPoint classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.google.common.collect.ImmutableSetMultimap classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT com.google.common.base.Equivalence$Wrapper classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.material.FlowingFluid$SpreadContext classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.dispenser.DispenseBehavior$DispenseResult classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.dispenser.BlockSource classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.item.crafting.PlacementInfo classReader=false parent=n/a
@@ -234,16 +233,17 @@ EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.densityfunction.De
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.chunk.CarvingMask classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.IpBanlistService$IpBan classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.BanlistService$UserBan classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.biome.Climate$TargetPoint classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.ClipBlockStateContext classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.biome.Climate$DistanceMetric classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.concurrent.ProgressivePromise classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.storage.PlayerDataStorage classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.longs.LongUnaryOperator classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT io.netty.channel.ChannelProgressivePromise classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.densityfunction.DensityBuffer classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.client.multiplayer.chat.LoggedChatEvent$Type classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.RegistrySetBuilder$PatchedRegistries classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.core.Cloner$Factory classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT io.netty.channel.ChannelProgressivePromise classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.client.multiplayer.chat.LoggedChatEvent$Type classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.densityfunction.DensityBuffer classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.densityfunction.op.upscale.Upscaler$AxisPlan classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.Boolean2ByteFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.Byte2BooleanFunction classReader=false parent=n/a
@@ -264,10 +264,10 @@ EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.Boolean2ReferenceFunct
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.objects.Reference2BooleanFunction classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.lax1dude.eaglercraft.v1_8.internal.vfs2.VFSIterator2 classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT org.joml.Vector2L classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2fc classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2dc classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.material.MaterialRules$DensityGetter classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.levelgen.synth.BlendedNoise$FbmSet classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2fc classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT org.joml.Matrix2dc classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.internalapi.MinecraftApi classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.server.jsonrpc.methods.ClientInfo classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT java.nio.channels.GatheringByteChannel classReader=false parent=n/a
@@ -288,8 +288,8 @@ EAGLER_WASMGC_PHANTOM_ROOT com.google.common.reflect.TypeParameter classReader=f
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.BytePredicate classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.world.level.chunk.status.WorldGenContext classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT net.minecraft.util.StaticCache2D classReader=false parent=n/a
-EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.ByteUnaryOperator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT io.netty.util.internal.IntegerHolder classReader=false parent=n/a
+EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.ByteUnaryOperator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.booleans.BooleanPredicate classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.bytes.ByteBinaryOperator classReader=false parent=n/a
 EAGLER_WASMGC_PHANTOM_ROOT it.unimi.dsi.fastutil.floats.FloatBinaryOperator classReader=false parent=n/a
@@ -349,7 +349,7 @@ EAGLER_WASMGC_PHANTOM_CATCH runtime-instanceof (non-native) for catch type java.
 EAGLER_SPLIT: SKIP net.minecraft.world.item.Items::<clinit> nodes=69479 stmts=4 (has 16 locals)
 EAGLER_SPLIT: SKIP net.minecraft.world.level.block.Blocks::<clinit> nodes=74023 stmts=4 (has 8 locals)
 EAGLER_SPLIT: SKIP net.minecraft.sounds.SoundEvents::<clinit> nodes=27154 stmts=4 (has 4 locals)
-EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=1099930 stmts=19895 -> 109 sub-functions
+EAGLER_SPLIT: SPLIT @teavm.initReflection nodes=1100173 stmts=19899 -> 109 sub-functions
 EAGLER_SPLIT: SKIP net.minecraft.world.entity.EntityTypes::<clinit> nodes=21161 stmts=4 (has 10 locals)
 EAGLER_SPLIT: SKIP net.minecraft.client.animation.definitions.CopperGolemAnimation::<clinit> nodes=24543 stmts=4 (has 13 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap3_1 nodes=53457 stmts=4 (has 8 locals)
@@ -358,14 +358,14 @@ EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap6 n
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrap8 nodes=48954 stmts=4 (has 9 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapA nodes=38198 stmts=4 (has 7 locals)
 EAGLER_SPLIT: SKIP net.minecraft.util.datafix.fixes.BlockStateData::bootstrapC nodes=24576 stmts=4 (has 8 locals)
-EAGLER_SPLIT: SPLIT teavm@initializer nodes=975020 stmts=280586 -> 98 sub-functions
+EAGLER_SPLIT: SPLIT teavm@initializer nodes=975236 stmts=280635 -> 98 sub-functions
 INFO: Output file successfully built
-INFO: Classes compiled: 38589
-INFO: Methods compiled: 217790
-[memory-cap] peak child-tree RSS=9814 MiB
-[memory-cap] wall time=2504.8 s
-[standalone-client-link] verified content receipt written key=ca97e531f8e610ff772858f9f0b7227eb53399964e8d4e60664af4614117920f
+INFO: Classes compiled: 38596
+INFO: Methods compiled: 217840
+[memory-cap] peak child-tree RSS=9794 MiB
+[memory-cap] wall time=1609.9 s
+[standalone-client-link] verified content receipt written key=e3a5becb073748b6dd90aa8a54886c491483cdbb0790adfe691941f737495a82
 [standalone-client-link] runtime=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc/classes.wasm-runtime.js bytes=13984 sha256=1e80092312d7bfe6efa74f8bb372d5521bc0549dcfbf384f25a145261a80d124 source=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/wasm-toolchain/teavm-eagler-patch/teavm-core-0.13.1-eagler.jar
 [standalone-client-link] artifact=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc-standalone/classes.wasm
-[standalone-client-link] bytes=115489738 sha256=2c99b80995ad81bdce3fa3dd33e02262f1463459da796767817b5343a903ad65
+[standalone-client-link] bytes=156727100 sha256=67fa96e5fd0aa9b197de2563f65229b2fc7a29bc0bff86aea20fcad4e9adc936
 [standalone-client-link] installed=/home/runner/work/Server-Side-Crystal-Optimizer/Server-Side-Crystal-Optimizer/target_teavm_wasm_gc/build/generated/teavm/wasm-gc/classes.wasm
