@@ -47,12 +47,22 @@ public class WebGL2Texture extends com.mojang.renderpearl.backend.common.BaseGpu
 		return this.id;
 	}
 
+	/** Eagler: lets the command encoder drop pooled framebuffers that reference this texture. */
+	static java.util.function.Consumer<WebGL2Texture> eaglerOnDelete;
+
+	private void eaglerDelete() {
+		if (eaglerOnDelete != null) {
+			eaglerOnDelete.accept(this);
+		}
+		this.gl.deleteTexture(this.id);
+	}
+
 	@Override
 	public void close() {
 		if (!this.closed) {
 			this.closed = true;
 			if (this.views == 0) {
-				this.gl.deleteTexture(this.id);
+				this.eaglerDelete();
 			}
 		}
 	}
@@ -69,7 +79,7 @@ public class WebGL2Texture extends com.mojang.renderpearl.backend.common.BaseGpu
 	void removeViews() {
 		this.views--;
 		if (this.closed && this.views == 0) {
-			this.gl.deleteTexture(this.id);
+			this.eaglerDelete();
 		}
 	}
 }

@@ -82,6 +82,7 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		this.gl = device.gl();
 		this.readFbo = this.gl.createFramebuffer();
 		this.drawFbo = this.gl.createFramebuffer();
+		WebGL2Texture.eaglerOnDelete = this::eaglerPurgeFbos;
 	}
 
 	WebGL2Device device() {
@@ -159,7 +160,58 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		this.bindColorDepthFbo(fbo, target, colors, 0, depth, depthMipLevel);
 	}
 
+	// Eagler FBO pool: one framebuffer object per distinct attachment set, so render passes just
+	// bind a ready framebuffer instead of re-attaching textures (dozens of framebufferTexture2D
+	// calls and a completeness re-validation in ANGLE every frame).
+	private record EaglerFboKey(List<WebGL2Texture> colors, int colorMip, WebGL2Texture depth, int depthMip) {
+		boolean uses(final WebGL2Texture t) {
+			return this.depth == t || this.colors.contains(t);
+		}
+	}
+
+	private final java.util.HashMap<EaglerFboKey, WebGLFramebuffer> eaglerFboPool = new java.util.HashMap<>();
+
+	private void eaglerPurgeFbos(final WebGL2Texture t) {
+		final java.util.Iterator<java.util.Map.Entry<EaglerFboKey, WebGLFramebuffer>> it = this.eaglerFboPool.entrySet().iterator();
+		while (it.hasNext()) {
+			final java.util.Map.Entry<EaglerFboKey, WebGLFramebuffer> e = it.next();
+			if (e.getKey().uses(t)) {
+				this.gl.deleteFramebuffer(e.getValue());
+				it.remove();
+			}
+		}
+	}
+
 	private void bindColorDepthFbo(final WebGLFramebuffer fbo, final int target, final List<WebGL2Texture> colors, final int colorMipLevel,
+			final WebGL2Texture depth, final int depthMipLevel) {
+		this.lastDrawBufferCount = -1;
+		final EaglerFboKey key = new EaglerFboKey(List.copyOf(colors), colorMipLevel, depth, depthMipLevel);
+		final WebGLFramebuffer pooled = this.eaglerFboPool.get(key);
+		if (pooled != null) {
+			this.gl.bindFramebuffer(target, pooled);
+			return;
+		}
+		if (this.eaglerFboPool.size() >= 128) {
+			for (WebGLFramebuffer old : this.eaglerFboPool.values()) {
+				this.gl.deleteFramebuffer(old);
+			}
+			this.eaglerFboPool.clear();
+		}
+		final WebGLFramebuffer created = this.gl.createFramebuffer();
+		this.eaglerFboPool.put(key, created);
+		this.gl.bindFramebuffer(target, created);
+		for (int i = 0; i < colors.size(); i++) {
+			this.gl.framebufferTexture2D(target, WebGL2Const.GL_COLOR_ATTACHMENT0 + i, WebGL2Const.GL_TEXTURE_2D, colors.get(i).id, colorMipLevel);
+		}
+		if (depth != null) {
+			this.gl.framebufferTexture2D(target,
+					depth.getFormat().hasStencilAspect() ? WebGL2Const.GL_DEPTH_STENCIL_ATTACHMENT : WebGL2Const.GL_DEPTH_ATTACHMENT,
+					WebGL2Const.GL_TEXTURE_2D, depth.id, depthMipLevel);
+		}
+	}
+
+	@SuppressWarnings("unused")
+	private void eaglerBindColorDepthFboLegacy(final WebGLFramebuffer fbo, final int target, final List<WebGL2Texture> colors, final int colorMipLevel,
 			final WebGL2Texture depth, final int depthMipLevel) {
 		this.lastDrawBufferCount = -1;
 		this.gl.bindFramebuffer(target, fbo);
@@ -325,8 +377,9 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		WebGL2Buffer buffer = (WebGL2Buffer) slice.buffer();
 		buffer.checkCanBeUsed();
 		this.gl.bindBuffer(buffer.target(), buffer.handle());
-		this.gl.bufferSubData(buffer.target(), (int) slice.offset(), asInt8(data));
-		buffer.markWritten(slice.offset(), slice.length());
+		final org.teavm.jso.typedarrays.Int8Array eaglerData = asInt8(data);
+		this.gl.bufferSubData(buffer.target(), (int) slice.offset(), eaglerData);
+		buffer.markWrittenCpu(slice.offset(), eaglerData);
 		this.gl.bindBuffer(buffer.target(), null);
 	}
 
@@ -350,13 +403,11 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 		final boolean dstElem = dst.target() == WebGL2Const.GL_ELEMENT_ARRAY_BUFFER;
 		if (srcElem != dstElem) {
 			final int len = (int) source.length();
-			final org.teavm.jso.typedarrays.Int8Array view = org.teavm.jso.typedarrays.Int8Array.create(len);
-			this.gl.bindBuffer(src.target(), src.handle());
-			this.gl.getBufferSubData(src.target(), (int) source.offset(), view, 0, len);
-			this.gl.bindBuffer(src.target(), null);
+			// Eagler: read from the source's CPU mirror (one readback the first time, then none).
+			final org.teavm.jso.typedarrays.Int8Array view = src.eaglerReadContents(source.offset(), len);
 			this.gl.bindBuffer(dst.target(), dst.handle());
 			this.gl.bufferSubData(dst.target(), (int) target.offset(), view);
-			dst.markWritten(target.offset(), len);
+			dst.markWrittenCpu(target.offset(), view);
 			this.gl.bindBuffer(dst.target(), null);
 			return;
 		}
@@ -591,8 +642,23 @@ public class WebGL2CommandEncoder implements CommandEncoderBackend, AutoCloseabl
 
 	@Override
 	public GpuFence createFence() {
-		return new WebGL2Fence(this.gl);
+		// Eagler: every WebGL upload (bufferSubData/texSubImage) copies the caller's bytes and
+		// every readback (getBufferSubData) is synchronous, so the CPU never races the GPU here.
+		// Real fenceSyncs only made MappableRingBuffer.currentBuffer() yield-wait for the GPU
+		// (several times a frame), serializing CPU and GPU and capping the frame rate.
+		return EAGLER_SIGNALED_FENCE;
 	}
+
+	private static final GpuFence EAGLER_SIGNALED_FENCE = new GpuFence() {
+		@Override
+		public void close() {
+		}
+
+		@Override
+		public boolean awaitCompletion(final long timeoutNS) {
+			return true;
+		}
+	};
 
 	@Override
 	public void writeTimestamp(final GpuQueryPool pool, final int index) {

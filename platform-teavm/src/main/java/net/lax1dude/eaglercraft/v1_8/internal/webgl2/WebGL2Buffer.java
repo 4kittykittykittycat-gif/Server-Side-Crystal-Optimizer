@@ -49,7 +49,53 @@ public class WebGL2Buffer extends com.mojang.renderpearl.backend.common.BaseGpuB
 	long eaglerDirtyHi = -1L;
 	Object eaglerTexelCache;
 
+	// Eagler CPU mirror: buffers that feed an element<->non-element copy keep a JS-side copy of
+	// their contents, updated on every CPU write, so copyToBuffer never has to read the GPU back
+	// (getBufferSubData stalls the whole GPU pipeline every frame on real hardware).
+	Int8Array eaglerMirror;
+	boolean eaglerMirrorValid;
+
+	@org.teavm.jso.JSBody(params = { "dst", "src", "off" }, script = "dst.set(src, off);")
+	private static native void eaglerTypedSet(Int8Array dst, Int8Array src, int off);
+
+	@org.teavm.jso.JSBody(params = { "a", "lo", "hi" }, script = "return a.subarray(lo, hi);")
+	static native Int8Array eaglerSubarray(Int8Array a, int lo, int hi);
+
+	/** A CPU-side write of {@code data} at {@code offset}: keeps the mirror in sync. */
+	void markWrittenCpu(final long offset, final Int8Array data) {
+		final int len = data.getLength();
+		if (this.eaglerMirror != null && this.eaglerMirrorValid) {
+			if (offset + len <= this.eaglerMirror.getLength()) {
+				eaglerTypedSet(this.eaglerMirror, data, (int) offset);
+			} else {
+				this.eaglerMirrorValid = false;
+			}
+		}
+		this.markWrittenNoMirror(offset, len);
+	}
+
+	/** Current contents of [offset, offset+length) without a GPU readback when the mirror is valid. */
+	Int8Array eaglerReadContents(final long offset, final int length) {
+		if (this.eaglerMirror == null || !this.eaglerMirrorValid) {
+			final int n = (int) this.size();
+			if (this.eaglerMirror == null || this.eaglerMirror.getLength() != n) {
+				this.eaglerMirror = Int8Array.create(n);
+			}
+			this.gl.bindBuffer(this.target, this.handle);
+			this.gl.getBufferSubData(this.target, 0, this.eaglerMirror, 0, n);
+			this.gl.bindBuffer(this.target, null);
+			this.eaglerMirrorValid = true;
+		}
+		return eaglerSubarray(this.eaglerMirror, (int) offset, (int) offset + length);
+	}
+
+	/** A write the CPU can't see (GPU copy, readPixels): the mirror must be re-read later. */
 	public void markWritten(final long offset, final long length) {
+		this.eaglerMirrorValid = false;
+		this.markWrittenNoMirror(offset, length);
+	}
+
+	private void markWrittenNoMirror(final long offset, final long length) {
 		this.eaglerVersion++;
 		if (offset < this.eaglerDirtyLo) {
 			this.eaglerDirtyLo = offset;
@@ -177,8 +223,9 @@ public class WebGL2Buffer extends com.mojang.renderpearl.backend.common.BaseGpuB
 						shadow.position(0);
 						shadow.limit((int) length);
 						WebGL2Buffer.this.gl.bindBuffer(WebGL2Buffer.this.target, WebGL2Buffer.this.handle);
-						WebGL2Buffer.this.gl.bufferSubData(WebGL2Buffer.this.target, (int) offset, Int8Array.fromJavaBuffer(shadow));
-						WebGL2Buffer.this.markWritten(offset, length);
+						final Int8Array eaglerData = Int8Array.fromJavaBuffer(shadow);
+						WebGL2Buffer.this.gl.bufferSubData(WebGL2Buffer.this.target, (int) offset, eaglerData);
+						WebGL2Buffer.this.markWrittenCpu(offset, eaglerData);
 						WebGL2Buffer.this.gl.bindBuffer(WebGL2Buffer.this.target, null);
 					}
 					WebGL2Buffer.this.mappingRefCount--;
