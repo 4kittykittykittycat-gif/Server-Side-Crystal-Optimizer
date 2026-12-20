@@ -1,8 +1,11 @@
 name: Browser beta (26.4)
 
-# Links the three TeaVM wasm-gc images (client, mesh stub, integrated-server worker) on separate
-# runners with zram + disk swap, then packages one standalone HTML and publishes a pre-release.
-# Every link log is pushed to the ci-logs branch (beta/<target>-latest.log) pass or fail.
+# Links the three TeaVM wasm-gc images (client, mesh stub, integrated-server worker) one after
+# another on a single runner (zram + disk swap), packages one standalone HTML and publishes it
+# as a pre-release. The repository is public, so no playable build is ever uploaded in the
+# clear: nothing is passed between jobs, and the released HTML is AES-256 encrypted with a
+# random key that is itself RSA-OAEP encrypted to ci/release-key.pub.pem (private key held by
+# the maintainer). Every log is pushed to the ci-logs branch (beta/<target>-latest.log).
 
 on:
   workflow_dispatch:
@@ -18,19 +21,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  link:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: client
-            dir: target_teavm_wasm_gc
-          - target: mesh
-            dir: target_teavm_wasm_gc_mesh
-          - target: server
-            dir: target_teavm_wasm_gc_server
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - name: Memory (zram + swap)
@@ -59,7 +52,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Link ${{ matrix.target }}
+      - name: Link client, mesh and server
         id: link
         env:
           GRADLE_OPTS: "-Dorg.gradle.daemon=false -Xmx1g"
@@ -68,79 +61,42 @@ jobs:
         run: |
           chmod +x gradlew
           npm install --no-audit --no-fund
+          push_log() {
+            sha="${GITHUB_SHA::10}"; name="$1"; file="$2"
+            rm -rf /tmp/logs && git init -q /tmp/logs && cd /tmp/logs
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+            for i in 1 2 3 4 5; do
+              rm -rf beta; git fetch -q --depth 1 origin ci-logs && git checkout -q -B ci-logs FETCH_HEAD || git checkout -q -B ci-logs
+              mkdir -p beta
+              grep -v 'progress=' "$file" | tail -3000 > beta/$name-${sha}.log
+              cp beta/$name-${sha}.log beta/$name-latest.log
+              git add -A && git commit -qm "beta $name ${sha}" && git push -q origin ci-logs && break
+              sleep $((RANDOM % 10 + 3))
+            done
+            cd "$GITHUB_WORKSPACE"
+          }
+          status=0
+          extra=""
+          # Releases link the client fully optimised (TeaVM FULL). BETA_PRECISE_CLIENT=false: quick SIMPLE link.
+          if [ "${BETA_PRECISE_CLIENT:-true}" != "true" ]; then extra="--fast-analysis"; fi
           set -o pipefail
-          if [ "${{ matrix.target }}" = "server" ]; then
-            nice -n 5 node wasm-toolchain/link-server-standalone.js 2>&1 | tee /tmp/link.log
-          else
-            extra=""
-            # Releases link the client fully optimised (TeaVM FULL: inlining/devirtualisation, ~50 min).
-            # Set BETA_PRECISE_CLIENT=false for a quick SIMPLE-optimised iteration link.
-            if [ "${{ matrix.target }}" = "client" ] && [ "${BETA_PRECISE_CLIENT:-true}" != "true" ]; then extra="--fast-analysis"; fi
-            nice -n 5 node wasm-toolchain/link-web-target-standalone.js ${{ matrix.target }} $extra 2>&1 | tee /tmp/link.log
-            if [ -n "$extra" ]; then
-              mkdir -p ${{ matrix.dir }}/build/generated/teavm/wasm-gc
-              cp -a ${{ matrix.dir }}/build/generated/teavm/wasm-gc-fast-analysis/. ${{ matrix.dir }}/build/generated/teavm/wasm-gc/
-              # the packager only reuses images recorded as precise links
-              echo precise > ${{ matrix.dir }}/build/generated/teavm/wasm-gc/classes.wasm.link-mode
-            fi
+          nice -n 5 node wasm-toolchain/link-web-target-standalone.js client $extra 2>&1 | tee /tmp/client.log || status=1
+          if [ -n "$extra" ] && [ $status = 0 ]; then
+            mkdir -p target_teavm_wasm_gc/build/generated/teavm/wasm-gc
+            cp -a target_teavm_wasm_gc/build/generated/teavm/wasm-gc-fast-analysis/. target_teavm_wasm_gc/build/generated/teavm/wasm-gc/
+            echo precise > target_teavm_wasm_gc/build/generated/teavm/wasm-gc/classes.wasm.link-mode
           fi
-          ls -la ${{ matrix.dir }}/build/generated/teavm/wasm-gc/
-      - name: Push the link log
-        if: always()
-        run: |
-          sha="${GITHUB_SHA::10}"
-          git init -q /tmp/logs && cd /tmp/logs
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
-          mkdir -p beta
-          { echo "commit ${GITHUB_SHA}"; echo "status ${{ steps.link.outcome }}"; echo;
-            find "$GITHUB_WORKSPACE" -name '*.log' -path '*generated*' -exec sh -c 'echo "== $1"; tail -400 "$1"' _ {} \; 2>/dev/null | tail -3000;
-            echo "== console"; grep -v 'progress=' /tmp/link.log | tail -3000; } > /tmp/report.txt
-          for i in 1 2 3 4 5; do
-            rm -rf beta; git fetch -q --depth 1 origin ci-logs && git checkout -q -B ci-logs FETCH_HEAD || git checkout -q -B ci-logs
-            mkdir -p beta
-            cp /tmp/report.txt beta/${{ matrix.target }}-${sha}.log
-            cp /tmp/report.txt beta/${{ matrix.target }}-latest.log
-            git add -A && git commit -qm "beta link ${{ matrix.target }} ${sha}: ${{ steps.link.outcome }}" && git push -q origin ci-logs && break
-            sleep $((RANDOM % 10 + 3))
-          done
-      - name: Save the linked wasm
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ matrix.dir }}/build/generated/teavm/wasm-gc
-          key: beta-${{ matrix.target }}-${{ github.sha }}
-
-  package:
-    needs: link
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: |
-            17
-            25
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/cache/restore@v4
-        with:
-          path: target_teavm_wasm_gc/build/generated/teavm/wasm-gc
-          key: beta-client-${{ github.sha }}
-          fail-on-cache-miss: true
-      - uses: actions/cache/restore@v4
-        with:
-          path: target_teavm_wasm_gc_mesh/build/generated/teavm/wasm-gc
-          key: beta-mesh-${{ github.sha }}
-          fail-on-cache-miss: true
-      - uses: actions/cache/restore@v4
-        with:
-          path: target_teavm_wasm_gc_server/build/generated/teavm/wasm-gc
-          key: beta-server-${{ github.sha }}
-          fail-on-cache-miss: true
+          push_log client /tmp/client.log
+          [ $status = 0 ] || exit 1
+          nice -n 5 node wasm-toolchain/link-web-target-standalone.js mesh 2>&1 | tee /tmp/mesh.log || status=1
+          push_log mesh /tmp/mesh.log
+          [ $status = 0 ] || exit 1
+          nice -n 5 node wasm-toolchain/link-server-standalone.js 2>&1 | tee /tmp/server.log || status=1
+          push_log server /tmp/server.log
+          [ $status = 0 ] || exit 1
+          ls -la target_teavm_wasm_gc*/build/generated/teavm/wasm-gc/
       - name: Game sounds from Mojang
         run: |
           chmod +x gradlew
@@ -171,34 +127,46 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.daemon=false"
           EAGLER_BUILD_CAP_MIB: "6144"
         run: |
+          push_log() {
+            sha="${GITHUB_SHA::10}"; name="$1"; file="$2"
+            rm -rf /tmp/logs && git init -q /tmp/logs && cd /tmp/logs
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+            for i in 1 2 3 4 5; do
+              rm -rf beta; git fetch -q --depth 1 origin ci-logs && git checkout -q -B ci-logs FETCH_HEAD || git checkout -q -B ci-logs
+              mkdir -p beta
+              grep -v 'progress=' "$file" | tail -3000 > beta/$name-${sha}.log
+              cp beta/$name-${sha}.log beta/$name-latest.log
+              git add -A && git commit -qm "beta $name ${sha}" && git push -q origin ci-logs && break
+              sleep $((RANDOM % 10 + 3))
+            done
+            cd "$GITHUB_WORKSPACE"
+          }
           find target_teavm_wasm_gc*/build/generated -type f -exec touch {} +
           mkdir -p out
-          npm install --no-audit --no-fund
           set -o pipefail
-          node wasm-toolchain/build-single-html.js --reuse-client --reuse-mesh --reuse-server --fast-package --output out/eaglercraft-26.4-beta.html 2>&1 | tee /tmp/pkg.log
+          status=0
+          node wasm-toolchain/build-single-html.js --reuse-client --reuse-mesh --reuse-server --fast-package --output out/eaglercraft-26.4-beta.html 2>&1 | tee /tmp/pkg.log || status=1
+          push_log package /tmp/pkg.log
+          [ $status = 0 ] || exit 1
           ls -la out
-      - name: Push the package log
-        if: always()
+      - name: Encrypt the build (public repository)
         run: |
-          sha="${GITHUB_SHA::10}"
-          git init -q /tmp/logs && cd /tmp/logs
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
-          git fetch -q --depth 1 origin ci-logs && git checkout -q -B ci-logs FETCH_HEAD || git checkout -q -B ci-logs
-          mkdir -p beta
-          tail -500 /tmp/pkg.log > beta/package-latest.log 2>/dev/null || echo "no log" > beta/package-latest.log
-          git add -A && git commit -qm "beta package ${sha}: ${{ steps.pkg.outcome }}" && git push -q origin ci-logs || true
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with:
-          name: eaglercraft-26.4-beta
-          path: out/
-          retention-days: 14
+          key="$(openssl rand -hex 32)"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in out/eaglercraft-26.4-beta.html \
+            -out out/eaglercraft-26.4-beta.html.enc -pass "pass:${key}"
+          printf '%s' "$key" | openssl pkeyutl -encrypt -pubin -inkey ci/release-key.pub.pem \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out out/eaglercraft-26.4-beta.key.bin
+          unset key
+          sha256sum out/eaglercraft-26.4-beta.html | cut -d' ' -f1 > out/eaglercraft-26.4-beta.html.sha256
+          rm -f out/eaglercraft-26.4-beta.html
+          ls -la out
       - name: Publish as a pre-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="beta-26.4-${GITHUB_RUN_NUMBER}"
-          echo "Eaglercraft 26.4 browser beta built from ${GITHUB_SHA::7}. Open the HTML file in Chrome/Edge/Firefox." > notes.md
-          gh release create "$tag" out/* --prerelease --title "26.4 beta ${GITHUB_RUN_NUMBER}" --notes-file notes.md
+          echo "Encrypted Eaglercraft 26.4 browser beta built from ${GITHUB_SHA::7} (maintainer key required)." > notes.md
+          gh release create "$tag" out/eaglercraft-26.4-beta.html.enc out/eaglercraft-26.4-beta.key.bin out/eaglercraft-26.4-beta.html.sha256 \
+            --prerelease --title "26.4 beta ${GITHUB_RUN_NUMBER} (encrypted)" --notes-file notes.md
